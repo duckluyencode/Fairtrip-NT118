@@ -107,7 +107,7 @@ Việc còn lại của các bước đang làm:
 | B1 Tài khoản AWS | MFA cho root, IAM quyền tối thiểu, cảnh báo chi phí, region Sydney (`ap-southeast-2`) | 🔄 còn MFA cho root, IAM user, cảnh báo chi phí |
 | B2 Đóng gói Docker | Dockerfile multi-stage (image chạy API và image chạy migration), chạy thử trên máy, CI build cả hai image | ✅ |
 | B3 RDS MySQL | Subnet riêng, chỉ nhận kết nối từ EC2, TLS, backup tự động | ✅ (backup giữ 1 ngày, giới hạn của gói Free) |
-| B4 EC2 chạy backend | Docker, IAM role, secrets trong SSM Parameter Store, HTTPS | 🔄 chạy với Docker và HTTPS từ 2026-11-13; còn gắn IAM role, đưa secret vào SSM, siết security group |
+| B4 EC2 chạy backend | Docker, IAM role, secrets trong SSM Parameter Store, HTTPS | 🔄 chạy với Docker và HTTPS từ 2026-11-13; còn gắn IAM role, đưa secret vào SSM, siết security group, cho API dùng user MySQL riêng |
 | B5 S3 cho ảnh | Bucket private, upload bằng pre-signed URL | ⏳ |
 | B6 Tự động deploy | Merge vào main thì build image, deploy lên EC2, kiểm tra `/health` | ⏳ |
 | B7 Vận hành | Log trên CloudWatch, cảnh báo khi `/health` lỗi, kiểm soát chi phí | ⏳ |

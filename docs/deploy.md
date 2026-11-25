@@ -11,6 +11,7 @@ Server chung của nhóm (`https://3-24-16-117.sslip.io`) được dựng theo c
 | Vào máy | SSH bằng key pair | SSM Run Command, không mở SSH |
 | Quyền của máy | Không có IAM role | IAM role quyền tối thiểu |
 | Cấu hình, secret | File `~/Fairtrip-NT118/backend/.env` trên máy | SSM Parameter Store |
+| User MySQL của API | Tài khoản master của RDS | User `tripfair`, chỉ có quyền trên database `tripfair` |
 | Image | Build ngay trên EC2 | Build rồi đẩy lên ECR |
 | HTTPS | Container `caddy` (`caddy reverse-proxy` tới `172.17.0.1:3000`) | Container `tripfair-caddy` dùng Caddyfile |
 
