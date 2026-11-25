@@ -62,8 +62,9 @@ function parseNearbyToken(value: string): {
   const split = rest.indexOf(':');
   if (split < 0) return { center: null, token: rest };
   const [lat, lng] = rest.slice(0, split).split(',').map(Number);
+  // The token comes back from the client; Google refuses a center off the map.
   const center =
-    Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+    Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
   return { center, token: rest.slice(split + 1) };
 }
 

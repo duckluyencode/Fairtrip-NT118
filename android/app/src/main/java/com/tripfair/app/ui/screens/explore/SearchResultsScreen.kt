@@ -232,7 +232,12 @@ private fun QueryBox(query: String, onClick: () -> Unit) {
             tint = colors.onSurface,
             modifier = Modifier.size(20.dp),
         )
-        Text(text = query, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text = query.ifEmpty { stringResource(R.string.home_search_placeholder) },
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (query.isEmpty()) colors.onSurfaceVariant else colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

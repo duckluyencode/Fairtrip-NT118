@@ -70,8 +70,7 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Stands in for a photo: places from Google come without one (photos are billed per
- * request and need an image loader), so the category's icon is shown instead.
+ * A place's photo, with the category's icon underneath for places without one.
  */
 @Composable
 fun PlacePlaceholder(category: String, modifier: Modifier = Modifier, iconSize: Int = 24, imageUrl: String? = null) {

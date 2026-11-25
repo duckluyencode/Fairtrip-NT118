@@ -1,6 +1,7 @@
 package com.tripfair.app.ui.screens.home
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tripfair.app.R
 import com.tripfair.app.ui.components.AvatarButton
+import com.tripfair.app.ui.components.ErrorState
 import com.tripfair.app.ui.components.MainTab
 import com.tripfair.app.ui.components.MainTabBar
 import com.tripfair.app.ui.components.PlaceCard
@@ -62,7 +64,9 @@ fun HomeScreen(
     userName: String,
     suggestions: List<PlaceSummaryDto>,
     upcomingTrip: TripSummaryDto?,
-    recentSearches: List<HistoryEntryDto>,
+    recentSearches: List<HistoryEntryDto>?,
+    @StringRes error: Int?,
+    onRetry: () -> Unit,
     onSearch: () -> Unit,
     onRecentSearch: (query: String) -> Unit,
     onSos: () -> Unit,
@@ -118,6 +122,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+            error?.let { ErrorState(message = stringResource(it), onRetry = onRetry) }
             upcomingTrip?.let { trip -> UpcomingTripCard(trip = trip, onClick = { onTrip(trip) }) }
             // Shown only when the backend has places to suggest (around the user, or the catalog).
             if (suggestions.isNotEmpty()) {
@@ -147,13 +152,13 @@ fun HomeScreen(
                 actionLabel = stringResource(R.string.action_history),
                 onAction = onHistory,
             )
-            if (recentSearches.isEmpty()) {
+            if (recentSearches?.isEmpty() == true) {
                 Text(
                     text = stringResource(R.string.history_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
-            } else {
+            } else if (recentSearches != null) {
                 Column(
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
@@ -298,6 +303,8 @@ private fun HomeScreenPreview() {
                 HistoryEntryDto(1, "Cầu Vàng", null, Instant.now().toString()),
                 HistoryEntryDto(2, "Mì Quảng", "FOOD", Instant.now().minusSeconds(86_400).toString()),
             ),
+            error = null,
+            onRetry = {},
             onSearch = {},
             onRecentSearch = {},
             onSos = {},

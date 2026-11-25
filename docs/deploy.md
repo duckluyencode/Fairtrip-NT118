@@ -2,6 +2,46 @@
 
 Hướng dẫn từng bước dựng hạ tầng và đưa backend TripFair lên AWS (bước B1–B4 trong [roadmap](roadmap.md)), kèm lý do của từng lựa chọn, để đọc xong có thể tự làm lại từ đầu trên một tài khoản khác. Các file dùng trong hướng dẫn nằm ở [backend/deploy/](../backend/deploy/).
 
+## 0. Server hiện tại (từ 2026-11-13)
+
+Server chung của nhóm (`https://3-24-16-117.sslip.io`) được dựng theo cách đơn giản hơn phần còn lại của tài liệu này. Mục 1–13 mô tả cách dựng trước, chặt hơn về bảo mật, và là đích để quay về (B4 trong [roadmap](roadmap.md)).
+
+| | Server hiện tại | Cách ở mục 1–13 |
+| --- | --- | --- |
+| Vào máy | SSH bằng key pair | SSM Run Command, không mở SSH |
+| Quyền của máy | Không có IAM role | IAM role quyền tối thiểu |
+| Cấu hình, secret | File `~/Fairtrip-NT118/backend/.env` trên máy | SSM Parameter Store |
+| Image | Build ngay trên EC2 | Build rồi đẩy lên ECR |
+| HTTPS | Container `caddy` (`caddy reverse-proxy` tới `172.17.0.1:3000`) | Container `tripfair-caddy` dùng Caddyfile |
+
+Database vẫn là RDS ở subnet riêng, chỉ nhận kết nối từ security group của EC2.
+
+Deploy một bản mới, sau khi đã merge vào `main` (chạy trên EC2, trong `~/Fairtrip-NT118/backend`):
+
+```bash
+git checkout main && git pull --ff-only && TAG=$(git rev-parse --short HEAD)
+sudo docker build -t tripfair-api:$TAG .
+```
+
+Có migration mới thì chạy trước khi thay API:
+
+```bash
+sudo docker build --target migrate -t tripfair-migrate .
+sudo docker run --rm --env-file .env -v ~/certs/rds-ca.pem:/certs/rds-ca.pem:ro tripfair-migrate
+```
+
+Thay API và kiểm tra:
+
+```bash
+sudo docker rm -f tripfair-api
+sudo docker run -d --name tripfair-api --restart unless-stopped --env-file .env -v ~/certs/rds-ca.pem:/certs/rds-ca.pem:ro --log-opt max-size=10m --log-opt max-file=3 -p 172.17.0.1:3000:3000 tripfair-api:$TAG
+curl https://3-24-16-117.sslip.io/health
+```
+
+- Cổng 3000 chỉ mở ở `172.17.0.1` cho Caddy; đừng đổi thành `-p 3000:3000`, vì khi đó API nhận HTTP không mã hóa từ Internet.
+- Sửa `.env` xong phải tạo lại container: `docker restart` không đọc lại file.
+- Quay lại bản cũ: chạy lại lệnh `docker run` với tag cũ.
+
 ## 1. Kiến trúc
 
 ```

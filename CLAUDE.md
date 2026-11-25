@@ -1,7 +1,7 @@
 # TripFair — App lộ trình du lịch
 
 ## Tổng quan
-Đồ án sinh viên: Android app (Kotlin) gợi ý địa điểm và tự sinh lộ trình du lịch theo ngân sách, thời gian; hỗ trợ lộ trình nhóm chia chi phí công bằng. Backend NestJS, sẽ deploy trên AWS (hạ tầng đã dựng trên tài khoản mới nhưng đang tắt, chưa phát hành bản nào). Tiến độ từng bước ở [docs/roadmap.md](docs/roadmap.md).
+Đồ án sinh viên: Android app (Kotlin) gợi ý địa điểm và tự sinh lộ trình du lịch theo ngân sách, thời gian; hỗ trợ lộ trình nhóm chia chi phí công bằng. Backend NestJS chạy trên AWS (EC2 + RDS), là server chung của cả nhóm. Tiến độ từng bước ở [docs/roadmap.md](docs/roadmap.md).
 Mô tả chi tiết: [docs/project-overview.md](docs/project-overview.md). Đây là bản tham khảo, chưa chốt. Khi bản mô tả và CLAUDE.md mâu thuẫn, CLAUDE.md được ưu tiên; khi cả hai chưa rõ thì hỏi tôi.
 Thiết kế UI: [Figma](https://www.figma.com/design/o0VGZR03n46tcJonTQ8nQ9/NT118.R13_Group12A).
 
@@ -11,7 +11,7 @@ Thiết kế UI: [Figma](https://www.figma.com/design/o0VGZR03n46tcJonTQ8nQ9/NT1
 - Database: MySQL trên Amazon RDS
 - Dịch vụ ngoài đang dùng: Google Places API (New), Routes API, Cloud Vision API (khóa server), Maps SDK for Android (khóa Android)
 - Dịch vụ ngoài dự kiến, chưa tích hợp (chờ duyệt đối tác): Klook/GetYourGuide/Tiqets API (vé), Agoda API (lưu trú); hiện dùng giá mẫu và giá ước tính
-- Hạ tầng: EC2 (chạy backend container, Caddy cấp HTTPS), RDS, ECR (image), SSM Parameter Store (secrets), Security Groups, GitHub Actions (CI backend và Android). Chưa dùng S3: ảnh nhận diện không được lưu
+- Hạ tầng: EC2 (build image và chạy backend container, Caddy cấp HTTPS, cấu hình trong `backend/.env` trên máy), RDS, Security Groups, GitHub Actions (CI backend và Android). ECR và SSM Parameter Store thuộc cách deploy trước (xem [docs/deploy.md](docs/deploy.md)), server hiện tại không dùng. Chưa dùng S3: ảnh nhận diện không được lưu
 
 ## Cấu trúc repo
 Monorepo. Thư mục được tạo dần khi thực sự cần, không scaffold trước.

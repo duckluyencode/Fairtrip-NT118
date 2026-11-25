@@ -1,0 +1,11 @@
+# Secrets: this repository is public.
+*.pem
+*.ppk
+.env
+.env.*
+!.env.example
+*.swp
+
+# Local tools
+.claude/
+.vs/

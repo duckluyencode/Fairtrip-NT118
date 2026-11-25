@@ -1,5 +1,6 @@
 package com.tripfair.app.ui.screens.home
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,12 +12,13 @@ import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.places.PlacesRepository
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.data.trips.TripsRepository
+import com.tripfair.app.ui.screens.explore.loadErrorMessage
 import com.tripfair.app.ui.screens.trip.upcoming
 import kotlinx.coroutines.launch
 
 /**
- * Places to suggest on the home screen, and the user's next trip; each section is hidden
- * when there is nothing to show.
+ * Places to suggest on the home screen, the user's next trip and last searches. A section
+ * with nothing to show is hidden; one that failed to load sets [error].
  */
 class HomeViewModel(private val places: PlacesRepository, private val trips: TripsRepository) : ViewModel() {
     var suggestions by mutableStateOf<List<PlaceSummaryDto>>(emptyList())
@@ -25,27 +27,47 @@ class HomeViewModel(private val places: PlacesRepository, private val trips: Tri
     var upcomingTrip by mutableStateOf<TripSummaryDto?>(null)
         private set
 
-    /** The last searches, newest first. */
-    var recentSearches by mutableStateOf<List<HistoryEntryDto>>(emptyList())
+    /** The last searches, newest first; null until they are loaded. */
+    var recentSearches by mutableStateOf<List<HistoryEntryDto>?>(null)
+        private set
+
+    @get:StringRes
+    var error by mutableStateOf<Int?>(null)
         private set
 
     /** Called each time the home screen shows, so a search just made appears. */
     fun loadRecentSearches() {
         viewModelScope.launch {
-            val result = places.history()
-            if (result is ApiResult.Success) recentSearches = result.value.take(RECENT_SEARCHES)
+            when (val result = places.history()) {
+                is ApiResult.Success -> recentSearches = result.value.take(RECENT_SEARCHES)
+                is ApiResult.Failure -> error = loadErrorMessage(result.error)
+            }
         }
     }
 
     init {
+        load()
+    }
+
+    fun retry() {
+        error = null
+        load()
+        loadRecentSearches()
+    }
+
+    private fun load() {
         viewModelScope.launch {
             // Browsing without text: the catalog in development; Google needs the position.
-            val result = places.search(query = null, category = null)
-            if (result is ApiResult.Success) suggestions = result.value.items
+            when (val result = places.search(query = null, category = null)) {
+                is ApiResult.Success -> suggestions = result.value.items
+                is ApiResult.Failure -> error = loadErrorMessage(result.error)
+            }
         }
         viewModelScope.launch {
-            val result = trips.list()
-            if (result is ApiResult.Success) upcomingTrip = result.value.upcoming()
+            when (val result = trips.list()) {
+                is ApiResult.Success -> upcomingTrip = result.value.upcoming()
+                is ApiResult.Failure -> error = loadErrorMessage(result.error)
+            }
         }
     }
 }

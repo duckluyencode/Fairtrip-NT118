@@ -459,6 +459,12 @@ describe('Places, search history and favorites (e2e)', () => {
         near: aroundPho,
       });
 
+      // A center off the map is dropped instead of making Google refuse the search.
+      await get(
+        '/places?q=pham&category=FUN&pageToken=near:999,999:next-page',
+      ).expect(200);
+      expect(t.google.searches.at(-1)?.near).toBeUndefined();
+
       // FOOD searches restaurants only, so the named place is looked up without the
       // type to find the center.
       t.google.places = [googleBeach];

@@ -2,7 +2,7 @@
 
 Nơi duy nhất theo dõi kế hoạch của TripFair. Tài liệu kỹ thuật: [backend-guide.md](backend-guide.md) (xây backend từng bước), [database.md](database.md), [algorithm.md](algorithm.md), [deploy.md](deploy.md), [google-cloud.md](google-cloud.md). Mỗi PR cập nhật trạng thái bước của nó; kế hoạch thay đổi thì sửa file này trước rồi mới làm.
 
-Cập nhật lần cuối: 2026-11-07 (xong A10, A11).
+Cập nhật lần cuối: 2026-11-25.
 
 Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn (chờ quyết định hoặc tài khoản)
 
@@ -11,9 +11,9 @@ Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn 
 | Mảng | Trạng thái | Đang ở đâu |
 | --- | --- | --- |
 | Thiết kế UI (Figma) | ✅ | Đã rà soát và bổ sung các màn còn thiếu; còn vài mục "nên có" |
-| Android | 🔄 | Đủ màn hình theo Figma với dữ liệu mẫu; logic form tài khoản ở PR #7; chưa nối backend |
-| Backend | 🔄 | A1–A11 xong (dữ liệu thật từ Google Places, Routes, Vision); A12 gần xong; chưa deploy |
-| Hạ tầng AWS | 🔄 | B2 (Docker) xong; chuyển sang tài khoản AWS mới, tài nguyên trên tài khoản cũ đã xóa hết; B1–B4 làm lại |
+| Android | 🔄 | Đã nối backend cho mọi mảng, có ảnh địa điểm và tìm kiếm gần đây; còn đăng nhập Google (AN7), offline, bản release |
+| Backend | 🔄 | A1–A11, A13 xong (dữ liệu thật từ Google Places, Routes, Vision); A12 gần xong; đang chạy trên server chung |
+| Hạ tầng AWS | 🔄 | B2, B3 xong; backend chạy trên EC2 nối RDS, có HTTPS (B4 còn IAM role và quản lý secret); B1 còn MFA, cảnh báo chi phí |
 
 ## Bước tiếp theo
 
@@ -25,9 +25,9 @@ Thứ tự làm hết phần backend, theo cách tốn ít tiền AWS nhất: vi
 2. ~~**A7:** tìm kiếm toàn cầu lấy Google Places làm nguồn chính, gợi ý khi gõ bằng Autocomplete.~~ Xong 2026-11-06.
 3. ~~**A10:** liên hệ khẩn cấp, nhận diện ảnh bằng Cloud Vision.~~ Xong 2026-11-07.
 4. ~~**A11:** chương trình đánh giá thuật toán.~~ Xong 2026-11-07, kết quả ở [algorithm.md](algorithm.md).
-5. **B1–B4 trên tài khoản AWS mới:** bạn tự dựng theo [deploy.md](deploy.md) mục 3–10, deploy, kiểm tra HTTPS, rồi tắt máy.
+5. ~~**B3, B4:** RDS và EC2 trên tài khoản AWS mới, deploy, HTTPS.~~ Đang chạy từ 2026-11-13; việc còn lại xem bảng giai đoạn B.
 6. **A12:** phần còn lại (xem bảng giai đoạn A).
-7. **Android AN5:** nối backend trên EC2.
+7. ~~**Android AN5:** nối backend trên EC2.~~ Xong 2026-11-18.
 
 ## Quyết định tạm chốt (chờ xác nhận)
 
@@ -50,11 +50,8 @@ Các câu hỏi mở dưới đây đang chặn việc làm backend, nên đư�
 
 | Việc | Cần cho | Ghi chú |
 | --- | --- | --- |
-| Gmail App Password (`SMTP_*`) trong `backend/.env` và SSM | Gửi OTP qua email thật | Hướng dẫn ở [google-cloud.md](google-cloud.md), mục 5. Chưa có thì trên máy mã in ra log, trên AWS đăng ký bằng email báo `CODE_DELIVERY_FAILED` |
-| Google Cloud API key (`GOOGLE_MAPS_API_KEY`) | Dữ liệu thật: tìm kiếm, lộ trình, khách sạn, nhận diện ảnh | Hướng dẫn ở [google-cloud.md](google-cloud.md). Không có key thì trên máy chạy bằng danh mục mẫu, trên AWS tìm kiếm trả rỗng |
 | OAuth client ID của Google (`GOOGLE_CLIENT_ID` trong `backend/.env`, và client Android theo package + SHA-1) | Đăng nhập bằng Google (A13, AN7) | Hướng dẫn ở [google-cloud.md](google-cloud.md), mục 6. Chưa có thì `POST /auth/google` trả 503 `GOOGLE_SIGN_IN_UNAVAILABLE` |
-| Tài khoản AWS mới | B1–B4 | Bật MFA cho root, tạo IAM user, đặt cảnh báo chi phí, rồi dựng hạ tầng theo [deploy.md](deploy.md) |
-| Review và merge PR #7 | Android AN3 | Khi merge sẽ phải gộp tay một dòng trong "Quyết định đã chốt" của CLAUDE.md |
+| MFA cho root, cảnh báo chi phí | B1 | Làm trên AWS Console, xem [deploy.md](deploy.md) mục 3 |
 
 ## Thiết kế UI
 
@@ -98,19 +95,19 @@ Việc còn lại của A12: đổi email/số điện thoại bằng OTP (cần
 
 Việc còn lại của các bước đang làm:
 
-- **A6:** gửi email thật cần Gmail App Password; SMS chưa có nhà cung cấp ([User]), hiện chỉ in log.
+- **A6:** SMS chưa có nhà cung cấp ([User]); email OTP đã gửi thật.
 - **A7:** giá vé đối tác thật (Klook, GetYourGuide, Tiqets) chờ điều kiện Partner API ([Rủi ro]); điểm từ Google dùng chuỗi giá priceRange → loại miễn phí → price_level → mặc định.
-- **A8, A9:** giá phòng thật từ Agoda chờ Partner API; hiện ước tính theo price level của Google. Chưa thử với key Google thật (chờ key).
-- **A10:** chưa thử Cloud Vision với key thật (chờ key). Camera thật trên Android vẫn chờ [Camera].
+- **A8, A9:** giá phòng thật từ Agoda chờ Partner API; hiện ước tính theo price level của Google.
+- **A10:** Cloud Vision đã trả lời với key thật nhưng chưa có ca nhận ra địa danh. Camera thật trên Android vẫn chờ [Camera].
 
 ## Hạ tầng: giai đoạn B (AWS)
 
 | Bước | Mục tiêu | Trạng thái |
 | --- | --- | --- |
-| B1 Tài khoản AWS | MFA cho root, IAM quyền tối thiểu, cảnh báo chi phí, region Sydney (`ap-southeast-2`) | ⏳ chuyển sang tài khoản mới: bật MFA root, IAM user, cảnh báo chi phí |
+| B1 Tài khoản AWS | MFA cho root, IAM quyền tối thiểu, cảnh báo chi phí, region Sydney (`ap-southeast-2`) | 🔄 còn MFA cho root, IAM user, cảnh báo chi phí |
 | B2 Đóng gói Docker | Dockerfile multi-stage (image chạy API và image chạy migration), chạy thử trên máy, CI build cả hai image | ✅ |
-| B3 RDS MySQL | Subnet riêng, chỉ nhận kết nối từ EC2, TLS, backup tự động | ⏳ làm lại trên tài khoản mới |
-| B4 EC2 chạy backend | Docker, IAM role, secrets trong SSM Parameter Store, HTTPS | ⏳ làm lại trên tài khoản mới |
+| B3 RDS MySQL | Subnet riêng, chỉ nhận kết nối từ EC2, TLS, backup tự động | ✅ (backup giữ 1 ngày, giới hạn của gói Free) |
+| B4 EC2 chạy backend | Docker, IAM role, secrets trong SSM Parameter Store, HTTPS | 🔄 chạy với Docker và HTTPS từ 2026-11-13; còn gắn IAM role, đưa secret vào SSM, siết security group |
 | B5 S3 cho ảnh | Bucket private, upload bằng pre-signed URL | ⏳ |
 | B6 Tự động deploy | Merge vào main thì build image, deploy lên EC2, kiểm tra `/health` | ⏳ |
 | B7 Vận hành | Log trên CloudWatch, cảnh báo khi `/health` lỗi, kiểm soát chi phí | ⏳ |
@@ -155,3 +152,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-11-19:** A7, AN5: ảnh địa điểm từ Google ở Trang chủ, kết quả tìm kiếm, Yêu thích và Chi tiết. Backend xin thêm trường `photos` (cùng bậc giá Text Search đang dùng) và trả `imageUrl` là route `GET /api/v1/places/photo?name=…` (cần đăng nhập, chỉ nhận tên ảnh Google), route này đổi sang địa chỉ ảnh tạm của Google không chứa khóa rồi chuyển hướng. Mỗi ảnh hiện ra là một lượt Place Photo (miễn phí 1.000/tháng, sau đó 7 USD/1.000); app dùng Coil 3.3.0 với bộ nhớ đệm nên ảnh đã xem không tải lại. Chưa hiện tên tác giả ảnh (Google yêu cầu khi hiển thị ảnh).
 - **2026-11-19:** AN5: Trang chủ liệt kê 5 tìm kiếm gần nhất dưới "Khám phá gần đây" (dùng lại hàng của màn Lịch sử, không có nút xóa; bấm thì mở lại kết quả), tải lại mỗi lần quay về Trang chủ. Ảnh địa điểm từ Google vẫn chưa có (cần thêm trường ảnh ở backend và thư viện tải ảnh ở app, tốn thêm phí Google), chờ quyết định.
 - **2026-11-18:** Chuyển sang làm việc theo nhóm: backend chạy trên EC2 mới (`3.24.16.117`, nối RDS), app (kể cả bản debug) mặc định gọi server chung đó qua HTTPS; bỏ cấu hình cho phép HTTP tới `localhost`/`10.0.2.2` ở bản debug và quy ước `adb reverse`. Server chung hiện cũng là production; tách staging khi có người dùng thật.
+- **2026-11-25:** Rà soát đồ án. AN5: "Xem tất cả" ở Trang chủ mở địa điểm quanh người dùng thay vì luôn tìm "Đà Nẵng"; mục Địa điểm ở Chuyến đi mở màn tìm kiếm; Trang chủ báo lỗi kèm nút thử lại thay vì để trống, và không báo "chưa có tìm kiếm" khi chưa tải được lịch sử. A7: token trang sau có tọa độ ngoài bản đồ không còn làm Google từ chối. Thêm `.gitignore` ở gốc repo (khóa, `.env`). Cập nhật tài liệu theo server hiện tại.

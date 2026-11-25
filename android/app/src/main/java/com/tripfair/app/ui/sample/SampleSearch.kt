@@ -17,8 +17,6 @@ data class SampleReview(
 )
 
 object SampleSearch {
-    const val QUERY = "Đà Nẵng"
-
     val suggestions = listOf(
         SearchSuggestion("Đà Nẵng", "Thành phố · Việt Nam", isPlace = true),
         SearchSuggestion("Cầu Vàng", "Bà Nà Hills · Đà Nẵng", isPlace = true),

@@ -22,7 +22,6 @@ import com.tripfair.app.data.AppContainer
 import com.tripfair.app.data.session.SessionState
 import com.tripfair.app.ui.components.MainTab
 import com.tripfair.app.ui.sample.SamplePlaces
-import com.tripfair.app.ui.sample.SampleSearch
 import com.tripfair.app.ui.screens.auth.ForgotPasswordRoute
 import com.tripfair.app.ui.screens.auth.LoginRoute
 import com.tripfair.app.ui.screens.auth.NewPasswordRoute
@@ -220,12 +219,15 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     suggestions = home.suggestions,
                     upcomingTrip = home.upcomingTrip,
                     recentSearches = home.recentSearches,
+                    error = home.error,
+                    onRetry = home::retry,
                     onSearch = { backStack.add(Search) },
                     onRecentSearch = { query -> backStack.add(SearchResults(query)) },
                     onSos = { backStack.add(Sos) },
                     onCamera = { backStack.add(CameraScan) },
                     onTrip = openTrip,
-                    onSeeAllSuggestions = { backStack.add(SearchResults(SampleSearch.QUERY)) },
+                    // No text: places around the user, like the suggestions themselves.
+                    onSeeAllSuggestions = { backStack.add(SearchResults("")) },
                     onPlace = { backStack.add(PlaceDetail(it.toString())) },
                     onHistory = { backStack.add(SearchHistory) },
                     onTabSelect = selectTab,
@@ -239,7 +241,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onSchedule = scheduleTrip,
                     onInvite = { backStack.add(InviteFriends(it)) },
                     onVote = { backStack.add(Ballot(it)) },
-                    onPlaces = { backStack.add(SearchResults(SampleSearch.QUERY)) },
+                    onPlaces = { backStack.add(Search) },
                     onTabSelect = selectTab,
                 )
             }
