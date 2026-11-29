@@ -51,11 +51,11 @@ README.md
 - Mọi địa điểm gợi ý đều có giá trong dữ liệu, kèm price_source (partner_api / google_api / estimated) và tên nhà cung cấp.
   - Vé tham quan: Klook/GetYourGuide/Tiqets API. Lưu trú: Agoda API. Khi chưa có đối tác: vé lấy giá mẫu trong danh mục; khách sạn là khách sạn thật từ Google Places, giá một đêm ước tính theo price_level (nguồn estimated, có dấu ~).
   - Quán ăn và địa điểm còn lại: priceRange (Google Places API New) → ước tính theo price_level bằng bảng quy đổi VND.
-  - Người dùng không phải nhập giá. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
+  - Người dùng không bắt buộc nhập giá nhưng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi đạt đồng thuận. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
 - Hiển thị giá: danh sách địa điểm (Trang chủ, tìm kiếm, nhận diện) không hiện giá. Giá hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu, luôn kèm nguồn; giá không phải giá vé chính thức có dấu ~.
 - Budget = 0 vẫn phải sinh được lộ trình: chỉ chọn địa điểm có estimated_cost = 0; xử lý chi phí = 0 khi tính tỉ lệ giá trị/chi phí, không để lỗi chia cho 0.
 - Lộ trình trả về chi phí từng điểm, tổng dồn (running total) và số tiền còn lại so với ngân sách.
-- Ngân sách gồm vé, ăn uống và lưu trú; chưa tính di chuyển; giao diện ghi rõ điều này.
+- Ngân sách gồm vé, ăn uống, lưu trú và di chuyển. Chi phí di chuyển do người dùng nhập hoặc app ước tính từ bảng giá tham khảo; không gọi API của hãng xe.
 - Lộ trình nhóm: mỗi thành viên tự nhập ngân sách của mình. Ngân sách tối đa chỉ người đó (và thuật toán) thấy; cả nhóm thấy phần chi của từng người.
 - Lưu trú: app gợi ý 3 khách sạn hợp ngân sách (rẻ nhất, cân bằng, gần lộ trình nhất) hoặc "Tự lo chỗ ở". Tiền phòng trừ khỏi ngân sách trước, phần còn lại dành cho các điểm. Trong nhóm, tiền phòng chia đều cho người ở chung phòng. Ngân sách 0đ thì mặc định "Tự lo chỗ ở".
 - Chế độ offline: phát hiện mất mạng thì báo cho người dùng, hiển thị lộ trình lưu trong Room, bản đồ dùng cache sẵn của Google Maps SDK. Không có chức năng tải bản đồ; các tính năng cần mạng bị khóa kèm giải thích.
@@ -69,9 +69,9 @@ README.md
 - 2026-10-17: Giao diện app bằng tiếng Việt.
 - 2026-10-17: Backend phát triển và chạy trên máy trước, lên AWS sau.
 - 2026-10-17: Giữ lộ trình cá nhân và lộ trình tự thiết kế như bản mô tả.
-- 2026-10-17: Ngân sách chưa tính chi phí di chuyển (khó ước tính đúng, làm thuật toán phức tạp); để làm phần mở rộng sau.
+- 2026-10-17 (sửa 2026-11-29): Ngân sách tính cả chi phí di chuyển: người dùng nhập, hoặc app ước tính từ bảng giá tham khảo; không gọi API của hãng xe.
 - 2026-10-17: Không tải bản đồ offline (Google Maps SDK không hỗ trợ); chế độ offline theo quy tắc nghiệp vụ ở trên.
-- 2026-10-18: Bỏ giá crowdsource; người dùng không phải nhập giá.
+- 2026-10-18 (sửa 2026-11-29): Người dùng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi có ít nhất 3 người khác nhau, trong 90 ngày, chênh nhau không quá 10%.
 - 2026-10-18: Thêm lưu trú (khách sạn qua Agoda) vào app và vào ngân sách.
 - 2026-10-18: Nguồn giá vé thêm Klook bên cạnh GetYourGuide/Tiqets; dùng dữ liệu mẫu khi chưa được duyệt đối tác.
 - 2026-10-18: Giá chỉ hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu.

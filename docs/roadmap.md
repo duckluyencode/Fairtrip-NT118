@@ -131,9 +131,9 @@ Mỗi bước ứng với một nhóm chức năng trong README. Trạng thái "
 | C5 Sự kiện cố định | Thêm, sửa, xóa; khóa khung giờ trong lộ trình | ⏳ | C6 |
 | C6 Lộ trình | Khung giờ (kể cả qua nửa đêm), ngày đầu và cuối, giờ ăn, thời gian nghỉ, phạm vi sau 22:00, đánh dấu cần lập lại | Có một phần | A8, A12; C0 |
 | C7 Chi phí dự kiến | Nhãn Chính thức / Ước tính / Chưa rõ giá, giá theo đối tượng, khoản tùy chọn, so ngân sách bằng mức cao | Có một phần | A7; C0 |
-| C8 Đóng góp giá | Cập nhật, chia sẻ, báo sai; xác nhận bằng đồng thuận | ⏳ | C7, C10; cần sửa quyết định 2026-10-18 "bỏ giá crowdsource" trong CLAUDE.md |
+| C8 Đóng góp giá | Cập nhật, chia sẻ, báo sai; xác nhận bằng đồng thuận | ⏳ | C7, C10 |
 | C9 Ngân sách | Khoản chung và chi riêng, mức gợi ý, đi chung hoặc đi riêng, xử lý khi vượt | Có một phần | A9 |
-| C10 Sổ chi tiêu và tất toán | Ghi khoản chi theo điểm, cách chia, chi phí di chuyển, tất toán cuối ngày hoặc cuối chuyến, đánh dấu đã chuyển | ⏳ | A9; cần sửa quyết định 2026-10-17 "ngân sách chưa tính di chuyển" trong CLAUDE.md |
+| C10 Sổ chi tiêu và tất toán | Ghi khoản chi theo điểm, cách chia, chi phí di chuyển, tất toán cuối ngày hoặc cuối chuyến, đánh dấu đã chuyển | ⏳ | A9 |
 
 Ngoài phạm vi giai đoạn C: sổ chi tiêu ngoại tuyến, duyệt ảnh bảng giá, người dùng tải ảnh địa điểm.
 
