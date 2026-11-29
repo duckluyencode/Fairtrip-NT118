@@ -2,7 +2,7 @@
 
 Nơi duy nhất theo dõi kế hoạch của TripFair. Tài liệu kỹ thuật: [backend-guide.md](backend-guide.md) (xây backend từng bước), [database.md](database.md), [algorithm.md](algorithm.md), [deploy.md](deploy.md), [google-cloud.md](google-cloud.md). Mỗi PR cập nhật trạng thái bước của nó; kế hoạch thay đổi thì sửa file này trước rồi mới làm.
 
-Cập nhật lần cuối: 2026-11-07 (xong A10, A11).
+Cập nhật lần cuối: 2026-11-29 (thêm giai đoạn C theo đặc tả Giai đoạn 1).
 
 Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn (chờ quyết định hoặc tài khoản)
 
@@ -14,6 +14,7 @@ Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn 
 | Android | 🔄 | Đủ màn hình theo Figma với dữ liệu mẫu; logic form tài khoản ở PR #7; chưa nối backend |
 | Backend | 🔄 | A1–A11 xong (dữ liệu thật từ Google Places, Routes, Vision); A12 gần xong; chưa deploy |
 | Hạ tầng AWS | 🔄 | B2 (Docker) xong; chuyển sang tài khoản AWS mới, tài nguyên trên tài khoản cũ đã xóa hết; B1–B4 làm lại |
+| Giai đoạn C (đặc tả Giai đoạn 1) | ⏳ | Đã chốt 10 nhóm chức năng (README); chưa bắt đầu C0 |
 
 ## Bước tiếp theo
 
@@ -28,6 +29,7 @@ Thứ tự làm hết phần backend, theo cách tốn ít tiền AWS nhất: vi
 5. **B1–B4 trên tài khoản AWS mới:** bạn tự dựng theo [deploy.md](deploy.md) mục 3–10, deploy, kiểm tra HTTPS, rồi tắt máy.
 6. **A12:** phần còn lại (xem bảng giai đoạn A).
 7. **Android AN5:** nối backend trên EC2.
+8. **Giai đoạn C:** C0 (kiểm chứng dữ liệu) trước, rồi C1–C10 theo thứ tự trong bảng.
 
 ## Quyết định tạm chốt (chờ xác nhận)
 
@@ -115,6 +117,26 @@ Việc còn lại của các bước đang làm:
 | B6 Tự động deploy | Merge vào main thì build image, deploy lên EC2, kiểm tra `/health` | ⏳ |
 | B7 Vận hành | Log trên CloudWatch, cảnh báo khi `/health` lỗi, kiểm soát chi phí | ⏳ |
 
+## Giai đoạn C: triển khai đặc tả Giai đoạn 1
+
+Mỗi bước ứng với một nhóm chức năng trong README. Trạng thái "Có một phần" dựa trên các bước A, AN đã ghi ở trên, chưa đối chiếu với code.
+
+| Bước | Mục tiêu | Trạng thái | Đã có / phụ thuộc |
+| --- | --- | --- | --- |
+| C0 Kiểm chứng dữ liệu | Chạy thử Places, Routes, Autocomplete ở Huế; nhập giá công bố (theo đối tượng, vé gộp) cho các điểm demo | ⏳ | |
+| C1 Xác thực và tài khoản | Đăng ký, xác minh OTP email, đăng nhập, đăng xuất, hồ sơ, ảnh đại diện | Có một phần | A6, A13; còn ảnh đại diện |
+| C2 Tạo và thiết lập chuyến | Tạo chuyến theo bước, lưu nháp, mời và tham gia, chỗ ở theo chuyến hoặc theo đêm, giờ đến và về, sở thích, đối tượng, người đi cùng | Có một phần | A8, A9 |
+| C3 Mô tả nhu cầu | Mô tả theo loại, điều kiện chung, gợi ý và xác nhận điểm | ⏳ | A7 |
+| C4 Bình chọn | Ba lựa chọn, gửi phiếu, đề xuất, góp ý, xếp hạng, hạn chót, đóng và mở lại | Có một phần | A9 |
+| C5 Sự kiện cố định | Thêm, sửa, xóa; khóa khung giờ trong lộ trình | ⏳ | C6 |
+| C6 Lộ trình | Khung giờ (kể cả qua nửa đêm), ngày đầu và cuối, giờ ăn, thời gian nghỉ, phạm vi sau 22:00, đánh dấu cần lập lại | Có một phần | A8, A12; C0 |
+| C7 Chi phí dự kiến | Nhãn Chính thức / Ước tính / Chưa rõ giá, giá theo đối tượng, khoản tùy chọn, so ngân sách bằng mức cao | Có một phần | A7; C0 |
+| C8 Đóng góp giá | Cập nhật, chia sẻ, báo sai; xác nhận bằng đồng thuận | ⏳ | C7, C10; cần sửa quyết định 2026-10-18 "bỏ giá crowdsource" trong CLAUDE.md |
+| C9 Ngân sách | Khoản chung và chi riêng, mức gợi ý, đi chung hoặc đi riêng, xử lý khi vượt | Có một phần | A9 |
+| C10 Sổ chi tiêu và tất toán | Ghi khoản chi theo điểm, cách chia, chi phí di chuyển, tất toán cuối ngày hoặc cuối chuyến, đánh dấu đã chuyển | ⏳ | A9; cần sửa quyết định 2026-10-17 "ngân sách chưa tính di chuyển" trong CLAUDE.md |
+
+Ngoài phạm vi giai đoạn C: sổ chi tiêu ngoại tuyến, duyệt ảnh bảng giá, người dùng tải ảnh địa điểm.
+
 ## Câu hỏi mở đang chặn
 
 Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.md).
@@ -155,3 +177,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-11-19:** A7, AN5: ảnh địa điểm từ Google ở Trang chủ, kết quả tìm kiếm, Yêu thích và Chi tiết. Backend xin thêm trường `photos` (cùng bậc giá Text Search đang dùng) và trả `imageUrl` là route `GET /api/v1/places/photo?name=…` (cần đăng nhập, chỉ nhận tên ảnh Google), route này đổi sang địa chỉ ảnh tạm của Google không chứa khóa rồi chuyển hướng. Mỗi ảnh hiện ra là một lượt Place Photo (miễn phí 1.000/tháng, sau đó 7 USD/1.000); app dùng Coil 3.3.0 với bộ nhớ đệm nên ảnh đã xem không tải lại. Chưa hiện tên tác giả ảnh (Google yêu cầu khi hiển thị ảnh).
 - **2026-11-19:** AN5: Trang chủ liệt kê 5 tìm kiếm gần nhất dưới "Khám phá gần đây" (dùng lại hàng của màn Lịch sử, không có nút xóa; bấm thì mở lại kết quả), tải lại mỗi lần quay về Trang chủ. Ảnh địa điểm từ Google vẫn chưa có (cần thêm trường ảnh ở backend và thư viện tải ảnh ở app, tốn thêm phí Google), chờ quyết định.
 - **2026-11-18:** Chuyển sang làm việc theo nhóm: backend chạy trên EC2 mới (`3.24.16.117`, nối RDS), app (kể cả bản debug) mặc định gọi server chung đó qua HTTPS; bỏ cấu hình cho phép HTTP tới `localhost`/`10.0.2.2` ở bản debug và quy ước `adb reverse`. Server chung hiện cũng là production; tách staging khi có người dùng thật.
+- **2026-11-29:** Chốt đặc tả Giai đoạn 1 gồm 10 nhóm chức năng (README); thêm giai đoạn C (C0–C10) để triển khai.
