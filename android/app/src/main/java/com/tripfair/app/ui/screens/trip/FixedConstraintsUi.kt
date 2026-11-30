@@ -1,5 +1,5 @@
 package com.tripfair.app.ui.screens.trip
-
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,7 +72,7 @@ fun FixedConstraintsSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Sự kiện cố định (Mỏ neo)",
+                text = "Lịch cố định trong ngày",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -87,7 +87,7 @@ fun FixedConstraintsSection(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text("Thêm mỏ neo")
+                    Text("Thêm lịch cố định")
                 }
             }
         }
@@ -154,7 +154,7 @@ fun ConstraintCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(

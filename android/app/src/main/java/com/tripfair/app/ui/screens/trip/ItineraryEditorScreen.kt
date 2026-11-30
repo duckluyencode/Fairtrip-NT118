@@ -91,7 +91,7 @@ fun ItineraryEditorRoute(
         )
         return
     }
-    val current = itineraryDays(itinerary)
+    val current = itineraryDays(itinerary, trip.constraints)
     LaunchedEffect(itinerary) { viewModel.startEditing(current) }
     // A place chosen on the picker screen arrives here once, when this screen shows again.
     val pendingDetail = stringResource(R.string.itinerary_new_detail)

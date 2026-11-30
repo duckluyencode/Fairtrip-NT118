@@ -73,7 +73,7 @@ fun ItineraryRoute(
     }
     ItineraryScreen(
         title = stringResource(R.string.itinerary_title, trip.name ?: trip.city, trip.days),
-        days = itineraryDays(itinerary),
+        days = itineraryDays(itinerary, trip.constraints),
         budget = itinerary.me.budget,
         nights = itinerary.lodging?.nights ?: 0,
         warnings = itinerary.warnings,

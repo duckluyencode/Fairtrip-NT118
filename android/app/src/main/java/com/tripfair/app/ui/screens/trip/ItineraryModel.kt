@@ -1,5 +1,5 @@
 package com.tripfair.app.ui.screens.trip
-
+import com.tripfair.app.data.trips.TripConstraintDto
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.tripfair.app.R
@@ -103,10 +103,14 @@ private fun StopPriceDto.label(): String = priceSourceLabel(source, provider)
  * is taken from the budget before the places.
  */
 @Composable
-fun itineraryDays(itinerary: ItineraryDto): List<ItineraryDay> = itinerary.days.map { day ->
+fun itineraryDays(
+    itinerary: ItineraryDto,
+    constraints: List<TripConstraintDto> = emptyList(),
+): List<ItineraryDay> = itinerary.days.map { day ->
     val date = LocalDate.parse(day.date)
     val lodgingRow = itinerary.lodging?.takeIf { day.day == 1 }?.let { lodgingStop(it) }
-    val places = day.stops.map { stop ->
+
+    val timedPlaces = day.stops.map { stop ->
         val parts = listOfNotNull(
             stop.category?.let { stringResource(categoryLabel(it)) },
             durationText(stop.visitMinutes),
@@ -114,7 +118,7 @@ fun itineraryDays(itinerary: ItineraryDto): List<ItineraryDay> = itinerary.days.
             // "Giá · Google" already credits Google; other prices still credit where the place is from.
             stop.attribution.takeIf { stop.price.source != "GOOGLE_API" },
         )
-        ItineraryStop(
+        val item = ItineraryStop(
             id = stop.stopId.toString(),
             time = stop.time,
             name = stop.name ?: stringResource(R.string.itinerary_place_fallback),
@@ -125,7 +129,27 @@ fun itineraryDays(itinerary: ItineraryDto): List<ItineraryDay> = itinerary.days.
             runningTotal = stop.runningTotal,
             skipped = stop.myCost == null,
         )
+        stop.time.hhmmToMinute() to item
     }
+
+    val timedConstraints = constraints
+        .filter { it.dayIndex == day.day }
+        .map { constraint ->
+            val item = ItineraryStop(
+                id = "constraint-${constraint.id}",
+                time = "${constraint.startMinute.toHhmm()} - ${constraint.endMinute.toHhmm()}",
+                name = "${constraint.title}",
+                detail = "Sự kiện cố định",
+                cost = 0L,
+                placeId = constraint.placeId?.toString(),
+            )
+            constraint.startMinute to item
+        }
+
+    val mergedStops = (timedPlaces + timedConstraints)
+        .sortedBy { it.first }
+        .map { it.second }
+
     val locations = day.stops.mapNotNull { it.location }
     val fallbackName = stringResource(R.string.itinerary_place_fallback)
     val pins = day.stops.filter { it.location != null }.mapIndexed { index, stop ->
@@ -137,12 +161,13 @@ fun itineraryDays(itinerary: ItineraryDto): List<ItineraryDay> = itinerary.days.
             number = index + 1,
         )
     }
+
     ItineraryDay(
         number = day.day,
         date = "${date.dayOfMonth}/${date.monthValue}",
         title = stringResource(weekdayName(date.dayOfWeek.value)),
         distance = stringResource(R.string.itinerary_distance, distanceText(pathKm(locations))),
-        stops = listOfNotNull(lodgingRow) + places,
+        stops = listOfNotNull(lodgingRow) + mergedStops,
         markers = markersFor(locations),
         route = locations.indices.map { it + 1 },
         pins = pins,
@@ -170,4 +195,11 @@ private fun weekdayName(isoDay: Int): Int = when (isoDay) {
     5 -> R.string.weekday_fri
     6 -> R.string.weekday_sat
     else -> R.string.weekday_sun
+}
+private fun String.hhmmToMinute(): Int {
+    val parts = split(":")
+    if (parts.size != 2) return Int.MAX_VALUE
+    val h = parts[0].toIntOrNull() ?: return Int.MAX_VALUE
+    val m = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
+    return h * 60 + m
 }
