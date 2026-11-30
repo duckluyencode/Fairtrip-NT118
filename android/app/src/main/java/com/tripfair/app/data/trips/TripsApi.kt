@@ -108,6 +108,7 @@ data class TripDetailDto(
     val voteDeadline: String? = null,
     val members: List<TripMemberDto> = emptyList(),
     val lodging: LodgingDto? = null,
+    val constraints: List<TripConstraintDto> = emptyList(),
 ) {
     val isGroup: Boolean get() = type == "GROUP"
     val isPlanned: Boolean get() = status == "PLANNED"
@@ -333,4 +334,20 @@ interface TripsApi {
 
     @PUT("trips/{id}/itinerary")
     suspend fun designItinerary(@Path("id") id: Int, @Body body: DesignItineraryRequest): ItineraryDto
+
+    @POST("trips/{id}/constraints")
+    suspend fun addConstraint(@Path("id") id: Int, @Body body: CreateTripConstraintRequest): TripDetailDto
+
+    @PATCH("trips/{id}/constraints/{constraintId}")
+    suspend fun updateConstraint(
+        @Path("id") id: Int,
+        @Path("constraintId") constraintId: Int,
+        @Body body: UpdateTripConstraintRequest,
+    ): TripDetailDto
+
+    @DELETE("trips/{id}/constraints/{constraintId}")
+    suspend fun deleteConstraint(
+        @Path("id") id: Int,
+        @Path("constraintId") constraintId: Int,
+    )
 }

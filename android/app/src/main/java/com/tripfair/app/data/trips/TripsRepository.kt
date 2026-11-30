@@ -49,6 +49,16 @@ interface TripsRepository {
 
     /** "Tự thiết kế lộ trình": the places of each day, in visiting order. */
     suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>): ApiResult<ItineraryDto>
+
+    suspend fun addConstraint(tripId: Int, request: CreateTripConstraintRequest): ApiResult<TripDetailDto>
+
+    suspend fun updateConstraint(
+        tripId: Int,
+        constraintId: Int,
+        request: UpdateTripConstraintRequest,
+    ): ApiResult<TripDetailDto>
+
+    suspend fun deleteConstraint(tripId: Int, constraintId: Int): ApiResult<Unit>
 }
 
 class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
@@ -100,4 +110,16 @@ class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
 
     override suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>) =
         apiCall(json) { api.designItinerary(tripId, DesignItineraryRequest(days)) }
+
+    override suspend fun addConstraint(tripId: Int, request: CreateTripConstraintRequest) =
+        apiCall(json) { api.addConstraint(tripId, request) }
+
+    override suspend fun updateConstraint(
+        tripId: Int,
+        constraintId: Int,
+        request: UpdateTripConstraintRequest,
+    ) = apiCall(json) { api.updateConstraint(tripId, constraintId, request) }
+
+    override suspend fun deleteConstraint(tripId: Int, constraintId: Int) =
+        apiCall(json) { api.deleteConstraint(tripId, constraintId) }
 }

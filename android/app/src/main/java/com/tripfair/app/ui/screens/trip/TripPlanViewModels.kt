@@ -9,11 +9,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tripfair.app.data.network.ApiError
 import com.tripfair.app.data.network.ApiResult
+import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.DayPlacesDto
 import com.tripfair.app.data.trips.ItineraryDto
 import com.tripfair.app.data.trips.LodgingOptionDto
 import com.tripfair.app.data.trips.TripDetailDto
 import com.tripfair.app.data.trips.TripsRepository
+import com.tripfair.app.data.trips.UpdateTripConstraintRequest
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.async
@@ -270,6 +272,54 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
             }
             (detail.await() as? ApiResult.Success)?.let { trip = it.value }
             loading = false
+        }
+    }
+
+    fun addConstraint(request: CreateTripConstraintRequest) {
+        if (saving) return
+        viewModelScope.launch {
+            saving = true
+            saveError = null
+            when (val result = trips.addConstraint(tripId, request)) {
+                is ApiResult.Success -> {
+                    trip = result.value
+                }
+                is ApiResult.Failure -> saveError = result.error
+            }
+            saving = false
+        }
+    }
+
+    fun updateConstraint(constraintId: Int, request: UpdateTripConstraintRequest) {
+        if (saving) return
+        viewModelScope.launch {
+            saving = true
+            saveError = null
+            when (val result = trips.updateConstraint(tripId, constraintId, request)) {
+                is ApiResult.Success -> {
+                    trip = result.value
+                }
+                is ApiResult.Failure -> saveError = result.error
+            }
+            saving = false
+        }
+    }
+
+    fun removeConstraint(constraintId: Int) {
+        if (saving) return
+        viewModelScope.launch {
+            saving = true
+            saveError = null
+            when (val result = trips.deleteConstraint(tripId, constraintId)) {
+                is ApiResult.Success -> {
+                    val detail = trips.detail(tripId)
+                    if (detail is ApiResult.Success) {
+                        trip = detail.value
+                    }
+                }
+                is ApiResult.Failure -> saveError = result.error
+            }
+            saving = false
         }
     }
 }

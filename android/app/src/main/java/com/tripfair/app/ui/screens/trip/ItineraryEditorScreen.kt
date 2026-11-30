@@ -51,7 +51,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
 import com.tripfair.app.data.places.SuggestionDto
+import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.DayPlacesDto
+import com.tripfair.app.data.trips.TripConstraintDto
+import com.tripfair.app.data.trips.UpdateTripConstraintRequest
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.PrimaryButton
@@ -114,6 +117,12 @@ fun ItineraryEditorRoute(
             onAddPlace()
         },
         onReoptimize = { onReoptimize(trip.isGroup) },
+        constraints = trip.constraints,
+        totalDays = trip.days,
+        isOwner = trip.isOwner,
+        onAddConstraint = viewModel::addConstraint,
+        onUpdateConstraint = viewModel::updateConstraint,
+        onDeleteConstraint = viewModel::removeConstraint,
     )
 }
 
@@ -137,6 +146,12 @@ fun ItineraryEditorScreen(
     onSave: (List<ItineraryDay>) -> Unit,
     onAddPlace: (dayIndex: Int) -> Unit,
     onReoptimize: () -> Unit,
+    constraints: List<TripConstraintDto> = emptyList(),
+    totalDays: Int = 1,
+    isOwner: Boolean = false,
+    onAddConstraint: (CreateTripConstraintRequest) -> Unit = {},
+    onUpdateConstraint: (Int, UpdateTripConstraintRequest) -> Unit = { _, _ -> },
+    onDeleteConstraint: (Int) -> Unit = {},
     saving: Boolean = false,
     @StringRes error: Int? = null,
 ) {
@@ -192,6 +207,15 @@ fun ItineraryEditorScreen(
             DayChips(days = days, selected = dayIndex, onSelect = { selected = it })
             DayHeader(day = day)
             TripBudgetCard(days = days, day = day, editing = true, budget = budget, nights = nights)
+            FixedConstraintsSection(
+                constraints = constraints,
+                totalDays = totalDays,
+                isOwner = isOwner,
+                onAdd = onAddConstraint,
+                onUpdate = onUpdateConstraint,
+                onDelete = onDeleteConstraint,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
             Text(
                 text = stringResource(R.string.editor_hint),
                 style = MaterialTheme.typography.labelSmall,

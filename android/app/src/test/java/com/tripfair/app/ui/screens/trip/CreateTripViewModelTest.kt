@@ -3,6 +3,7 @@ package com.tripfair.app.ui.screens.trip
 import com.tripfair.app.R
 import com.tripfair.app.data.network.ApiError
 import com.tripfair.app.data.network.ApiResult
+import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.CreateTripRequest
 import com.tripfair.app.data.trips.DayPlacesDto
 import com.tripfair.app.data.trips.ItineraryDto
@@ -10,6 +11,7 @@ import com.tripfair.app.data.trips.LodgingOptionDto
 import com.tripfair.app.data.trips.TripDetailDto
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.data.trips.TripsRepository
+import com.tripfair.app.data.trips.UpdateTripConstraintRequest
 import com.tripfair.app.data.trips.VoteOptionListDto
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +65,10 @@ open class FakeTrips : TripsRepository {
     override suspend fun plan(tripId: Int): ApiResult<ItineraryDto> = TODO()
     override suspend fun itinerary(tripId: Int): ApiResult<ItineraryDto> = TODO()
     override suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>): ApiResult<ItineraryDto> = TODO()
+
+    override suspend fun addConstraint(tripId: Int, request: CreateTripConstraintRequest): ApiResult<TripDetailDto> = TODO()
+    override suspend fun updateConstraint(tripId: Int, constraintId: Int, request: UpdateTripConstraintRequest): ApiResult<TripDetailDto> = TODO()
+    override suspend fun deleteConstraint(tripId: Int, constraintId: Int): ApiResult<Unit> = TODO()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
