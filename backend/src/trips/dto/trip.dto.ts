@@ -107,6 +107,14 @@ export class CreateTripDto {
   @IsOptional()
   @IsISO8601()
   voteDeadline?: string;
+
+  /** Các sự kiện cố định (mỏ neo thời gian) bắt buộc phải giữ trong lịch trình. */
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(30)
+    @ValidateNested({ each: true })
+    @Type(() => TripConstraintDto)
+    constraints?: TripConstraintDto[];
 }
 
 export class JoinTripDto {
@@ -191,4 +199,67 @@ export class UpdateItineraryDto {
   @ValidateNested({ each: true })
   @Type(() => ItineraryDayDto)
   days: ItineraryDayDto[];
+}
+
+export class TripConstraintDto {
+  /** Tên sự kiện cố định, ví dụ: "Hạ cánh sân bay Đà Nẵng", "Check-in khách sạn". */
+  @TrimSpaces()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  title: string;
+
+  /** Ngày thứ mấy trong chuyến đi (bắt đầu từ 1, tối đa 14 ngày). */
+  @IsInt()
+  @Min(1)
+  @Max(MAX_TRIP_DAYS)
+  dayIndex: number;
+
+  /** Giờ bắt đầu tính bằng phút từ 00:00 (ví dụ 14:00 -> 840). */
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  startMinute: number;
+
+  /** Giờ kết thúc tính bằng phút từ 00:00. */
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  endMinute: number;
+
+  /** Tùy chọn: ID địa điểm nếu gắn với một địa điểm có sẵn trong hệ thống. */
+  @IsOptional()
+  @IsInt()
+  placeId?: number;
+}
+
+export class UpdateTripConstraintDto {
+  @IsOptional()
+  @TrimSpaces()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  title?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(MAX_TRIP_DAYS)
+  dayIndex?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  startMinute?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  endMinute?: number;
+
+  @IsOptional()
+  @IsInt()
+  placeId?: number | null;
 }

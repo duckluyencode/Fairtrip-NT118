@@ -61,6 +61,15 @@ export class TripSummaryResponse {
   myRole: TripRole;
 }
 
+export class TripConstraintResponse {
+  id: number;
+  title: string;
+  dayIndex: number;
+  startMinute: number;
+  endMinute: number;
+  placeId: number | null;
+}
+
 export class TripDetailResponse extends TripSummaryResponse {
   dayStart: string;
   dayEnd: string;
@@ -71,6 +80,7 @@ export class TripDetailResponse extends TripSummaryResponse {
   voteDeadline: Date | null;
   members: TripMemberResponse[];
   lodging: LodgingResponse | null;
+  constraints: TripConstraintResponse[];
 }
 
 export class LodgingOptionResponse {

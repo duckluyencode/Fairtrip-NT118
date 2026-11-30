@@ -275,9 +275,25 @@ model Trip {
   lodging TripLodging?
   stops   TripStop[]
   options VoteOption[]
+  constraints TripConstraint[]
 
   @@index([ownerId])
   @@map("trips")
+}
+
+model TripConstraint {
+  id          Int    @id @default(autoincrement())
+  tripId      Int    @map("trip_id")
+  title       String @db.VarChar(150)
+  dayIndex    Int    @map("day_index")
+  startMinute Int    @map("start_minute")
+  endMinute   Int    @map("end_minute")
+  placeId     Int?   @map("place_id")
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_constraints")
 }
 
 model TripMember {

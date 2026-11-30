@@ -54,6 +54,17 @@ export interface PlannerPlace extends LatLng {
   votes: number[];
 }
 
+export interface PlannerConstraint {
+  id: number;
+  title: string;
+  /** 1-based trip day. */
+  day: number;
+  startMinute: number;
+  endMinute: number;
+  /** Optional: coordinates if the constraint is tied to a known place. */
+  location: LatLng | null;
+}
+
 export interface PlannerInput {
   members: PlannerMember[];
   places: PlannerPlace[];
@@ -64,6 +75,8 @@ export interface PlannerInput {
   gapMinutes: number;
   /** Where every day starts and ends (the hotel), or null. */
   base: LatLng | null;
+
+  constraints?: PlannerConstraint[];
 }
 
 export interface PlannedStop {

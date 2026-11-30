@@ -21,8 +21,10 @@ import {
   CreateTripDto,
   JoinTripDto,
   TransferOwnershipDto,
+  TripConstraintDto,
   UpdateItineraryDto,
   UpdateMembershipDto,
+  UpdateTripConstraintDto,
 } from './dto/trip.dto.js';
 import { LodgingOptionsQuery } from './dto/trip.query.js';
 import {
@@ -145,6 +147,38 @@ export class TripsController {
   ): Promise<TripDetailResponse> {
     return this.trips.renewInviteCode(me.id, id);
   }
+
+  /** Owner only: adds a fixed event (hard time constraint) to the trip. */
+    @Post(':id/constraints')
+    addConstraint(
+      @CurrentUser() me: AuthUser,
+      @Param('id', ParseIntPipe) id: number,
+      @Body() dto: TripConstraintDto,
+    ): Promise<TripDetailResponse> {
+      return this.trips.addConstraint(me.id, id, dto);
+    }
+
+    /** Owner only: updates a fixed event's title, day, or time window. */
+    @Patch(':id/constraints/:constraintId')
+    updateConstraint(
+      @CurrentUser() me: AuthUser,
+      @Param('id', ParseIntPipe) id: number,
+      @Param('constraintId', ParseIntPipe) constraintId: number,
+      @Body() dto: UpdateTripConstraintDto,
+    ): Promise<TripDetailResponse> {
+      return this.trips.updateConstraint(me.id, id, constraintId, dto);
+    }
+
+    /** Owner only: deletes a fixed event from the trip. */
+    @Delete(':id/constraints/:constraintId')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    removeConstraint(
+      @CurrentUser() me: AuthUser,
+      @Param('id', ParseIntPipe) id: number,
+      @Param('constraintId', ParseIntPipe) constraintId: number,
+    ): Promise<void> {
+      return this.trips.removeConstraint(me.id, id, constraintId);
+    }
 
   /** Three hotels everyone can afford: CHEAPEST, BALANCED and NEAREST. */
   @Get(':id/lodging/options')

@@ -167,7 +167,37 @@ export class PlanningService {
       base,
     };
     const members = plannerMembers(trip, shares);
-    const result = planTrip({ members, places, days, ...settings });
+
+    const rawConstraints = await this.prisma.tripConstraint.findMany({
+          where: { tripId },
+        });
+        const constraintPlaceIds = rawConstraints
+          .map((c) => c.placeId)
+          .filter((id): id is number => id !== null);
+        const resolvedConstraintPlaces =
+          constraintPlaceIds.length > 0
+            ? await this.tripPlaces.resolve(constraintPlaceIds, { strict: false })
+            : new Map<number, TripPlace>();
+
+        const constraints = rawConstraints.map((c) => ({
+          id: c.id,
+          title: c.title,
+          day: c.dayIndex,
+          startMinute: c.startMinute,
+          endMinute: c.endMinute,
+          location:
+            c.placeId !== null
+              ? (resolvedConstraintPlaces.get(c.placeId)?.location ?? null)
+              : null,
+        }));
+
+    const result = planTrip({
+          members,
+          places,
+          days,
+          ...settings,
+          constraints,
+        });
 
     // Days in visiting order, then timed again with real driving times.
     const byId = new Map(places.map((p) => [p.id, p]));

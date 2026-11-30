@@ -1,9 +1,14 @@
 import { travelMinutes } from './travel.js';
-import type { LatLng, PlannerInput, PlannerPlace } from './types.js';
+import type {
+  LatLng,
+  PlannerConstraint,
+  PlannerInput,
+  PlannerPlace,
+} from './types.js';
 
 export type DaySettings = Pick<
   PlannerInput,
-  'dayStartMinute' | 'dayEndMinute' | 'gapMinutes' | 'base'
+  'dayStartMinute' | 'dayEndMinute' | 'gapMinutes' | 'base' | 'constraints'
 > & {
   /** 1-based trip day being scheduled, for places whose hours differ by day. */
   day?: number;
@@ -56,6 +61,32 @@ export interface SimulatedDay extends TimedDay {
 }
 
 /**
+ * Advances `clock` past any fixed constraint of the day if a visit `[clock, clock + duration]`
+ * would overlap with `[c.startMinute, c.endMinute]`.
+ */
+function skipConstraints(
+  startClock: number,
+  duration: number,
+  dayConstraints: PlannerConstraint[],
+  gapMinutes: number,
+): number {
+  let clock = startClock;
+  let moved = true;
+  while (moved) {
+    moved = false;
+    const end = clock + duration;
+    for (const c of dayConstraints) {
+      // Hai khoảng [clock, end] và [c.startMinute, c.endMinute] giao nhau:
+      if (clock < c.endMinute && end > c.startMinute) {
+        clock = c.endMinute + gapMinutes;
+        moved = true;
+      }
+    }
+  }
+  return clock;
+}
+
+/**
  * Times every visit of a day in the given order: travel, the pause between visits,
  * waiting for opening time. Reports, instead of refusing, visits that end after closing
  * time and a day that ends too late; used as is for itineraries users design themselves.
@@ -75,6 +106,9 @@ export function simulateDay(
   const closedPlaceIds: number[] = [];
   const mealsTaken = new Set<string>();
   let endsLate = false;
+  const dayConstraints = (settings.constraints ?? [])
+      .filter((c) => c.day === settings.day)
+      .sort((a, b) => a.startMinute - b.startMinute);
   for (const [index, place] of order.entries()) {
     const travel =
       legs?.[index] ?? (previous ? travelMinutes(previous, place) : 0);
@@ -98,7 +132,18 @@ export function simulateDay(
     if (window && clock < window.open) {
       clock = window.open;
     }
-    const end = clock + place.visitMinutes;
+    if (window && clock < window.open) {
+          clock = window.open;
+        }
+        if (dayConstraints.length > 0) {
+          clock = skipConstraints(
+            clock,
+            place.visitMinutes,
+            dayConstraints,
+            settings.gapMinutes,
+          );
+        }
+        const end = clock + place.visitMinutes;
     if (window && end > window.close) {
       closedPlaceIds.push(place.id);
     }
