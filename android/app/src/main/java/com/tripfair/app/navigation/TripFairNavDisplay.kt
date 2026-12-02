@@ -470,14 +470,15 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     tripId = route.tripId,
                     onBack = { backStack.goBack() },
                     onSaved = { backStack.goBack() },
-                    onAddPlace = { backStack.add(PickPlace) },
+                    onAddPlace = { city -> backStack.add(PickPlace(city = city)) },
                     onReoptimize = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
                     picked = pickedPlace,
                     onPickedConsumed = { pickedPlace = null },
                 )
             }
-            entry<PickPlace> {
+            entry<PickPlace> { route ->
                 SearchRoute(
+                    city = route.city,
                     onBack = { backStack.goBack() },
                     onSearch = {},
                     onPlace = { _, _ -> },

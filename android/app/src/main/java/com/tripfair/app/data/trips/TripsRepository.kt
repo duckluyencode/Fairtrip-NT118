@@ -52,6 +52,12 @@ interface TripsRepository {
 
     suspend fun addConstraint(tripId: Int, request: CreateTripConstraintRequest): ApiResult<TripDetailDto>
 
+    suspend fun updateTimes(
+        tripId: Int,
+        dayStartMinute: Int,
+        dayEndMinute: Int,
+    ): ApiResult<TripDetailDto>
+
     suspend fun updateConstraint(
         tripId: Int,
         constraintId: Int,
@@ -113,6 +119,14 @@ class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
 
     override suspend fun addConstraint(tripId: Int, request: CreateTripConstraintRequest) =
         apiCall(json) { api.addConstraint(tripId, request) }
+
+    override suspend fun updateTimes(
+        tripId: Int,
+        dayStartMinute: Int,
+        dayEndMinute: Int,
+    ) = apiCall(json) {
+        api.updateTimes(tripId, UpdateTripTimesRequest(dayStartMinute, dayEndMinute))
+    }
 
     override suspend fun updateConstraint(
         tripId: Int,
