@@ -8,7 +8,7 @@ An Android app that recommends places to visit and generates travel itineraries 
 
 | Group | Functions |
 | --- | --- |
-| Authentication and account | Sign up · Email OTP verification · Sign in · Sign out · Edit profile · Change avatar |
+| Authentication and account | Sign up · Email OTP verification · Sign in · Forgot password (email OTP) · Sign out · Edit profile · Change avatar |
 | Trip setup | Create trip · Save draft · Invite members · Join trip · Set lodging · Set arrival and departure · Choose interests · Choose traveler type · Add companions |
 | Travel needs | Describe needs · Set group conditions · Suggest places · Confirm suggestions · Edit or clear needs |
 | Voting | Open voting · Set deadline · Vote · Submit ballot · Propose places · Comment · Request more suggestions · Rank results · Close voting · Reopen voting |
@@ -18,8 +18,8 @@ An Android app that recommends places to visit and generates travel itineraries 
 | Price contributions | Update price · Share price from expense log · Report incorrect price |
 | Budget | Set budget · Choose suggested level · Choose shared or separate travel · Resolve over-budget |
 | Expense log and settlement | Record expense · Choose split method · Enter or estimate transport cost · Choose settlement time · Calculate settlement · Mark as paid |
-
-Other features: place recognition from photos, SOS location sharing.
+| Place discovery | Search places · Autocomplete · View place details · View reviews · Favorites · Search history |
+| Utilities | Recognize a place from a photo · SOS location sharing · Manage emergency contacts |
 
 ## Tech stack
 

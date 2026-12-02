@@ -14,7 +14,7 @@ Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn 
 | Android | 🔄 | Đủ màn hình theo Figma với dữ liệu mẫu; logic form tài khoản ở PR #7; chưa nối backend |
 | Backend | 🔄 | A1–A11 xong (dữ liệu thật từ Google Places, Routes, Vision); A12 gần xong; chưa deploy |
 | Hạ tầng AWS | 🔄 | B2 (Docker) xong; chuyển sang tài khoản AWS mới, tài nguyên trên tài khoản cũ đã xóa hết; B1–B4 làm lại |
-| Giai đoạn C (đặc tả Giai đoạn 1) | ⏳ | Đã chốt 10 nhóm chức năng (README); chưa bắt đầu C0 |
+| Giai đoạn C (đặc tả Giai đoạn 1) | ⏳ | Đã chốt 12 nhóm chức năng (README); chưa bắt đầu C0 |
 
 ## Bước tiếp theo
 
@@ -29,7 +29,7 @@ Thứ tự làm hết phần backend, theo cách tốn ít tiền AWS nhất: vi
 5. **B1–B4 trên tài khoản AWS mới:** bạn tự dựng theo [deploy.md](deploy.md) mục 3–10, deploy, kiểm tra HTTPS, rồi tắt máy.
 6. **A12:** phần còn lại (xem bảng giai đoạn A).
 7. **Android AN5:** nối backend trên EC2.
-8. **Giai đoạn C:** C0 (kiểm chứng dữ liệu) trước, rồi C1–C10 theo thứ tự trong bảng.
+8. **Giai đoạn C:** C0 (kiểm chứng dữ liệu) trước, rồi C1–C12 theo thứ tự trong bảng.
 
 ## Quyết định tạm chốt (chờ xác nhận)
 
@@ -123,8 +123,8 @@ Mỗi bước ứng với một nhóm chức năng trong README. Trạng thái "
 
 | Bước | Mục tiêu | Trạng thái | Đã có / phụ thuộc |
 | --- | --- | --- | --- |
-| C0 Kiểm chứng dữ liệu | Chạy thử Places, Routes, Autocomplete ở Huế; nhập giá công bố (theo đối tượng, vé gộp) cho các điểm demo | ⏳ | |
-| C1 Xác thực và tài khoản | Đăng ký, xác minh OTP email, đăng nhập, đăng xuất, hồ sơ, ảnh đại diện | Có một phần | A6, A13; còn ảnh đại diện |
+| C0 Kiểm chứng dữ liệu | Chạy thử Places, Routes, Autocomplete ở Huế bằng dữ liệu thật; nhập giá công bố thật (theo đối tượng, vé gộp) cho các điểm demo. Dữ liệu mẫu Đà Nẵng chỉ dùng để đối chiếu | ⏳ | |
+| C1 Xác thực và tài khoản | Đăng ký, xác minh OTP email, đăng nhập, quên mật khẩu, đăng xuất, hồ sơ, ảnh đại diện | Có một phần | A6; còn ảnh đại diện |
 | C2 Tạo và thiết lập chuyến | Tạo chuyến theo bước, lưu nháp, mời và tham gia, chỗ ở theo chuyến hoặc theo đêm, giờ đến và về, sở thích, đối tượng, người đi cùng | Có một phần | A8, A9 |
 | C3 Mô tả nhu cầu | Mô tả theo loại, điều kiện chung, gợi ý và xác nhận điểm | ⏳ | A7 |
 | C4 Bình chọn | Ba lựa chọn, gửi phiếu, đề xuất, góp ý, xếp hạng, hạn chót, đóng và mở lại | Có một phần | A9 |
@@ -134,8 +134,10 @@ Mỗi bước ứng với một nhóm chức năng trong README. Trạng thái "
 | C8 Đóng góp giá | Cập nhật, chia sẻ, báo sai; xác nhận bằng đồng thuận | ⏳ | C7, C10 |
 | C9 Ngân sách | Khoản chung và chi riêng, mức gợi ý, đi chung hoặc đi riêng, xử lý khi vượt | Có một phần | A9 |
 | C10 Sổ chi tiêu và tất toán | Ghi khoản chi theo điểm, cách chia, chi phí di chuyển, tất toán cuối ngày hoặc cuối chuyến, đánh dấu đã chuyển | ⏳ | A9 |
+| C11 Khám phá địa điểm | Tìm kiếm, gợi ý khi gõ, chi tiết, đánh giá, yêu thích, lịch sử tìm kiếm | Có một phần | A7, A10, AN5; còn tên tác giả ảnh |
+| C12 Tiện ích | Nhận diện ảnh, SOS, liên hệ khẩn cấp | Có một phần | A10, AN5, AN6 |
 
-Ngoài phạm vi giai đoạn C: sổ chi tiêu ngoại tuyến, duyệt ảnh bảng giá, người dùng tải ảnh địa điểm.
+Ngoài phạm vi giai đoạn C: đăng nhập Google trên Android, xem lộ trình khi mất mạng (Room), sổ chi tiêu khi mất mạng, duyệt ảnh bảng giá, người dùng tải ảnh địa điểm, xử lý dữ liệu khi xóa tài khoản. Không làm: OTP qua SMS.
 
 ## Câu hỏi mở đang chặn
 
@@ -178,3 +180,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-11-19:** AN5: Trang chủ liệt kê 5 tìm kiếm gần nhất dưới "Khám phá gần đây" (dùng lại hàng của màn Lịch sử, không có nút xóa; bấm thì mở lại kết quả), tải lại mỗi lần quay về Trang chủ. Ảnh địa điểm từ Google vẫn chưa có (cần thêm trường ảnh ở backend và thư viện tải ảnh ở app, tốn thêm phí Google), chờ quyết định.
 - **2026-11-18:** Chuyển sang làm việc theo nhóm: backend chạy trên EC2 mới (`3.24.16.117`, nối RDS), app (kể cả bản debug) mặc định gọi server chung đó qua HTTPS; bỏ cấu hình cho phép HTTP tới `localhost`/`10.0.2.2` ở bản debug và quy ước `adb reverse`. Server chung hiện cũng là production; tách staging khi có người dùng thật.
 - **2026-11-29:** Chốt đặc tả Giai đoạn 1 gồm 10 nhóm chức năng (README); thêm giai đoạn C (C0–C10) để triển khai.
+- **2026-12-02:** Chốt phạm vi: thêm nhóm Khám phá địa điểm (C11) và Tiện ích (C12), quên mật khẩu vào C1; demo dùng dữ liệu thật tại Huế; đăng nhập Google trên Android và chế độ mất mạng để hướng phát triển; không làm OTP qua SMS.

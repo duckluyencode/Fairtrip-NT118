@@ -6,7 +6,7 @@ Mô tả chi tiết: [docs/project-overview.md](docs/project-overview.md). Đây
 Thiết kế UI: [Figma](https://www.figma.com/design/o0VGZR03n46tcJonTQ8nQ9/NT118.R13_Group12A).
 
 ## Tech stack
-- Android: Kotlin, Jetpack Compose, Google Maps SDK, Retrofit/OkHttp, DataStore, FusedLocationProviderClient; Room và CameraX chưa dùng (xem Câu hỏi mở)
+- Android: Kotlin, Jetpack Compose, Google Maps SDK, Retrofit/OkHttp, DataStore, FusedLocationProviderClient; Room chưa dùng (hướng phát triển), CameraX chưa dùng (xem Câu hỏi mở)
 - Backend: NestJS (Node.js), Prisma, JWT, Docker
 - Database: MySQL trên Amazon RDS
 - Dịch vụ ngoài đang dùng: Google Places API (New), Routes API, Cloud Vision API (khóa server), Maps SDK for Android (khóa Android)
@@ -58,14 +58,14 @@ README.md
 - Ngân sách gồm vé, ăn uống, lưu trú và di chuyển. Chi phí di chuyển do người dùng nhập hoặc app ước tính từ bảng giá tham khảo; không gọi API của hãng xe.
 - Lộ trình nhóm: mỗi thành viên tự nhập ngân sách gồm khoản chung và chi riêng. Khoản chung công khai cho cả nhóm; chi riêng chỉ người đó (và thuật toán) thấy; cả nhóm thấy phần chi của từng người.
 - Lưu trú: app gợi ý 3 khách sạn hợp ngân sách (rẻ nhất, cân bằng, gần lộ trình nhất) hoặc "Tự lo chỗ ở". Tiền phòng tính vào khoản chung hoặc chi riêng và trừ khỏi ngân sách trước, phần còn lại dành cho các điểm. Trong nhóm, tiền phòng chia đều cho người ở chung phòng. Tiền phòng chỉ tính 0đ khi người dùng chọn "Tự lo chỗ ở".
-- Chế độ offline: phát hiện mất mạng thì báo cho người dùng, hiển thị lộ trình lưu trong Room, bản đồ dùng cache sẵn của Google Maps SDK. Không có chức năng tải bản đồ; các tính năng cần mạng bị khóa kèm giải thích.
+- Chế độ offline (hướng phát triển, chưa làm trong bản nộp): phát hiện mất mạng thì báo cho người dùng, hiển thị lộ trình lưu trong Room, bản đồ dùng cache sẵn của Google Maps SDK. Không có chức năng tải bản đồ; các tính năng cần mạng bị khóa kèm giải thích.
 - Lộ trình nhóm: Greedy (theo tỉ lệ giá trị/chi phí, địa điểm miễn phí ưu tiên cao nhất) → Local search (2-opt từng ngày, đổi điểm 1-swap) → Fairness check (không ai vượt ngân sách cá nhân, đổi phần tham gia để tăng hài lòng của người thấp nhất) → Output kèm chi phí từng điểm và cách chia. Ràng buộc: tổng thời gian ≤ T.
 - Đánh giá thuật toán: so sánh Greedy thuần, Greedy + Local search + Fairness, và lời giải tối ưu trên instance nhỏ (vét cạn bằng TypeScript, cho cùng kết quả với ILP, thay OR-Tools để không thêm Python; `npm run bench:planner`, kết quả ở [docs/algorithm.md](docs/algorithm.md)). Metric: tổng mức hài lòng, độ lệch ngân sách, Jain's Fairness Index, thời gian chạy.
 
 ## Quyết định đã chốt
 - 2026-10-17: Backend dùng NestJS (bản mô tả để ngỏ Express hoặc NestJS).
 - 2026-10-17: Tên app là TripFair.
-- 2026-10-17: Xác minh khi đăng ký và quên mật khẩu dùng OTP 6 số, gửi qua email hoặc SMS tùy tài khoản.
+- 2026-10-17 (sửa 2026-12-02): Xác minh khi đăng ký và quên mật khẩu dùng OTP 6 số, chỉ gửi qua email.
 - 2026-10-17: Giao diện app bằng tiếng Việt.
 - 2026-10-17: Backend phát triển và chạy trên máy trước, lên AWS sau.
 - 2026-10-17: Giữ lộ trình cá nhân và lộ trình tự thiết kế như bản mô tả.
@@ -92,17 +92,18 @@ README.md
 - 2026-11-10: SOS gửi tin bằng cách mở ứng dụng tin nhắn của máy với người nhận và nội dung (tên, liên kết bản đồ, tọa độ) soạn sẵn, không dùng `SmsManager`: Android 17 từ chối app không phải ứng dụng SMS dù đã cấp quyền `SEND_SMS`, và cách này không cần quyền nào.
 - 2026-11-10: Nhận diện ảnh chụp bằng ứng dụng camera của máy hoặc chọn bằng bộ chọn ảnh của hệ thống (không cần quyền camera, không thêm CameraX), rồi gửi lên `POST /places/recognize`.
 
-- 2026-11-11: Thêm đăng nhập bằng Google (backend xong 2026-11-12 với `POST /auth/google` và biến `GOOGLE_CLIENT_ID`; Android chưa làm): backend nhận Google ID token và tự xác minh; bảng `users` thêm cột `google_sub`, `password_hash` cho phép trống (tài khoản chỉ dùng Google). Email Google trùng tài khoản đã có thì gộp vào tài khoản đó (Google đã xác minh email). Android dùng Credential Manager (androidx.credentials, credentials-play-services-auth, googleid). Làm trên nhánh và PR riêng.
+- 2026-11-11: Thêm đăng nhập bằng Google (backend xong 2026-11-12 với `POST /auth/google` và biến `GOOGLE_CLIENT_ID`; Android chưa làm): backend nhận Google ID token và tự xác minh; bảng `users` thêm cột `google_sub`, `password_hash` cho phép trống (tài khoản chỉ dùng Google). Email Google trùng tài khoản đã có thì gộp vào tài khoản đó (Google đã xác minh email). Android dùng Credential Manager (androidx.credentials, credentials-play-services-auth, googleid). Làm trên nhánh và PR riêng. (Sửa 2026-12-02: phần Android để hướng phát triển, không có trong bản nộp.)
 - 2026-12-02: Khoảng nghỉ giữa hai điểm là 10 phút, cộng thời gian di chuyển; sau bữa trưa có 60 phút tự do.
+- 2026-12-02: OTP chỉ gửi qua email; không làm OTP qua SMS.
+- 2026-12-02: Xem lộ trình khi mất mạng (Room) và giao diện offline để hướng phát triển, không có trong bản nộp.
+- 2026-12-02: Bản demo dùng dữ liệu thật (Google Places, Routes, giá công bố nhập tay), demo tại Huế; dữ liệu mẫu Đà Nẵng chỉ dùng để đối chiếu dạng dữ liệu.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.
-- [User] Chọn dịch vụ gửi OTP qua SMS (eSMS/SpeedSMS cần đăng ký brandname và nạp tiền; Firebase Phone Auth cần gói Blaze và đổi luồng Android). Hiện SMS chỉ in ra log; email cũng chỉ in ra log khi chưa cấu hình SMTP. Chốt khi có ngân sách hoặc trước khi chạy thật.
 - [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm (n = 1) hay thuật toán riêng? Đang làm theo phương án tạm chốt (chuyến một mình là nhóm 1 người), chờ xác nhận.
 - [Trip] Thời gian và quãng đường giữa các điểm lấy bằng ước tính đường chim bay hay Google Routes API? Đang làm theo phương án tạm chốt: thuật toán ước tính đường chim bay × 1,4 ở 25 km/h, lộ trình đã lập được tính lại giờ bằng Google Routes (một request mỗi ngày), chờ xác nhận.
 - [Rủi ro] Kiểm tra sớm điều kiện cấp Partner API của Klook, GetYourGuide, Tiqets, Agoda và độ phủ ở Việt Nam. Tất cả đều cần duyệt đối tác; đồ án sinh viên có thể không được duyệt.
 - [Camera] Có thêm CameraX (dependency lớn) để có khung ngắm trực tiếp trong app không? Hiện app mở ứng dụng camera của máy để chụp. Chốt khi muốn khung ngắm riêng.
-- [Offline] Giao diện offline trong Figma (mất mạng, cần mạng, có mạng lại) đang tạm bỏ qua. Chốt phạm vi trước khi làm lưu lộ trình bằng Room.
 
 ## Ngôn ngữ
 - Giải thích bằng tiếng Việt. Code, tên biến, comment và commit message bằng tiếng Anh.
