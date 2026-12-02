@@ -53,14 +53,18 @@ README.md
   - Quán ăn và địa điểm còn lại: priceRange (Google Places API New) → ước tính theo price_level bằng bảng quy đổi VND.
   - Người dùng không bắt buộc nhập giá nhưng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi đạt đồng thuận. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
 - Hiển thị giá: danh sách địa điểm (Trang chủ, tìm kiếm, nhận diện) không hiện giá. Giá hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu, luôn kèm nguồn; giá không phải giá vé chính thức có dấu ~.
-- Budget = 0 vẫn phải sinh được lộ trình: chỉ chọn địa điểm có estimated_cost = 0; xử lý chi phí = 0 khi tính tỉ lệ giá trị/chi phí, không để lỗi chia cho 0.
+- Budget = 0 vẫn phải sinh được lộ trình: chỉ chọn địa điểm có estimated_cost = 0.
 - Lộ trình trả về chi phí từng điểm, tổng dồn (running total) và số tiền còn lại so với ngân sách.
 - Ngân sách gồm vé, ăn uống, lưu trú và di chuyển. Chi phí di chuyển do người dùng nhập hoặc app ước tính từ bảng giá tham khảo; không gọi API của hãng xe.
 - Lộ trình nhóm: mỗi thành viên tự nhập ngân sách gồm khoản chung và chi riêng. Khoản chung công khai cho cả nhóm; chi riêng chỉ người đó (và thuật toán) thấy; cả nhóm thấy phần chi của từng người.
 - Lưu trú: app gợi ý 3 khách sạn hợp ngân sách (rẻ nhất, cân bằng, gần lộ trình nhất) hoặc "Tự lo chỗ ở". Tiền phòng tính vào khoản chung hoặc chi riêng và trừ khỏi ngân sách trước, phần còn lại dành cho các điểm. Trong nhóm, tiền phòng chia đều cho người ở chung phòng. Tiền phòng chỉ tính 0đ khi người dùng chọn "Tự lo chỗ ở".
 - Chế độ offline (hướng phát triển, chưa làm trong bản nộp): phát hiện mất mạng thì báo cho người dùng, hiển thị lộ trình lưu trong Room, bản đồ dùng cache sẵn của Google Maps SDK. Không có chức năng tải bản đồ; các tính năng cần mạng bị khóa kèm giải thích.
-- Lộ trình nhóm: Greedy (theo tỉ lệ giá trị/chi phí, địa điểm miễn phí ưu tiên cao nhất) → Local search (2-opt từng ngày, đổi điểm 1-swap) → Fairness check (không ai vượt ngân sách cá nhân, đổi phần tham gia để tăng hài lòng của người thấp nhất) → Output kèm chi phí từng điểm và cách chia. Ràng buộc: tổng thời gian ≤ T.
-- Đánh giá thuật toán: so sánh Greedy thuần, Greedy + Local search + Fairness, và lời giải tối ưu trên instance nhỏ (vét cạn bằng TypeScript, cho cùng kết quả với ILP, thay OR-Tools để không thêm Python; `npm run bench:planner`, kết quả ở [docs/algorithm.md](docs/algorithm.md)). Metric: tổng mức hài lòng, độ lệch ngân sách, Jain's Fairness Index, thời gian chạy.
+- Lập lộ trình theo mô hình Team Orienteering Problem with Time Windows nhiều ngày: mỗi ngày là một tuyến từ chỗ ở tới chỗ ở; cả nhóm đi cùng nhau.
+  - Ràng buộc cứng: khung giờ của ngày, giờ mở cửa, 10 phút nghỉ giữa hai điểm, ngân sách từng người (mức cao của khoảng giá), điểm phải có (điểm Bắt buộc, bữa trưa và bữa tối).
+  - Điểm số theo từng người từ phiếu: Muốn đi +1, Bình thường 0, Không muốn −1. Mục tiêu: tối đa mức hài lòng của người thấp nhất; bằng nhau thì xét tổng mức hài lòng.
+  - Thuật toán: Iterated Local Search (Vansteenwegen và cộng sự, 2009). Bước chèn: chèn điểm có tỉ lệ điểm số / thời gian thêm vào tốt nhất, chỉ khi lịch còn hợp lệ (tiền là ràng buộc, không nằm trong tỉ lệ). Bước lắc: gỡ vài điểm liên tiếp trong mỗi ngày rồi chèn lại. Lặp tới khi nhiều vòng không cải thiện hoặc hết thời gian cho phép.
+  - Output kèm chi phí từng điểm, tổng dồn và cách chia.
+- Đánh giá thuật toán: so sánh Greedy thuần (vòng chèn đầu tiên của ILS), ILS đầy đủ, và lời giải tối ưu trên instance nhỏ (vét cạn bằng TypeScript, cho cùng kết quả với ILP, thay OR-Tools để không thêm Python; `npm run bench:planner`, kết quả ở [docs/algorithm.md](docs/algorithm.md)). Metric: tổng mức hài lòng, độ lệch ngân sách, Jain's Fairness Index, thời gian chạy.
 
 ## Quyết định đã chốt
 - 2026-10-17: Backend dùng NestJS (bản mô tả để ngỏ Express hoặc NestJS).
@@ -93,11 +97,13 @@ README.md
 - 2026-11-10: Nhận diện ảnh chụp bằng ứng dụng camera của máy hoặc chọn bằng bộ chọn ảnh của hệ thống (không cần quyền camera, không thêm CameraX), rồi gửi lên `POST /places/recognize`.
 
 - 2026-11-11: Thêm đăng nhập bằng Google (backend xong 2026-11-12 với `POST /auth/google` và biến `GOOGLE_CLIENT_ID`; Android chưa làm): backend nhận Google ID token và tự xác minh; bảng `users` thêm cột `google_sub`, `password_hash` cho phép trống (tài khoản chỉ dùng Google). Email Google trùng tài khoản đã có thì gộp vào tài khoản đó (Google đã xác minh email). Android dùng Credential Manager (androidx.credentials, credentials-play-services-auth, googleid). Làm trên nhánh và PR riêng. (Sửa 2026-12-02: phần Android để hướng phát triển, không có trong bản nộp.)
-- 2026-12-02: Khoảng nghỉ giữa hai điểm là 10 phút, cộng thời gian di chuyển; sau bữa trưa có 60 phút tự do.
+- 2026-12-02: Khoảng nghỉ giữa hai điểm là 10 phút, cộng thời gian di chuyển; ngay sau bữa trưa có 60 phút tự do.
 - 2026-12-02: OTP chỉ gửi qua email; không làm OTP qua SMS.
 - 2026-12-02: Xem lộ trình khi mất mạng (Room) và giao diện offline để hướng phát triển, không có trong bản nộp.
 - 2026-12-02: Bản demo dùng dữ liệu thật (Google Places, Routes, giá công bố nhập tay), demo tại Huế; dữ liệu mẫu Đà Nẵng chỉ dùng để đối chiếu dạng dữ liệu.
 - 2026-12-02: Thuật toán xếp lịch tính thời gian giữa các điểm bằng ước tính đường chim bay × 1,4 ở 25 km/h; lịch đã xếp được tính lại giờ bằng Google Routes `computeRoutes`, một request mỗi ngày. Không dùng Route Matrix.
+- 2026-12-02: Thuật toán lập lộ trình là Iterated Local Search (chèn và lắc) với mục tiêu ưu tiên người có mức hài lòng thấp nhất rồi tới tổng; thay cho chuỗi Greedy → Local search → Fairness. Cả nhóm đi cùng nhau, không có "đổi phần tham gia".
+- 2026-12-02: Bỏ khung giờ ăn cố định (11:00–13:00, 18:00–20:00). Mỗi ngày vẫn có bữa trưa và bữa tối, mỗi bữa một điểm ăn uống do thuật toán xếp: bữa trưa bắt đầu muộn nhất 14:00, hai bữa cách nhau ít nhất 4 tiếng; khung ngày không đủ chỗ thì bỏ bữa đó.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.
