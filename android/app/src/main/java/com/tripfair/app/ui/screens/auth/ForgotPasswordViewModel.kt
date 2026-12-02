@@ -45,7 +45,7 @@ class ForgotPasswordViewModel(private val auth: AuthRepository) : ViewModel() {
     }
 
     private fun validate(): Boolean {
-        val error = contactError(state.contact)
+        val error = emailError(state.contact)
         state = state.copy(contactError = error)
         return error == null
     }

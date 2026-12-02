@@ -11,6 +11,8 @@
     <string name="support_card">Cần hỗ trợ? Liên hệ đội ngũ TripFair</string>
     <string name="field_contact_label">Số điện thoại hoặc email</string>
     <string name="field_password_label">Mật khẩu</string>
+    <string name="field_email_label">Email</string>
+    <string name="placeholder_email">VD: user@gmail.com</string>
     <string name="placeholder_contact">VD: user@gmail.com hoặc 0901234567</string>
     <string name="placeholder_name">VD: Nguyễn Văn A</string>
     <string name="placeholder_password">VD: ••••••••</string>
@@ -43,9 +45,9 @@
     <!-- Forgot password -->
     <string name="forgot_top_title">Quên mật khẩu</string>
     <string name="forgot_title">Đặt lại mật khẩu</string>
-    <string name="forgot_subtitle">Nhập email hoặc số điện thoại đã dùng cho TripFair. Chúng tôi sẽ gửi mã 6 chữ số để bạn đặt mật khẩu mới.</string>
-    <string name="forgot_contact_label">Email hoặc số điện thoại</string>
-    <string name="forgot_contact_helper">Nếu nhận mã qua email, hãy kiểm tra cả thư rác.</string>
+    <string name="forgot_subtitle">Nhập email đã dùng cho TripFair. Chúng tôi sẽ gửi mã 6 chữ số để bạn đặt mật khẩu mới.</string>
+    <string name="forgot_contact_label">Email</string>
+    <string name="forgot_contact_helper">Nếu không thấy mã, hãy kiểm tra cả thư rác.</string>
     <string name="forgot_code_validity_note">Mã xác thực có hiệu lực trong 15 phút để bảo vệ tài khoản của bạn.</string>
     <string name="forgot_submit">Gửi mã xác thực</string>
     <string name="forgot_remembered">Đã nhớ mật khẩu?</string>
@@ -81,6 +83,8 @@
     <string name="cd_favorite">Yêu thích</string>
 
     <!-- Account errors -->
+    <string name="auth_error_email_required">Nhập email.</string>
+    <string name="auth_error_email_invalid">Email chưa đúng, ví dụ user@gmail.com.</string>
     <string name="auth_error_contact_required">Nhập email hoặc số điện thoại.</string>
     <string name="auth_error_contact_invalid">Email hoặc số điện thoại chưa đúng (số điện thoại gồm 10 chữ số).</string>
     <string name="auth_error_password_required">Nhập mật khẩu.</string>
