@@ -16,6 +16,7 @@ import { travelMinutes } from '../planner/travel.js';
 import type { PlannerMember, PlannerPlace } from '../planner/types.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateItineraryDto } from './dto/trip.dto.js';
+import { arrivalDepartureBlocks } from './arrival-departure.js';
 import { roomsNeeded } from './lodging-shares.js';
 import {
   LodgingService,
@@ -188,7 +189,10 @@ export class PlanningService {
       dayEndMinute: trip.dayEndMinute,
       gapMinutes: trip.gapMinutes,
       base,
-      constraints,
+      constraints: [
+        ...constraints,
+        ...arrivalDepartureBlocks({ ...trip, days }),
+      ],
     };
     const members = plannerMembers(trip, shares);
 
