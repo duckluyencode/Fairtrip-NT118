@@ -58,6 +58,7 @@ import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun SearchRoute(
+    city: String? = null,
     onBack: () -> Unit,
     onSearch: (query: String) -> Unit,
     onPlace: (placeId: Int, sessionToken: String) -> Unit,

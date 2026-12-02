@@ -1,5 +1,7 @@
 package com.tripfair.app.ui.screens.trip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -291,6 +293,139 @@ fun ConstraintEditorDialog(
                     }
 
                     onConfirm(title.trim(), day, start, end)
+                },
+            ) {
+                Text("Lưu")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Hủy")
+            }
+        },
+    )
+
+}
+@Composable
+fun DailyTimeWindowCard(
+    dayStart: String,
+    dayEnd: String,
+    isOwner: Boolean,
+    onUpdateTimes: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_clock),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = "Khung giờ ngày: $dayStart - $dayEnd",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            if (isOwner) {
+                TextButton(onClick = { showDialog = true }) {
+                    Text("Sửa")
+                }
+            }
+        }
+    }
+
+    if (showDialog) {
+        TripTimesEditorDialog(
+            initialStart = dayStart,
+            initialEnd = dayEnd,
+            onDismiss = { showDialog = false },
+            onConfirm = { newStartMin, newEndMin ->
+                onUpdateTimes(newStartMin, newEndMin)
+                showDialog = false
+            },
+        )
+    }
+}
+
+@Composable
+fun TripTimesEditorDialog(
+    initialStart: String,
+    initialEnd: String,
+    onDismiss: () -> Unit,
+    onConfirm: (Int, Int) -> Unit,
+) {
+    var startText by remember { mutableStateOf(initialStart) }
+    var endText by remember { mutableStateOf(initialEnd) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+
+    fun parseHhmm(input: String): Int? {
+        val parts = input.trim().split(":")
+        if (parts.size != 2) return null
+        val h = parts[0].toIntOrNull() ?: return null
+        val m = parts[1].toIntOrNull() ?: return null
+        if (h !in 0..23 || m !in 0..59) return null
+        return h * 60 + m
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Chỉnh sửa khung giờ ngày") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = startText,
+                    onValueChange = { startText = it; errorText = null },
+                    label = { Text("Giờ bắt đầu (HH:mm)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = endText,
+                    onValueChange = { endText = it; errorText = null },
+                    label = { Text("Giờ kết thúc (HH:mm)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                errorText?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val startMin = parseHhmm(startText)
+                    val endMin = parseHhmm(endText)
+                    when {
+                        startMin == null || endMin == null ->
+                            errorText = "Vui lòng nhập đúng định dạng HH:mm (VD: 08:00)"
+                        endMin <= startMin ->
+                            errorText = "Giờ kết thúc phải lớn hơn giờ bắt đầu"
+                        else -> onConfirm(startMin, endMin)
+                    }
                 },
             ) {
                 Text("Lưu")

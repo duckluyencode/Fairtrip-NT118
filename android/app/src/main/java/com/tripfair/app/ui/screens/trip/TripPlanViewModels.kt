@@ -162,6 +162,20 @@ class OptimizingViewModel(private val trips: TripsRepository) : ViewModel() {
 
 /** The planned itinerary of a trip, with the trip itself for its title and members. */
 class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
+    fun updateTripTimes(dayStartMinute: Int, dayEndMinute: Int) {
+        if (saving) return
+        viewModelScope.launch {
+            saving = true
+            saveError = null
+            when (val result = trips.updateTimes(tripId, dayStartMinute, dayEndMinute)) {
+                is ApiResult.Success -> {
+                    trip = result.value
+                }
+                is ApiResult.Failure -> saveError = result.error
+            }
+            saving = false
+        }
+    }
     var trip by mutableStateOf<TripDetailDto?>(null)
         private set
     var itinerary by mutableStateOf<ItineraryDto?>(null)
@@ -202,6 +216,8 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
     fun onAddPlaceTo(dayIndex: Int) {
         addingToDay = dayIndex
     }
+
+
 
     /**
      * Adds the picked place at the end of the day chosen with [onAddPlaceTo]. A place can be
