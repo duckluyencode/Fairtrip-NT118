@@ -39,7 +39,6 @@ Các câu hỏi mở dưới đây đang chặn việc làm backend, nên đư�
 | --- | --- | --- |
 | [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm? | Dùng chung: chuyến một mình là nhóm có 1 người | `src/planner/` |
 | [Trip] "Thời gian giữa các lần đi chơi" là gì? | Khoảng nghỉ tối thiểu giữa hai điểm, mặc định 30 phút, mỗi chuyến tự chỉnh (`gapMinutes`) | Cột `trips.gap_minutes` |
-| [Trip] Thời gian, quãng đường giữa các điểm | Thuật toán dùng ước tính đường chim bay × 1,4 với 25 km/h (chạy nhanh, không tốn phí); lộ trình đã lập được tính lại giờ bằng Google Routes `computeRoutes`, một request mỗi ngày (~5 USD/1000 request), điểm cuối ngày bị bỏ nếu không còn kịp | `src/planner/travel.ts`, `PlanningService.fitDays` |
 | Tìm kiếm toàn cầu dùng API nào? | Google Places (New) là nguồn chính (dữ liệu thật, toàn thế giới); danh mục mẫu chỉ dùng khi không có key (phát triển, test). Thay quyết định 2026-11-04 "tìm kiếm bổ sung kết quả Google" trong CLAUDE.md | `PlacesService.search` |
 | Lưu trú khi chưa có Agoda API | Khách sạn thật từ Google Places (loại `lodging`); giá một đêm ước tính theo `priceLevel` (lấy mức cao), nguồn ESTIMATED, hiện dấu ~ | `src/trips/lodging-shares.ts` |
 | Ứng viên khi chưa chọn điểm nào | Tìm "điểm tham quan nổi tiếng" và "quán ăn ngon nổi tiếng" của thành phố trên Google (2 lượt Text Search, đã gồm giá và giờ mở cửa) | `TripPlacesService.discover` |
@@ -146,7 +145,6 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 | Câu hỏi | Chặn bước |
 | --- | --- |
 | [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm không; "thời gian giữa các lần đi chơi" nghĩa là gì | Tạm chốt, chờ xác nhận |
-| [Trip] Khoảng cách giữa các điểm: đường chim bay hay Google Routes API | Tạm chốt, chờ xác nhận |
 | [User] Dịch vụ gửi OTP qua SMS | SMS thật (A6) |
 | [Rủi ro] Điều kiện cấp Partner API của Klook, GetYourGuide, Tiqets, Agoda | Giá đối tác thật (A7, A8) |
 | [Camera] Có dùng CameraX không | AN6 |
@@ -181,3 +179,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-11-18:** Chuyển sang làm việc theo nhóm: backend chạy trên EC2 mới (`3.24.16.117`, nối RDS), app (kể cả bản debug) mặc định gọi server chung đó qua HTTPS; bỏ cấu hình cho phép HTTP tới `localhost`/`10.0.2.2` ở bản debug và quy ước `adb reverse`. Server chung hiện cũng là production; tách staging khi có người dùng thật.
 - **2026-11-29:** Chốt đặc tả Giai đoạn 1 gồm 10 nhóm chức năng (README); thêm giai đoạn C (C0–C10) để triển khai.
 - **2026-12-02:** Chốt phạm vi: thêm nhóm Khám phá địa điểm (C11) và Tiện ích (C12), quên mật khẩu vào C1; demo dùng dữ liệu thật tại Huế; đăng nhập Google trên Android và chế độ mất mạng để hướng phát triển; không làm OTP qua SMS.
+- **2026-12-02:** Chốt cách tính thời gian giữa các điểm: thuật toán dùng đường chim bay × 1,4 ở 25 km/h, lịch đã xếp được tính lại giờ bằng Google Routes (một request mỗi ngày); không dùng Route Matrix.

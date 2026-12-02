@@ -97,11 +97,11 @@ README.md
 - 2026-12-02: OTP chỉ gửi qua email; không làm OTP qua SMS.
 - 2026-12-02: Xem lộ trình khi mất mạng (Room) và giao diện offline để hướng phát triển, không có trong bản nộp.
 - 2026-12-02: Bản demo dùng dữ liệu thật (Google Places, Routes, giá công bố nhập tay), demo tại Huế; dữ liệu mẫu Đà Nẵng chỉ dùng để đối chiếu dạng dữ liệu.
+- 2026-12-02: Thuật toán xếp lịch tính thời gian giữa các điểm bằng ước tính đường chim bay × 1,4 ở 25 km/h; lịch đã xếp được tính lại giờ bằng Google Routes `computeRoutes`, một request mỗi ngày. Không dùng Route Matrix.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.
 - [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm (n = 1) hay thuật toán riêng? Đang làm theo phương án tạm chốt (chuyến một mình là nhóm 1 người), chờ xác nhận.
-- [Trip] Thời gian và quãng đường giữa các điểm lấy bằng ước tính đường chim bay hay Google Routes API? Đang làm theo phương án tạm chốt: thuật toán ước tính đường chim bay × 1,4 ở 25 km/h, lộ trình đã lập được tính lại giờ bằng Google Routes (một request mỗi ngày), chờ xác nhận.
 - [Rủi ro] Kiểm tra sớm điều kiện cấp Partner API của Klook, GetYourGuide, Tiqets, Agoda và độ phủ ở Việt Nam. Tất cả đều cần duyệt đối tác; đồ án sinh viên có thể không được duyệt.
 - [Camera] Có thêm CameraX (dependency lớn) để có khung ngắm trực tiếp trong app không? Hiện app mở ứng dụng camera của máy để chụp. Chốt khi muốn khung ngắm riêng.
 
