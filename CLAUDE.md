@@ -48,7 +48,7 @@ README.md
 - RDS chỉ nhận kết nối từ EC2 backend; IAM và Security Groups theo least privilege.
 
 ## Quy tắc nghiệp vụ
-- Mọi địa điểm gợi ý đều có giá trong dữ liệu, kèm price_source (partner_api / google_api / estimated) và tên nhà cung cấp.
+- Mọi địa điểm gợi ý đều có giá trong dữ liệu, kèm price_source (partner_api / published / community / google_api / estimated) và tên nhà cung cấp. Nhãn Chính thức: partner_api (đối tác thật), published (giá công bố, nhóm nhập), community đã đạt đồng thuận. Còn lại, kể cả giá mẫu của đối tác, là Ước tính (dấu ~).
   - Vé tham quan: Klook/GetYourGuide/Tiqets API. Lưu trú: Agoda API. Khi chưa có đối tác: vé lấy giá mẫu trong danh mục; khách sạn là khách sạn thật từ Google Places, giá một đêm ước tính theo price_level (nguồn estimated, có dấu ~).
   - Quán ăn và địa điểm còn lại: priceRange (Google Places API New) → ước tính theo price_level bằng bảng quy đổi VND.
   - Người dùng không bắt buộc nhập giá nhưng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi đạt đồng thuận. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
@@ -56,8 +56,8 @@ README.md
 - Budget = 0 vẫn phải sinh được lộ trình: chỉ chọn địa điểm có estimated_cost = 0; xử lý chi phí = 0 khi tính tỉ lệ giá trị/chi phí, không để lỗi chia cho 0.
 - Lộ trình trả về chi phí từng điểm, tổng dồn (running total) và số tiền còn lại so với ngân sách.
 - Ngân sách gồm vé, ăn uống, lưu trú và di chuyển. Chi phí di chuyển do người dùng nhập hoặc app ước tính từ bảng giá tham khảo; không gọi API của hãng xe.
-- Lộ trình nhóm: mỗi thành viên tự nhập ngân sách của mình. Ngân sách tối đa chỉ người đó (và thuật toán) thấy; cả nhóm thấy phần chi của từng người.
-- Lưu trú: app gợi ý 3 khách sạn hợp ngân sách (rẻ nhất, cân bằng, gần lộ trình nhất) hoặc "Tự lo chỗ ở". Tiền phòng trừ khỏi ngân sách trước, phần còn lại dành cho các điểm. Trong nhóm, tiền phòng chia đều cho người ở chung phòng. Ngân sách 0đ thì mặc định "Tự lo chỗ ở".
+- Lộ trình nhóm: mỗi thành viên tự nhập ngân sách gồm khoản chung và chi riêng. Khoản chung công khai cho cả nhóm; chi riêng chỉ người đó (và thuật toán) thấy; cả nhóm thấy phần chi của từng người.
+- Lưu trú: app gợi ý 3 khách sạn hợp ngân sách (rẻ nhất, cân bằng, gần lộ trình nhất) hoặc "Tự lo chỗ ở". Tiền phòng tính vào khoản chung hoặc chi riêng và trừ khỏi ngân sách trước, phần còn lại dành cho các điểm. Trong nhóm, tiền phòng chia đều cho người ở chung phòng. Tiền phòng chỉ tính 0đ khi người dùng chọn "Tự lo chỗ ở".
 - Chế độ offline: phát hiện mất mạng thì báo cho người dùng, hiển thị lộ trình lưu trong Room, bản đồ dùng cache sẵn của Google Maps SDK. Không có chức năng tải bản đồ; các tính năng cần mạng bị khóa kèm giải thích.
 - Lộ trình nhóm: Greedy (theo tỉ lệ giá trị/chi phí, địa điểm miễn phí ưu tiên cao nhất) → Local search (2-opt từng ngày, đổi điểm 1-swap) → Fairness check (không ai vượt ngân sách cá nhân, đổi phần tham gia để tăng hài lòng của người thấp nhất) → Output kèm chi phí từng điểm và cách chia. Ràng buộc: tổng thời gian ≤ T.
 - Đánh giá thuật toán: so sánh Greedy thuần, Greedy + Local search + Fairness, và lời giải tối ưu trên instance nhỏ (vét cạn bằng TypeScript, cho cùng kết quả với ILP, thay OR-Tools để không thêm Python; `npm run bench:planner`, kết quả ở [docs/algorithm.md](docs/algorithm.md)). Metric: tổng mức hài lòng, độ lệch ngân sách, Jain's Fairness Index, thời gian chạy.
@@ -93,11 +93,12 @@ README.md
 - 2026-11-10: Nhận diện ảnh chụp bằng ứng dụng camera của máy hoặc chọn bằng bộ chọn ảnh của hệ thống (không cần quyền camera, không thêm CameraX), rồi gửi lên `POST /places/recognize`.
 
 - 2026-11-11: Thêm đăng nhập bằng Google (backend xong 2026-11-12 với `POST /auth/google` và biến `GOOGLE_CLIENT_ID`; Android chưa làm): backend nhận Google ID token và tự xác minh; bảng `users` thêm cột `google_sub`, `password_hash` cho phép trống (tài khoản chỉ dùng Google). Email Google trùng tài khoản đã có thì gộp vào tài khoản đó (Google đã xác minh email). Android dùng Credential Manager (androidx.credentials, credentials-play-services-auth, googleid). Làm trên nhánh và PR riêng.
+- 2026-12-02: Khoảng nghỉ giữa hai điểm là 10 phút, cộng thời gian di chuyển; sau bữa trưa có 60 phút tự do.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.
 - [User] Chọn dịch vụ gửi OTP qua SMS (eSMS/SpeedSMS cần đăng ký brandname và nạp tiền; Firebase Phone Auth cần gói Blaze và đổi luồng Android). Hiện SMS chỉ in ra log; email cũng chỉ in ra log khi chưa cấu hình SMTP. Chốt khi có ngân sách hoặc trước khi chạy thật.
-- [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm (n = 1) hay thuật toán riêng? "Thời gian giữa các lần đi chơi" nghĩa là gì? Đang làm theo phương án tạm chốt (chuyến một mình là nhóm 1 người; khoảng nghỉ tối thiểu giữa hai điểm, mặc định 30 phút), chờ xác nhận.
+- [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm (n = 1) hay thuật toán riêng? Đang làm theo phương án tạm chốt (chuyến một mình là nhóm 1 người), chờ xác nhận.
 - [Trip] Thời gian và quãng đường giữa các điểm lấy bằng ước tính đường chim bay hay Google Routes API? Đang làm theo phương án tạm chốt: thuật toán ước tính đường chim bay × 1,4 ở 25 km/h, lộ trình đã lập được tính lại giờ bằng Google Routes (một request mỗi ngày), chờ xác nhận.
 - [Rủi ro] Kiểm tra sớm điều kiện cấp Partner API của Klook, GetYourGuide, Tiqets, Agoda và độ phủ ở Việt Nam. Tất cả đều cần duyệt đối tác; đồ án sinh viên có thể không được duyệt.
 - [Camera] Có thêm CameraX (dependency lớn) để có khung ngắm trực tiếp trong app không? Hiện app mở ứng dụng camera của máy để chụp. Chốt khi muốn khung ngắm riêng.
