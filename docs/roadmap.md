@@ -146,7 +146,7 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 | --- | --- |
 | [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm không; "thời gian giữa các lần đi chơi" nghĩa là gì | Tạm chốt, chờ xác nhận |
 | [User] Dịch vụ gửi OTP qua SMS | SMS thật (A6) |
-| [Rủi ro] Điều kiện cấp Partner API của Klook, GetYourGuide, Tiqets, Agoda | Giá đối tác thật (A7, A8) |
+| [Rủi ro] Điều kiện cấp Partner API của Klook, GetYourGuide, Agoda | Giá đối tác thật (A7, A8) |
 | [Camera] Có dùng CameraX không | AN6 |
 | [Offline] Phạm vi giao diện offline | AN6 |
 
@@ -181,3 +181,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-12-02:** Chốt phạm vi: thêm nhóm Khám phá địa điểm (C11) và Tiện ích (C12), quên mật khẩu vào C1; demo dùng dữ liệu thật tại Huế; đăng nhập Google trên Android và chế độ mất mạng để hướng phát triển; không làm OTP qua SMS.
 - **2026-12-02:** Chốt cách tính thời gian giữa các điểm: thuật toán dùng đường chim bay × 1,4 ở 25 km/h, lịch đã xếp được tính lại giờ bằng Google Routes (một request mỗi ngày); không dùng Route Matrix.
 - **2026-12-02:** Đổi thiết kế thuật toán lập lộ trình sang Iterated Local Search (chèn và lắc), mục tiêu ưu tiên người thiệt nhất rồi tới tổng; cả nhóm đi cùng nhau. Bỏ khung giờ ăn cố định, thay bằng khung rộng: bữa trưa bắt đầu trong 10:30–14:00, bữa tối trong 17:30–21:00. Code hiện có (A8, A11) vẫn theo thiết kế cũ, sẽ làm lại ở C6.
+- **2026-12-03:** Chốt thiết kế hệ thống mục 1 và mục 3: lập lộ trình chạy trong request, không có job nền, dữ liệu nhóm tải lại khi mở màn hình; ba mức ngân sách gợi ý; cách giữ chi phí gọi Google. Tiqets chuyển sang hướng phát triển; bỏ lọc theo điều kiện chung ở mô tả nhu cầu.

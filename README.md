@@ -10,7 +10,7 @@ An Android app that recommends places to visit and generates travel itineraries 
 | --- | --- |
 | Authentication and account | Sign up · Email OTP verification · Sign in · Forgot password (email OTP) · Sign out · Edit profile |
 | Trip setup | Create trip · Save draft · Invite members · Join trip · Set lodging · Set arrival and departure · Choose interests · Choose traveler type · Add companions |
-| Travel needs | Describe needs · Set group conditions · Suggest places · Confirm suggestions · Edit or clear needs |
+| Travel needs | Describe needs · Suggest places · Confirm suggestions · Edit or clear needs |
 | Voting | Open voting · Set deadline · Vote · Submit ballot · Propose places · Comment · Request more suggestions · Rank results · Close voting · Reopen voting |
 | Fixed events | Add event · Edit event · Delete event |
 | Itinerary | Generate itinerary · Auto-schedule · View itinerary · View unscheduled places · Regenerate itinerary · Adjust daily hours · Adjust trip settings |
@@ -30,7 +30,7 @@ An Android app that recommends places to visit and generates travel itineraries 
 | Database | MySQL on Amazon RDS |
 | Infrastructure | AWS EC2 (Docker, Caddy for HTTPS), Amazon RDS, Amazon ECR, AWS SSM Parameter Store, GitHub Actions |
 | External APIs | Google Places API (New), Google Routes API, Google Cloud Vision API, Maps SDK for Android |
-| Planned partners | Klook, GetYourGuide, Tiqets (tickets), Agoda (lodging); pending partner approval |
+| Planned partners | Klook, GetYourGuide (tickets), Agoda (lodging); pending partner approval. Tiqets is future work |
 
 ## Itinerary planning
 

@@ -10,7 +10,7 @@ Thiết kế UI: [Figma](https://www.figma.com/design/o0VGZR03n46tcJonTQ8nQ9/NT1
 - Backend: NestJS (Node.js), Prisma, JWT, Docker
 - Database: MySQL trên Amazon RDS
 - Dịch vụ ngoài đang dùng: Google Places API (New), Routes API, Cloud Vision API (khóa server), Maps SDK for Android (khóa Android)
-- Dịch vụ ngoài dự kiến, chưa tích hợp (chờ duyệt đối tác): Klook/GetYourGuide/Tiqets API (vé), Agoda API (lưu trú); hiện dùng giá mẫu và giá ước tính
+- Dịch vụ ngoài dự kiến, chưa tích hợp (chờ duyệt đối tác): Klook/GetYourGuide API (vé), Agoda API (lưu trú); hiện dùng giá mẫu và giá ước tính. Tiqets để hướng phát triển
 - Hạ tầng: EC2 (chạy backend container, Caddy cấp HTTPS), RDS, ECR (image), SSM Parameter Store (secrets), Security Groups, GitHub Actions (CI backend và Android). Chưa dùng S3: ảnh nhận diện không được lưu
 
 ## Cấu trúc repo
@@ -49,7 +49,7 @@ README.md
 
 ## Quy tắc nghiệp vụ
 - Mọi địa điểm gợi ý đều có giá trong dữ liệu, kèm price_source (partner_api / published / community / google_api / estimated) và tên nhà cung cấp. Nhãn Chính thức: partner_api (đối tác thật), published (giá công bố, nhóm nhập), community đã đạt đồng thuận. Còn lại, kể cả giá mẫu của đối tác, là Ước tính (dấu ~).
-  - Vé tham quan: Klook/GetYourGuide/Tiqets API. Lưu trú: Agoda API. Khi chưa có đối tác: vé lấy giá mẫu trong danh mục; khách sạn là khách sạn thật từ Google Places, giá một đêm ước tính theo price_level (nguồn estimated, có dấu ~).
+  - Vé tham quan: Klook/GetYourGuide API. Lưu trú: Agoda API. Khi chưa có đối tác: vé lấy giá mẫu trong danh mục; khách sạn là khách sạn thật từ Google Places, giá một đêm ước tính theo price_level (nguồn estimated, có dấu ~).
   - Quán ăn và địa điểm còn lại: priceRange (Google Places API New) → ước tính theo price_level bằng bảng quy đổi VND.
   - Người dùng không bắt buộc nhập giá nhưng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi đạt đồng thuận. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
 - Hiển thị giá: danh sách địa điểm (Trang chủ, tìm kiếm, nhận diện) không hiện giá. Giá hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu, luôn kèm nguồn; giá không phải giá vé chính thức có dấu ~.
@@ -77,7 +77,7 @@ README.md
 - 2026-10-17: Không tải bản đồ offline (Google Maps SDK không hỗ trợ); chế độ offline theo quy tắc nghiệp vụ ở trên.
 - 2026-10-18 (sửa 2026-11-29): Người dùng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi có ít nhất 3 người khác nhau, trong 90 ngày, chênh nhau không quá 10%.
 - 2026-10-18: Thêm lưu trú (khách sạn qua Agoda) vào app và vào ngân sách.
-- 2026-10-18: Nguồn giá vé thêm Klook bên cạnh GetYourGuide/Tiqets; dùng dữ liệu mẫu khi chưa được duyệt đối tác.
+- 2026-10-18 (sửa 2026-12-03): Nguồn giá vé gồm Klook và GetYourGuide; dùng dữ liệu mẫu khi chưa được duyệt đối tác. Tiqets để hướng phát triển (cần khoảng 200 đơn mỗi tháng mới được duyệt API).
 - 2026-10-18: Giá chỉ hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu.
 - 2026-10-18: Backend dùng NestJS 12 (ESM) trên Node.js 24 LTS; test bằng Vitest, lint bằng oxlint.
 - 2026-10-18: ORM là Prisma 7.10.1 (ghim phiên bản) với adapter MariaDB; database MySQL 8.4 LTS, trên máy chạy bằng Docker Compose (`backend/docker-compose.yml`).
@@ -105,11 +105,17 @@ README.md
 - 2026-12-02: Thuật toán lập lộ trình là Iterated Local Search (chèn và lắc) với mục tiêu ưu tiên người có mức hài lòng thấp nhất rồi tới tổng; thay cho chuỗi Greedy → Local search → Fairness. Cả nhóm đi cùng nhau, không có "đổi phần tham gia".
 - 2026-12-02: Bỏ khung giờ ăn cố định (11:00–13:00, 18:00–20:00). Mỗi ngày vẫn có bữa trưa và bữa tối, mỗi bữa một điểm ăn uống do thuật toán xếp trong khung rộng: bữa trưa bắt đầu trong 10:30–14:00, bữa tối bắt đầu trong 17:30–21:00; khung ngày không phủ tới thì bỏ bữa đó.
 - 2026-12-02: Không lưu ảnh người dùng tải lên: bỏ ảnh đại diện (app hiện chữ cái đầu của tên) và ảnh kèm đóng góp giá.
+- 2026-12-03: Lập lộ trình chạy ngay trong request của API (ILS có giới hạn thời gian, khoảng 1–2 giây), không qua hàng đợi hay worker riêng.
+- 2026-12-03: Không có job nền: giá cộng đồng xét đồng thuận ngay khi có đóng góp mới hoặc báo sai; giá quá 12 tháng được lọc khi đọc.
+- 2026-12-03: Dữ liệu nhóm (bình chọn, ngân sách, sổ chi tiêu, lộ trình) tải lại khi mở màn hình hoặc kéo để làm mới; không cập nhật thời gian thực.
+- 2026-12-03: Ba mức ngân sách gợi ý: khi chuyến đã có điểm thì tính từ chi phí dự kiến (Tiết kiệm = tiền phòng + di chuyển + bữa ăn mức thấp + điểm Bắt buộc; Vừa = thêm các điểm có người Muốn đi, mức thấp; Thoải mái = mọi điểm ứng viên, mức cao); chưa có điểm thì dùng bảng mức chi tham khảo theo thành phố, mỗi người mỗi ngày, do nhóm nhập.
+- 2026-12-03: Giữ chi phí gọi Google thấp: field mask nhỏ nhất cho từng màn; danh sách dùng dữ liệu Text Search, chỉ gọi Place Details khi mở chi tiết hoặc lập lộ trình; dùng lại kết quả trong cùng một request; Autocomplete dùng session token; đặt hạn mức theo ngày cho từng API trên Google Cloud (thấp hơn mức miễn phí hằng tháng) và bật cảnh báo ngân sách.
+- 2026-12-03: Bỏ lọc theo điều kiện chung (Ít đi bộ, Có trẻ nhỏ, Có người lớn tuổi, Tránh chỗ đông) ở mô tả nhu cầu: Google không có dữ liệu đủ tin cậy cho các điều kiện này.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.
 - [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm (n = 1) hay thuật toán riêng? Đang làm theo phương án tạm chốt (chuyến một mình là nhóm 1 người), chờ xác nhận.
-- [Rủi ro] Kiểm tra sớm điều kiện cấp Partner API của Klook, GetYourGuide, Tiqets, Agoda và độ phủ ở Việt Nam. Tất cả đều cần duyệt đối tác; đồ án sinh viên có thể không được duyệt.
+- [Rủi ro] Kiểm tra sớm điều kiện cấp Partner API của Klook, GetYourGuide, Agoda và độ phủ ở Việt Nam. Tất cả đều cần duyệt đối tác; đồ án sinh viên có thể không được duyệt.
 - [Camera] Có thêm CameraX (dependency lớn) để có khung ngắm trực tiếp trong app không? Hiện app mở ứng dụng camera của máy để chụp. Chốt khi muốn khung ngắm riêng.
 
 ## Ngôn ngữ
