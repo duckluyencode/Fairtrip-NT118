@@ -48,10 +48,10 @@ README.md
 - RDS chỉ nhận kết nối từ EC2 backend; IAM và Security Groups theo least privilege.
 
 ## Quy tắc nghiệp vụ
-- Mọi địa điểm gợi ý đều có giá trong dữ liệu, kèm price_source (partner_api / published / community / google_api / estimated) và tên nhà cung cấp. Nhãn Chính thức: partner_api (đối tác thật), published (giá công bố, nhóm nhập), community đã đạt đồng thuận. Còn lại, kể cả giá mẫu của đối tác, là Ước tính (dấu ~).
+- Mọi địa điểm gợi ý đều có giá trong dữ liệu, kèm price_source (partner_api / published / community / google_api / estimated) và tên nhà cung cấp. Nhãn Chính thức: partner_api (đối tác thật), published (giá công bố, nhóm nhập). Còn lại, kể cả giá mẫu của đối tác, là Ước tính (dấu ~). `community` (giá người dùng đóng góp) để hướng phát triển, bản nộp không có giá thuộc nguồn này.
   - Vé tham quan: Klook/GetYourGuide API. Lưu trú: Agoda API. Khi chưa có đối tác: vé lấy giá mẫu trong danh mục; khách sạn là khách sạn thật từ Google Places, giá một đêm ước tính theo price_level (nguồn estimated, có dấu ~).
   - Quán ăn và địa điểm còn lại: priceRange (Google Places API New) → ước tính theo price_level bằng bảng quy đổi VND.
-  - Người dùng không bắt buộc nhập giá nhưng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi đạt đồng thuận. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
+  - Người dùng không phải nhập giá. Đóng góp giá để hướng phát triển. Khi chưa có API key đối tác, dùng dữ liệu mẫu qua cùng lớp nguồn giá.
 - Hiển thị giá: danh sách địa điểm (Trang chủ, tìm kiếm, nhận diện) không hiện giá. Giá hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu, luôn kèm nguồn; giá không phải giá vé chính thức có dấu ~.
 - Budget = 0 vẫn phải sinh được lộ trình: chỉ chọn địa điểm có estimated_cost = 0.
 - Lộ trình trả về chi phí từng điểm, tổng dồn (running total) và số tiền còn lại so với ngân sách.
@@ -75,7 +75,7 @@ README.md
 - 2026-10-17: Giữ lộ trình cá nhân và lộ trình tự thiết kế như bản mô tả.
 - 2026-10-17 (sửa 2026-11-29): Ngân sách tính cả chi phí di chuyển: người dùng nhập, hoặc app ước tính từ bảng giá tham khảo; không gọi API của hãng xe.
 - 2026-10-17: Không tải bản đồ offline (Google Maps SDK không hỗ trợ); chế độ offline theo quy tắc nghiệp vụ ở trên.
-- 2026-10-18 (sửa 2026-11-29): Người dùng được đóng góp giá; giá đóng góp chỉ thành Chính thức khi có ít nhất 3 người khác nhau, trong 90 ngày, chênh nhau không quá 10%.
+- 2026-10-18 (sửa 2026-11-29, 2026-12-03): Đóng góp giá để hướng phát triển, không có trong bản nộp. Khi làm: giá đóng góp chỉ thành Chính thức khi có ít nhất 3 người khác nhau, trong 90 ngày, chênh nhau không quá 10%.
 - 2026-10-18: Thêm lưu trú (khách sạn qua Agoda) vào app và vào ngân sách.
 - 2026-10-18 (sửa 2026-12-03): Nguồn giá vé gồm Klook và GetYourGuide; dùng dữ liệu mẫu khi chưa được duyệt đối tác. Tiqets để hướng phát triển (cần khoảng 200 đơn mỗi tháng mới được duyệt API).
 - 2026-10-18: Giá chỉ hiện ở Chi tiết địa điểm, Bình chọn, Lộ trình và Kết quả tối ưu.
@@ -106,10 +106,11 @@ README.md
 - 2026-12-02: Bỏ khung giờ ăn cố định (11:00–13:00, 18:00–20:00). Mỗi ngày vẫn có bữa trưa và bữa tối, mỗi bữa một điểm ăn uống do thuật toán xếp trong khung rộng: bữa trưa bắt đầu trong 10:30–14:00, bữa tối bắt đầu trong 17:30–21:00; khung ngày không phủ tới thì bỏ bữa đó.
 - 2026-12-02: Không lưu ảnh người dùng tải lên: bỏ ảnh đại diện (app hiện chữ cái đầu của tên) và ảnh kèm đóng góp giá.
 - 2026-12-03: Lập lộ trình chạy ngay trong request của API (ILS có giới hạn thời gian, khoảng 1–2 giây), không qua hàng đợi hay worker riêng.
-- 2026-12-03: Không có job nền: giá cộng đồng xét đồng thuận ngay khi có đóng góp mới hoặc báo sai; giá quá 12 tháng được lọc khi đọc.
+- 2026-12-03: Không có job nền: bản nộp không có việc nào phải chạy theo giờ.
 - 2026-12-03: Dữ liệu nhóm (bình chọn, ngân sách, sổ chi tiêu, lộ trình) tải lại khi mở màn hình hoặc kéo để làm mới; không cập nhật thời gian thực.
 - 2026-12-03: Ba mức ngân sách gợi ý: khi chuyến đã có điểm thì tính từ chi phí dự kiến (Tiết kiệm = tiền phòng + di chuyển + bữa ăn mức thấp + điểm Bắt buộc; Vừa = thêm các điểm có người Muốn đi, mức thấp; Thoải mái = mọi điểm ứng viên, mức cao); chưa có điểm thì dùng bảng mức chi tham khảo theo thành phố, mỗi người mỗi ngày, do nhóm nhập.
 - 2026-12-03: Giữ chi phí gọi Google thấp: field mask nhỏ nhất cho từng màn; danh sách dùng dữ liệu Text Search, chỉ gọi Place Details khi mở chi tiết hoặc lập lộ trình; dùng lại kết quả trong cùng một request; Autocomplete dùng session token; đặt hạn mức theo ngày cho từng API trên Google Cloud (thấp hơn mức miễn phí hằng tháng) và bật cảnh báo ngân sách.
+- 2026-12-03: Đóng góp giá (cập nhật giá, chia sẻ giá từ sổ chi tiêu, báo sai) để hướng phát triển; bản nộp còn 11 nhóm chức năng. Nguồn giá trong bản nộp: giá công bố nhập tay → priceRange của Google → bảng quy đổi price_level → Chưa rõ giá.
 - 2026-12-03: Bỏ lọc theo điều kiện chung (Ít đi bộ, Có trẻ nhỏ, Có người lớn tuổi, Tránh chỗ đông) ở mô tả nhu cầu: Google không có dữ liệu đủ tin cậy cho các điều kiện này.
 
 ## Câu hỏi mở

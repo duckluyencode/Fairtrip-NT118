@@ -14,7 +14,7 @@ Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn 
 | Android | 🔄 | Đủ màn hình theo Figma với dữ liệu mẫu; logic form tài khoản ở PR #7; chưa nối backend |
 | Backend | 🔄 | A1–A11 xong (dữ liệu thật từ Google Places, Routes, Vision); A12 gần xong; chưa deploy |
 | Hạ tầng AWS | 🔄 | B2 (Docker) xong; chuyển sang tài khoản AWS mới, tài nguyên trên tài khoản cũ đã xóa hết; B1–B4 làm lại |
-| Giai đoạn C (đặc tả Giai đoạn 1) | ⏳ | Đã chốt 12 nhóm chức năng (README); chưa bắt đầu C0 |
+| Giai đoạn C (đặc tả Giai đoạn 1) | ⏳ | Đã chốt 11 nhóm chức năng (README); chưa bắt đầu C0 |
 
 ## Bước tiếp theo
 
@@ -123,20 +123,19 @@ Mỗi bước ứng với một nhóm chức năng trong README. Trạng thái "
 | Bước | Mục tiêu | Trạng thái | Đã có / phụ thuộc |
 | --- | --- | --- | --- |
 | C0 Kiểm chứng dữ liệu | Chạy thử Places, Routes, Autocomplete ở Huế bằng dữ liệu thật; nhập giá công bố thật (theo đối tượng, vé gộp) cho các điểm demo. Dữ liệu mẫu Đà Nẵng chỉ dùng để đối chiếu | ⏳ | |
-| C1 Xác thực và tài khoản | Đăng ký, xác minh OTP email, đăng nhập, quên mật khẩu, đăng xuất, hồ sơ, ảnh đại diện | Có một phần | A6; còn ảnh đại diện |
+| C1 Xác thực và tài khoản | Đăng ký, xác minh OTP email, đăng nhập, quên mật khẩu, đăng xuất, hồ sơ | Có một phần | A6 |
 | C2 Tạo và thiết lập chuyến | Tạo chuyến theo bước, lưu nháp, mời và tham gia, chỗ ở theo chuyến hoặc theo đêm, giờ đến và về, sở thích, đối tượng, người đi cùng | Có một phần | A8, A9 |
-| C3 Mô tả nhu cầu | Mô tả theo loại, điều kiện chung, gợi ý và xác nhận điểm | ⏳ | A7 |
+| C3 Mô tả nhu cầu | Mô tả theo loại, gợi ý và xác nhận điểm | ⏳ | A7 |
 | C4 Bình chọn | Ba lựa chọn, gửi phiếu, đề xuất, góp ý, xếp hạng, hạn chót, đóng và mở lại | Có một phần | A9 |
 | C5 Sự kiện cố định | Thêm, sửa, xóa; khóa khung giờ trong lộ trình | ⏳ | C6 |
 | C6 Lộ trình | Khung giờ (kể cả qua nửa đêm), ngày đầu và cuối, giờ ăn, thời gian nghỉ, phạm vi sau 22:00, đánh dấu cần lập lại | Có một phần | A8, A12; C0 |
 | C7 Chi phí dự kiến | Nhãn Chính thức / Ước tính / Chưa rõ giá, giá theo đối tượng, khoản tùy chọn, so ngân sách bằng mức cao | Có một phần | A7; C0 |
-| C8 Đóng góp giá | Cập nhật, chia sẻ, báo sai; xác nhận bằng đồng thuận | ⏳ | C7, C10 |
 | C9 Ngân sách | Khoản chung và chi riêng, mức gợi ý, đi chung hoặc đi riêng, xử lý khi vượt | Có một phần | A9 |
 | C10 Sổ chi tiêu và tất toán | Ghi khoản chi theo điểm, cách chia, chi phí di chuyển, tất toán cuối ngày hoặc cuối chuyến, đánh dấu đã chuyển | ⏳ | A9 |
 | C11 Khám phá địa điểm | Tìm kiếm, gợi ý khi gõ, chi tiết, đánh giá, yêu thích, lịch sử tìm kiếm | Có một phần | A7, A10, AN5; còn tên tác giả ảnh |
 | C12 Tiện ích | Nhận diện ảnh, SOS, liên hệ khẩn cấp | Có một phần | A10, AN5, AN6 |
 
-Ngoài phạm vi giai đoạn C: đăng nhập Google trên Android, xem lộ trình khi mất mạng (Room), sổ chi tiêu khi mất mạng, duyệt ảnh bảng giá, người dùng tải ảnh địa điểm, xử lý dữ liệu khi xóa tài khoản. Không làm: OTP qua SMS.
+Ngoài phạm vi giai đoạn C: đóng góp giá (C8 cũ), đăng nhập Google trên Android, xem lộ trình khi mất mạng (Room), sổ chi tiêu khi mất mạng, duyệt ảnh bảng giá, người dùng tải ảnh địa điểm, xử lý dữ liệu khi xóa tài khoản. Không làm: OTP qua SMS.
 
 ## Câu hỏi mở đang chặn
 
@@ -182,3 +181,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-12-02:** Chốt cách tính thời gian giữa các điểm: thuật toán dùng đường chim bay × 1,4 ở 25 km/h, lịch đã xếp được tính lại giờ bằng Google Routes (một request mỗi ngày); không dùng Route Matrix.
 - **2026-12-02:** Đổi thiết kế thuật toán lập lộ trình sang Iterated Local Search (chèn và lắc), mục tiêu ưu tiên người thiệt nhất rồi tới tổng; cả nhóm đi cùng nhau. Bỏ khung giờ ăn cố định, thay bằng khung rộng: bữa trưa bắt đầu trong 10:30–14:00, bữa tối trong 17:30–21:00. Code hiện có (A8, A11) vẫn theo thiết kế cũ, sẽ làm lại ở C6.
 - **2026-12-03:** Chốt thiết kế hệ thống mục 1 và mục 3: lập lộ trình chạy trong request, không có job nền, dữ liệu nhóm tải lại khi mở màn hình; ba mức ngân sách gợi ý; cách giữ chi phí gọi Google. Tiqets chuyển sang hướng phát triển; bỏ lọc theo điều kiện chung ở mô tả nhu cầu.
+- **2026-12-03:** Đóng góp giá chuyển sang hướng phát triển (bỏ C8); bản nộp còn 11 nhóm chức năng. Chốt hợp đồng API (mục 4 Giai đoạn 2).

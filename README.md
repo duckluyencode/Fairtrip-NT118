@@ -15,7 +15,6 @@ An Android app that recommends places to visit and generates travel itineraries 
 | Fixed events | Add event · Edit event · Delete event |
 | Itinerary | Generate itinerary · Auto-schedule · View itinerary · View unscheduled places · Regenerate itinerary · Adjust daily hours · Adjust trip settings |
 | Estimated costs | View cost per place · View cost breakdown · Select optional items · Calculate total · Compare with budget |
-| Price contributions | Update price · Share price from expense log · Report incorrect price |
 | Budget | Set budget · Choose suggested level · Choose shared or separate travel · Resolve over-budget |
 | Expense log and settlement | Record expense · Choose split method · Enter or estimate transport cost · Choose settlement time · Calculate settlement · Mark as paid |
 | Place discovery | Search places · Autocomplete · View place details · View reviews · Favorites · Search history |
