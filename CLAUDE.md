@@ -103,7 +103,7 @@ README.md
 - 2026-12-02: Bản demo dùng dữ liệu thật (Google Places, Routes, giá công bố nhập tay), demo tại Huế; dữ liệu mẫu Đà Nẵng chỉ dùng để đối chiếu dạng dữ liệu.
 - 2026-12-02: Thuật toán xếp lịch tính thời gian giữa các điểm bằng ước tính đường chim bay × 1,4 ở 25 km/h; lịch đã xếp được tính lại giờ bằng Google Routes `computeRoutes`, một request mỗi ngày. Không dùng Route Matrix.
 - 2026-12-02: Thuật toán lập lộ trình là Iterated Local Search (chèn và lắc) với mục tiêu ưu tiên người có mức hài lòng thấp nhất rồi tới tổng; thay cho chuỗi Greedy → Local search → Fairness. Cả nhóm đi cùng nhau, không có "đổi phần tham gia".
-- 2026-12-02: Bỏ khung giờ ăn cố định (11:00–13:00, 18:00–20:00). Mỗi ngày vẫn có bữa trưa và bữa tối, mỗi bữa một điểm ăn uống do thuật toán xếp: bữa trưa bắt đầu muộn nhất 14:00, hai bữa cách nhau ít nhất 4 tiếng; khung ngày không đủ chỗ thì bỏ bữa đó.
+- 2026-12-02: Bỏ khung giờ ăn cố định (11:00–13:00, 18:00–20:00). Mỗi ngày vẫn có bữa trưa và bữa tối, mỗi bữa một điểm ăn uống do thuật toán xếp trong khung rộng: bữa trưa bắt đầu trong 10:30–14:00, bữa tối bắt đầu trong 17:30–21:00; khung ngày không phủ tới thì bỏ bữa đó.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.
