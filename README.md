@@ -8,7 +8,7 @@ An Android app that recommends places to visit and generates travel itineraries 
 
 | Group | Functions |
 | --- | --- |
-| Authentication and account | Sign up · Email OTP verification · Sign in · Forgot password (email OTP) · Sign out · Edit profile · Change avatar |
+| Authentication and account | Sign up · Email OTP verification · Sign in · Forgot password (email OTP) · Sign out · Edit profile |
 | Trip setup | Create trip · Save draft · Invite members · Join trip · Set lodging · Set arrival and departure · Choose interests · Choose traveler type · Add companions |
 | Travel needs | Describe needs · Set group conditions · Suggest places · Confirm suggestions · Edit or clear needs |
 | Voting | Open voting · Set deadline · Vote · Submit ballot · Propose places · Comment · Request more suggestions · Rank results · Close voting · Reopen voting |
@@ -25,18 +25,21 @@ An Android app that recommends places to visit and generates travel itineraries 
 
 | Layer | Technologies |
 | --- | --- |
-| Android | Kotlin, Jetpack Compose, Google Maps SDK, Retrofit/OkHttp, Room, CameraX |
-| Backend | NestJS, JWT, Docker |
+| Android | Kotlin, Jetpack Compose, Navigation 3, Google Maps SDK, Retrofit/OkHttp, DataStore, Coil |
+| Backend | NestJS, Prisma, JWT, Docker |
 | Database | MySQL on Amazon RDS |
-| Infrastructure | AWS EC2, Amazon S3, GitHub Actions |
-| External APIs | Google Places API (New), Google Cloud Vision API, GetYourGuide, Tiqets |
+| Infrastructure | AWS EC2 (Docker, Caddy for HTTPS), Amazon RDS, Amazon ECR, AWS SSM Parameter Store, GitHub Actions |
+| External APIs | Google Places API (New), Google Routes API, Google Cloud Vision API, Maps SDK for Android |
+| Planned partners | Klook, GetYourGuide, Tiqets (tickets), Agoda (lodging); pending partner approval |
 
-## Group itinerary planning
+## Itinerary planning
 
-Group planning is a variant of the Team Orienteering Problem with per-member budget fairness, which is NP-hard. The planner chooses and orders places so that the trip fits the time limit, no member exceeds their own budget, and satisfaction is spread as evenly as possible. It works in three stages:
+Itinerary planning is modelled as a multi-day Team Orienteering Problem with Time Windows (TOPTW). Each day is one route that starts and ends at the lodging, and the whole group travels together.
 
-1. **Greedy construction** by value-to-cost ratio, with free places ranked first
-2. **Local search** with 2-opt or simulated annealing
-3. **Fairness check** that adjusts the plan so no member exceeds their budget
+- **Hard constraints:** the day's time window, opening hours, a 10-minute break between stops, each member's own budget (checked against the upper end of every price range), and required stops: places marked as must-visit, plus lunch and dinner. Lunch starts between 10:30 and 14:00 and dinner between 17:30 and 21:00; the planner picks the time inside each window.
+- **Scores:** each member's vote gives a place +1 (want to go), 0 (neutral) or −1 (do not want).
+- **Objective:** maximise the satisfaction of the least satisfied member, then the group's total satisfaction.
+- **Algorithm:** Iterated Local Search (Vansteenwegen et al., 2009). The insert step adds the place with the best ratio of score to added time wherever the schedule stays feasible; money is a constraint, not part of the ratio. The shake step removes a few consecutive stops from each day and inserts again. The loop stops after several rounds without improvement or when the time limit is reached.
+- **Travel time:** the planner estimates it from straight-line distance × 1.4 at 25 km/h; each planned day is then re-timed with one Google Routes request.
 
-The evaluation compares plain greedy, the full pipeline and an exact ILP baseline (OR-Tools) on small instances, measuring total satisfaction, budget deviation, Jain's fairness index and runtime.
+The evaluation compares plain greedy (the first insert pass), the full ILS and an exact brute-force solution on small instances, measuring total satisfaction, budget deviation, Jain's fairness index and runtime.
