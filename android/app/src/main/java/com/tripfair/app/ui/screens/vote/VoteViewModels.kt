@@ -20,8 +20,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 /**
- * A group's vote: the places, who agreed, and your own ballot. Each tick is saved at once;
- * sending the ballot locks your votes (the backend refuses changes after that).
+ * A group's vote: the places ranked by wants minus noes, and your own ballot. Each choice
+ * ("Muốn đi", "Sao cũng được", "Không muốn") is saved at once; sending the ballot locks it,
+ * and planning closes voting until the owner opens it again.
  */
 class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
     var trip by mutableStateOf<TripDetailDto?>(null)
@@ -57,9 +58,18 @@ class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
-    fun toggle(option: VoteOptionDto) = change { trips.setVote(tripId, option.id, !option.votedByMe) }
+    fun choose(option: VoteOptionDto, choice: String) {
+        if (option.myChoice == choice) return
+        change { trips.setVote(tripId, option.id, choice) }
+    }
 
     fun send() = change { trips.sendBallot(tripId) }
+
+    /** Owner: opens voting again after planning closed it; the itinerary must be planned again. */
+    fun reopen() = change { trips.openVoting(tripId) }
+
+    /** Owner: adds a few popular places of the city to the list. */
+    fun suggest() = change { trips.suggestOptions(tripId) }
 
     private fun change(request: suspend () -> ApiResult<VoteOptionListDto>) {
         if (busy) return

@@ -3,12 +3,15 @@ package com.tripfair.app.ui.screens.trip
 import com.tripfair.app.R
 import com.tripfair.app.data.network.ApiError
 import com.tripfair.app.data.network.ApiResult
+import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.CreateTripRequest
 import com.tripfair.app.data.trips.DayPlacesDto
 import com.tripfair.app.data.trips.ItineraryDto
 import com.tripfair.app.data.trips.LodgingOptionDto
+import com.tripfair.app.data.trips.NeedRequest
 import com.tripfair.app.data.trips.TripDetailDto
+import com.tripfair.app.data.trips.TripNeedDto
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.data.trips.TripsRepository
 import com.tripfair.app.data.trips.UpdateTripConstraintRequest
@@ -60,7 +63,14 @@ open class FakeTrips : TripsRepository {
     override suspend fun chooseLodging(tripId: Int, placeId: Int?, guestsPerRoom: Int?): ApiResult<TripDetailDto> = TODO()
     override suspend fun options(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun addOption(tripId: Int, placeId: Int): ApiResult<VoteOptionListDto> = TODO()
-    override suspend fun setVote(tripId: Int, optionId: Int, voted: Boolean): ApiResult<VoteOptionListDto> = TODO()
+    override suspend fun setVote(tripId: Int, optionId: Int, choice: String): ApiResult<VoteOptionListDto> = TODO()
+    override suspend fun openVoting(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
+    override suspend fun suggestOptions(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
+    override suspend fun needs(tripId: Int): ApiResult<List<TripNeedDto>> = TODO()
+    override suspend fun addNeed(tripId: Int, request: NeedRequest): ApiResult<List<TripNeedDto>> = TODO()
+    override suspend fun deleteNeed(tripId: Int, needId: Int): ApiResult<Unit> = TODO()
+    override suspend fun needSuggestions(tripId: Int, needId: Int): ApiResult<List<PlaceSummaryDto>> = TODO()
+    override suspend fun pickNeedPlace(tripId: Int, needId: Int, placeId: Int, priority: String): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun sendBallot(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun plan(tripId: Int): ApiResult<ItineraryDto> = TODO()
     override suspend fun itinerary(tripId: Int): ApiResult<ItineraryDto> = TODO()
@@ -104,6 +114,27 @@ class CreateTripViewModelTest {
         viewModel.submit()
 
         assertEquals(R.string.trip_error_dates_too_long, viewModel.state.datesError)
+    }
+
+    @Test
+    fun `arrival and departure times must be HH-mm and travel with the draft`() {
+        viewModel.onCityChange("Đà Nẵng")
+        viewModel.onDatesChange(start, start.plusDays(2))
+        viewModel.onArrivalChange("25:00")
+        viewModel.submit()
+        assertEquals(R.string.trip_error_time_format, viewModel.state.timeError)
+
+        viewModel.onArrivalChange("14:00")
+        viewModel.onDepartureChange("18:30")
+        viewModel.onDepartureHubChange("STATION")
+        viewModel.onTransportChange("CAR")
+        viewModel.submit()
+
+        val request = (viewModel.next as CreateTripNext.NameGroup).draft.request(group = true, name = "Nhóm")
+        assertEquals("14:00", request.arrivalTime)
+        assertEquals("18:30", request.departureTime)
+        assertEquals("STATION", request.departureHub)
+        assertEquals("CAR", request.transport)
     }
 
     @Test

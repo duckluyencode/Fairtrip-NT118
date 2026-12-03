@@ -55,6 +55,7 @@ fun GroupPlanRoute(
     onInvite: () -> Unit,
     onEditBudget: () -> Unit,
     onStartVote: () -> Unit,
+    onNeeds: () -> Unit,
     onViewResult: () -> Unit,
     onRemoved: () -> Unit,
     viewModel: TripDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -82,6 +83,7 @@ fun GroupPlanRoute(
         onInvite = onInvite,
         onEditBudget = onEditBudget,
         onStartVote = onStartVote,
+        onNeeds = onNeeds,
         onViewResult = onViewResult,
     )
 }
@@ -96,6 +98,7 @@ fun GroupPlanScreen(
     onInvite: () -> Unit,
     onEditBudget: () -> Unit,
     onStartVote: () -> Unit,
+    onNeeds: () -> Unit,
     onViewResult: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -205,6 +208,7 @@ fun GroupPlanScreen(
                 )
             }
             OutlineButton(text = stringResource(R.string.plan_edit_budget), onClick = onEditBudget, trailingIcon = R.drawable.ic_arrow_right)
+            OutlineButton(text = stringResource(R.string.plan_needs), onClick = onNeeds, trailingIcon = R.drawable.ic_arrow_right)
             if (trip.isPlanned) {
                 OutlineButton(text = stringResource(R.string.plan_view_result), onClick = onViewResult, trailingIcon = R.drawable.ic_arrow_right)
             }
@@ -228,6 +232,6 @@ fun GroupPlanScreen(
 @Composable
 private fun GroupPlanScreenPreview() {
     TripFairTheme {
-        GroupPlanScreen(trip = SampleTripPlan.trip, error = null, onRemove = {}, onBack = {}, onInvite = {}, onEditBudget = {}, onStartVote = {}, onViewResult = {})
+        GroupPlanScreen(trip = SampleTripPlan.trip, error = null, onRemove = {}, onBack = {}, onInvite = {}, onEditBudget = {}, onStartVote = {}, onNeeds = {}, onViewResult = {})
     }
 }

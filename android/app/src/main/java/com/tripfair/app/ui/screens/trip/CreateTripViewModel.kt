@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
 /** The backend plans at most 14 days after the first one. */
 const val MAX_TRIP_DAYS = 15
 
+private val HHMM = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
+
 data class CreateTripUiState(
     val group: Boolean = true,
     val city: String = "",
@@ -25,7 +27,15 @@ data class CreateTripUiState(
     /** Digits only; empty means 0đ. */
     val budget: String = "",
     val suggestLodging: Boolean = true,
+    /** MOTORBIKE, CAR or WALK. */
+    val transport: String = "MOTORBIKE",
+    /** HH:mm as typed; empty means not given. */
+    val arrivalTime: String = "",
+    val departureTime: String = "",
+    /** AIRPORT, STATION or OTHER. */
+    val departureHub: String = "AIRPORT",
     @param:StringRes val cityError: Int? = null,
+    @param:StringRes val timeError: Int? = null,
     @param:StringRes val datesError: Int? = null,
     @param:StringRes val error: Int? = null,
     val loading: Boolean = false,
@@ -71,6 +81,22 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
         state = state.copy(suggestLodging = suggest)
     }
 
+    fun onTransportChange(transport: String) {
+        state = state.copy(transport = transport)
+    }
+
+    fun onArrivalChange(time: String) {
+        state = state.copy(arrivalTime = time, timeError = null)
+    }
+
+    fun onDepartureChange(time: String) {
+        state = state.copy(departureTime = time, timeError = null)
+    }
+
+    fun onDepartureHubChange(hub: String) {
+        state = state.copy(departureHub = hub)
+    }
+
     fun onNavigated() {
         next = null
     }
@@ -106,8 +132,15 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
             else -> null
         }
         val cityError = if (city.isEmpty()) R.string.trip_error_city_missing else null
-        if (cityError != null || datesError != null) {
-            state = state.copy(cityError = cityError, datesError = datesError)
+        val arrival = state.arrivalTime.trim()
+        val departure = state.departureTime.trim()
+        val timeError = if (listOf(arrival, departure).any { it.isNotEmpty() && !HHMM.matches(it) }) {
+            R.string.trip_error_time_format
+        } else {
+            null
+        }
+        if (cityError != null || datesError != null || timeError != null) {
+            state = state.copy(cityError = cityError, datesError = datesError, timeError = timeError)
             return null
         }
         if (start == null || end == null) return null
@@ -118,6 +151,10 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
             days = days,
             budget = state.budget.toLongOrNull() ?: 0L,
             hotel = state.suggestLodging,
+            transport = state.transport,
+            arrivalTime = arrival.ifEmpty { null },
+            departureTime = departure.ifEmpty { null },
+            departureHub = state.departureHub,
         )
     }
 }

@@ -17,6 +17,11 @@ data class TripDraft(
     val budget: Long,
     /** "Gợi ý chỗ ở qua Agoda" was on. */
     val hotel: Boolean,
+    val transport: String = "MOTORBIKE",
+    /** HH:mm, or null when not given. */
+    val arrivalTime: String? = null,
+    val departureTime: String? = null,
+    val departureHub: String? = null,
 ) {
     /**
      * A one-day trip has no night to book, and a 0đ solo budget cannot pay for a room,
@@ -34,5 +39,9 @@ data class TripDraft(
         // Not asked when creating; group members set theirs with their budget.
         interests = emptyList(),
         lodging = if (wantsHotel(group)) "HOTEL" else "SELF",
+        transport = transport,
+        arrivalTime = arrivalTime,
+        departureTime = departureTime,
+        departureHub = departureHub.takeIf { departureTime != null },
     )
 }
