@@ -127,11 +127,20 @@ export class PlanningService {
     const days = daysInclusive(trip.startDate, trip.endDate);
     const { shares, base } = await this.lodgingFor(trip);
 
-    // Places picked or voted for; without any, popular places of the city.
-    const options = await this.prisma.voteOption.findMany({
-      where: { tripId },
-      include: { votes: { select: { memberId: true } } },
-    });
+    // Places picked or voted for; without any, popular places of the city. A place
+    // nobody wants and someone rejected is left out, unless a need made it a must.
+    const options = (
+      await this.prisma.voteOption.findMany({
+        where: { tripId },
+        include: { votes: { select: { memberId: true, value: true } } },
+      })
+    ).filter(
+      (o) =>
+        o.mustVisit ||
+        o.votes.some((v) => v.value > 0) ||
+        o.votes.every((v) => v.value >= 0),
+    );
+    const everyone = trip.members.map((m) => m.id);
     const candidates =
       options.length > 0
         ? [
@@ -154,10 +163,16 @@ export class PlanningService {
       );
     }
     const inPlan = new Set(located.map((p) => p.id));
-    const votesFor = (placeId: number) =>
-      options
-        .find((o) => o.placeId === placeId)
-        ?.votes.map((v) => v.memberId) ?? [];
+    // A must-visit place counts as wanted by everyone.
+    const votesFor = (placeId: number) => {
+      const option = options.find((o) => o.placeId === placeId);
+      if (!option) {
+        return [];
+      }
+      return option.mustVisit
+        ? everyone
+        : option.votes.filter((v) => v.value > 0).map((v) => v.memberId);
+    };
     const places = located.map((p) =>
       plannerPlace(p, trip, days, inPlan, votesFor(p.id), true),
     );
@@ -475,7 +490,12 @@ export class PlanningService {
       }
       await tx.trip.update({
         where: { id: trip.id },
-        data: { status: 'PLANNED', plannedAt: new Date() },
+        // Planning closes voting; the owner can open it again.
+        data: {
+          status: 'PLANNED',
+          plannedAt: new Date(),
+          votingStatus: 'CLOSED',
+        },
       });
     });
   }

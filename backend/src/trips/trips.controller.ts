@@ -21,6 +21,7 @@ import {
   CompanionDto,
   CreateTripDto,
   JoinTripDto,
+  OpenVotingDto,
   TransferOwnershipDto,
   TripConstraintDto,
   UpdateCompanionDto,
@@ -28,6 +29,8 @@ import {
   UpdateMembershipDto,
   UpdateTripConstraintDto,
   UpdateTripDto,
+  VoteCommentDto,
+  VoteDto,
 } from './dto/trip.dto.js';
 import { LodgingOptionsQuery } from './dto/trip.query.js';
 import {
@@ -35,6 +38,7 @@ import {
   LodgingOptionResponse,
   TripDetailResponse,
   TripSummaryResponse,
+  VoteCommentResponse,
   VoteOptionList,
 } from './dto/trip.response.js';
 import { ItineraryService } from './itinerary.service.js';
@@ -274,23 +278,67 @@ export class TripsController {
     return this.votes.remove(me.id, id, optionId);
   }
 
-  /** "Đồng ý" with an option. */
+  /** "Muốn đi", "Sao cũng được" or "Không muốn"; without a body it means "Muốn đi". */
   @Put(':id/options/:optionId/vote')
   vote(
     @CurrentUser() me: AuthUser,
     @Param('id', ParseIntPipe) id: number,
     @Param('optionId', ParseIntPipe) optionId: number,
+    @Body() dto: VoteDto,
   ): Promise<VoteOptionList> {
-    return this.votes.setVote(me.id, id, optionId, true);
+    return this.votes.setVote(me.id, id, optionId, dto.choice ?? 'WANT');
   }
 
+  /** Same as choosing "Sao cũng được". */
   @Delete(':id/options/:optionId/vote')
   unvote(
     @CurrentUser() me: AuthUser,
     @Param('id', ParseIntPipe) id: number,
     @Param('optionId', ParseIntPipe) optionId: number,
   ): Promise<VoteOptionList> {
-    return this.votes.setVote(me.id, id, optionId, false);
+    return this.votes.setVote(me.id, id, optionId, 'NEUTRAL');
+  }
+
+  @Get(':id/options/:optionId/comments')
+  comments(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('optionId', ParseIntPipe) optionId: number,
+  ): Promise<VoteCommentResponse[]> {
+    return this.votes.comments(me.id, id, optionId);
+  }
+
+  /** "Góp ý": allowed even after voting closed. */
+  @Post(':id/options/:optionId/comments')
+  addComment(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('optionId', ParseIntPipe) optionId: number,
+    @Body() dto: VoteCommentDto,
+  ): Promise<VoteCommentResponse[]> {
+    return this.votes.addComment(me.id, id, optionId, dto.text);
+  }
+
+  /** Owner: adds up to five popular places of the city as app suggestions. */
+  @Post(':id/options/suggest')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: GOOGLE_HEAVY_PER_MINUTE, ttl: 60_000 } })
+  suggestOptions(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<VoteOptionList> {
+    return this.votes.suggest(me.id, id);
+  }
+
+  /** Owner: opens voting again with a new deadline; every ballot is unlocked. */
+  @Post(':id/voting/open')
+  @HttpCode(HttpStatus.OK)
+  openVoting(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: OpenVotingDto,
+  ): Promise<VoteOptionList> {
+    return this.votes.open(me.id, id, dto.deadline);
   }
 
   /** "Gửi phiếu": your votes become final. */

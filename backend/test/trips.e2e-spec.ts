@@ -592,6 +592,153 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         .expect(409)
         .expect((res) => expect(res.body.code).toBe('VOTING_CLOSED'));
     });
+
+    it('ranks three-level votes and keeps who chose what private', async () => {
+      const group = await createGroup();
+      const museum = await idOf('cham-museum');
+      const beach = await idOf('my-khe-beach');
+      const base = `/trips/${group.id}/options`;
+      await as(friend).post(base, { placeId: museum }).expect(201);
+      const added = await as(owner).post(base, { placeId: beach }).expect(201);
+      const id = (placeId: number) =>
+        added.body.items.find((o: { placeId: number }) => o.placeId === placeId)
+          .id as number;
+
+      await as(friend)
+        .put(`${base}/${id(beach)}/vote`, { choice: 'MAYBE' })
+        .expect(400);
+      await as(friend)
+        .put(`${base}/${id(beach)}/vote`, { choice: 'NO' })
+        .expect(200);
+      const list = await as(owner)
+        .put(`${base}/${id(museum)}/vote`, { choice: 'NO' })
+        .expect(200);
+      expect(list.body.votingStatus).toBe('OPEN');
+      expect(list.body.items).toMatchObject([
+        // Both score 0; the museum came first.
+        {
+          placeId: museum,
+          wants: 1,
+          noes: 1,
+          score: 0,
+          rank: 1,
+          myChoice: 'NO',
+        },
+        {
+          placeId: beach,
+          wants: 1,
+          noes: 1,
+          rank: 2,
+          myChoice: 'WANT',
+          proposedBy: ['Duy Đức'],
+          source: 'MEMBER',
+          mustVisit: false,
+        },
+      ]);
+      expect(JSON.stringify(list.body)).not.toContain('memberId');
+
+      const neutral = await as(friend)
+        .put(`${base}/${id(beach)}/vote`, { choice: 'NEUTRAL' })
+        .expect(200);
+      expect(neutral.body.items[0]).toMatchObject({
+        placeId: beach,
+        noes: 0,
+        myChoice: 'NEUTRAL',
+      });
+
+      // Proposing a place someone else proposed adds you as a proposer; an existing choice stays.
+      const again = await as(owner).post(base, { placeId: museum }).expect(201);
+      expect(
+        again.body.items.find((o: { placeId: number }) => o.placeId === museum),
+      ).toMatchObject({ proposedBy: ['Duy Đức', 'Duy Đức'], myChoice: 'NO' });
+    });
+
+    it('takes comments, app suggestions, closes on planning and reopens', async () => {
+      const group = await createGroup();
+      const base = `/trips/${group.id}/options`;
+      const added = await as(friend)
+        .post(base, { placeId: await idOf('my-khe-beach') })
+        .expect(201);
+      const optionId = added.body.items[0].id as number;
+
+      await as(friend)
+        .post(`${base}/${optionId}/comments`, { text: '  Đi buổi sáng nhé ' })
+        .expect(201);
+      await as(friend)
+        .post(`${base}/${optionId}/comments`, { text: '' })
+        .expect(400);
+      const comments = await as(owner)
+        .get(`${base}/${optionId}/comments`)
+        .expect(200);
+      expect(comments.body).toMatchObject([
+        { author: 'Duy Đức', isMine: false, text: 'Đi buổi sáng nhé' },
+      ]);
+
+      await as(friend)
+        .post(`${base}/suggest`)
+        .expect(403)
+        .expect((res) => expect(res.body.code).toBe('NOT_TRIP_OWNER'));
+      const suggested = await as(owner).post(`${base}/suggest`).expect(200);
+      const apps = suggested.body.items.filter(
+        (o: { source: string }) => o.source === 'APP',
+      );
+      expect(apps.length).toBeGreaterThan(0);
+      expect(apps.length).toBeLessThanOrEqual(5);
+      expect(apps[0]).toMatchObject({ wants: 0, proposedBy: [] });
+      expect(
+        suggested.body.items.find((o: { id: number }) => o.id === optionId),
+      ).toMatchObject({ commentCount: 1 });
+
+      await as(owner).post(`/trips/${group.id}/plan`).expect(200);
+      const closed = await as(friend).get(base).expect(200);
+      expect(closed.body.votingStatus).toBe('CLOSED');
+      await as(friend)
+        .put(`${base}/${optionId}/vote`, { choice: 'NO' })
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('VOTING_CLOSED'));
+      await as(friend)
+        .post(`${base}/${optionId}/comments`, { text: 'Vẫn góp ý được' })
+        .expect(201);
+
+      await as(friend).post(`/trips/${group.id}/voting/open`).expect(403);
+      const reopened = await as(owner)
+        .post(`/trips/${group.id}/voting/open`, {
+          deadline: '2099-01-01T00:00:00Z',
+        })
+        .expect(200);
+      expect(reopened.body).toMatchObject({
+        votingStatus: 'OPEN',
+        ballotsSent: 0,
+      });
+      const detail = await as(owner).get(`/trips/${group.id}`).expect(200);
+      expect(detail.body).toMatchObject({
+        status: 'DRAFT',
+        votingStatus: 'OPEN',
+        voteDeadline: '2099-01-01T00:00:00.000Z',
+      });
+      await as(friend)
+        .put(`${base}/${optionId}/vote`, { choice: 'NO' })
+        .expect(200);
+    });
+
+    it('leaves out places that were only rejected', async () => {
+      const trip = await createTrip(owner, {
+        placeIds: [await idOf('cham-museum'), await idOf('my-khe-beach')],
+      });
+      const base = `/trips/${trip.id}/options`;
+      const list = await as(owner).get(base).expect(200);
+      const museum = list.body.items.find(
+        (o: { name: string }) => o.name === 'Bảo tàng Điêu khắc Chăm',
+      );
+      await as(owner)
+        .put(`${base}/${museum.id}/vote`, { choice: 'NO' })
+        .expect(200);
+      const planned = (
+        await as(owner).post(`/trips/${trip.id}/plan`).expect(200)
+      ).body as Itinerary;
+      const placeIds = stopsOf(planned).map((s) => s.placeId);
+      expect(placeIds).not.toContain(museum.placeId);
+    });
   });
 
   describe('planning (sample catalog)', () => {

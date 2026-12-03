@@ -4,11 +4,13 @@ import type {
   LodgingMode,
   PlaceCategory,
   PriceSource,
+  ProposalSource,
   TransportMode,
   TravelHub,
   TripRole,
   TripStatus,
   TripType,
+  VotingStatus,
 } from '../../generated/prisma/enums.js';
 import type { PriceResponse } from '../../places/dto/place.response.js';
 
@@ -100,6 +102,7 @@ export class TripDetailResponse extends TripSummaryResponse {
   /** Group trips: the code friends type to join. */
   inviteCode: string | null;
   voteDeadline: Date | null;
+  votingStatus: VotingStatus;
   members: TripMemberResponse[];
   lodging: LodgingResponse | null;
   constraints: TripConstraintResponse[];
@@ -142,12 +145,35 @@ export class VoteOptionResponse {
   /** Prices are shown in voting, with their source. */
   price: PriceResponse | null;
   attribution: string | null;
+  /** Same as wants; kept for older app versions. */
   votes: number;
+  /** True when your choice is WANT. */
   votedByMe: boolean;
   addedByMe: boolean;
+  wants: number;
+  noes: number;
+  /** wants − noes; who chose what is never shown. */
+  score: number;
+  /** 1-based; ties broken by more wants, then fewer noes, then the earlier proposal. */
+  rank: number;
+  myChoice: 'WANT' | 'NEUTRAL' | 'NO';
+  /** Names of everyone who proposed this place. */
+  proposedBy: string[];
+  source: ProposalSource;
+  mustVisit: boolean;
+  commentCount: number;
+}
+
+export class VoteCommentResponse {
+  id: number;
+  author: string;
+  isMine: boolean;
+  text: string;
+  createdAt: Date;
 }
 
 export class VoteOptionList {
+  votingStatus: VotingStatus;
   items: VoteOptionResponse[];
   memberCount: number;
   ballotsSent: number;

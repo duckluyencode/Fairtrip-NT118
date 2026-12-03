@@ -296,6 +296,8 @@ model Trip {
   /// Code friends type to join a group, e.g. DN1214.
   inviteCode      String?       @unique @map("invite_code") @db.VarChar(8)
   voteDeadline    DateTime?     @map("vote_deadline")
+  /// CLOSED once the owner plans the trip; reopening unlocks every ballot.
+  votingStatus    VotingStatus  @default(OPEN) @map("voting_status")
   plannedAt       DateTime?     @map("planned_at")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
@@ -342,12 +344,14 @@ model TripMember {
   ballotSentAt DateTime? @map("ballot_sent_at")
   joinedAt     DateTime  @default(now()) @map("joined_at")
 
-  trip         Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip         Trip                 @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   interests    MemberInterest[]
   stops        StopParticipant[]
   votes        Vote[]
   addedOptions VoteOption[]
+  proposals    VoteOptionProposer[]
+  voteComments VoteComment[]
   companions   TripCompanion[]
 
   @@unique([tripId, userId])
@@ -454,10 +458,17 @@ model VoteOption {
   addedById Int?     @map("added_by_id")
   createdAt DateTime @default(now()) @map("created_at")
 
-  trip    Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  place   Place       @relation(fields: [placeId], references: [id])
-  addedBy TripMember? @relation(fields: [addedById], references: [id], onDelete: SetNull)
-  votes   Vote[]
+  trip      Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  place     Place          @relation(fields: [placeId], references: [id])
+  /// Where the proposal came from; each card says so.
+  source    ProposalSource @default(MEMBER)
+  /// Picked as "Bắt buộc" from a need; the planner places it first.
+  mustVisit Boolean        @default(false) @map("must_visit")
+
+  addedBy   TripMember?          @relation(fields: [addedById], references: [id], onDelete: SetNull)
+  votes     Vote[]
+  proposers VoteOptionProposer[]
+  comments  VoteComment[]
 
   @@unique([tripId, placeId])
   @@index([placeId])
@@ -465,10 +476,12 @@ model VoteOption {
   @@map("vote_options")
 }
 
-/// A member ticking "đồng ý" for an option.
+/// A member's choice for an option: +1 "Muốn đi" or -1 "Không muốn".
+/// No row means "Sao cũng được".
 model Vote {
   optionId  Int      @map("option_id")
   memberId  Int      @map("member_id")
+  value     Int      @default(1)
   createdAt DateTime @default(now()) @map("created_at")
 
   option VoteOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
@@ -481,6 +494,49 @@ model Vote {
 
 /// People to alert with the SOS button. Kept on the server so they survive a phone change;
 /// the Android app keeps a copy so SOS works offline.
+enum VotingStatus {
+  OPEN
+  CLOSED
+}
+
+enum ProposalSource {
+  /// A member proposed it in the voting screen.
+  MEMBER
+  /// Picked from a member's need ("Mô tả nhu cầu").
+  NEED
+  /// Suggested by the app from the city's popular places.
+  APP
+}
+
+/// Everyone who proposed the same place; a place is proposed only once per trip.
+model VoteOptionProposer {
+  optionId Int @map("option_id")
+  memberId Int @map("member_id")
+
+  option VoteOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, memberId])
+  @@index([memberId])
+  @@map("vote_option_proposers")
+}
+
+/// "Góp ý" on a proposal; allowed even after voting closed.
+model VoteComment {
+  id        Int      @id @default(autoincrement())
+  optionId  Int      @map("option_id")
+  memberId  Int      @map("member_id")
+  text      String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  option VoteOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([optionId, createdAt])
+  @@index([memberId])
+  @@map("vote_comments")
+}
+
 model EmergencyContact {
   id          Int      @id @default(autoincrement())
   userId      Int      @map("user_id")

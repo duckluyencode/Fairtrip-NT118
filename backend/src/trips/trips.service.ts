@@ -269,6 +269,7 @@ export class TripsService {
                 placeId,
                 addedById: owner.id,
                 votes: { create: { memberId: owner.id } },
+                proposers: { create: { memberId: owner.id } },
               },
             });
           }
@@ -364,6 +365,7 @@ export class TripsService {
       })),
       inviteCode: trip.inviteCode,
       voteDeadline: trip.voteDeadline,
+      votingStatus: trip.votingStatus,
       lodging: await this.lodging.view(trip, me),
       members: trip.members.map((member) => ({
         memberId: member.id,

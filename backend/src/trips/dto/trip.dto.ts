@@ -275,6 +275,31 @@ export class AddOptionDto {
   placeId: number;
 }
 
+export const VOTE_CHOICES = ['WANT', 'NEUTRAL', 'NO'] as const;
+export type VoteChoice = (typeof VOTE_CHOICES)[number];
+
+export class VoteDto {
+  /** "Muốn đi", "Sao cũng được" or "Không muốn"; default WANT. */
+  @IsOptional()
+  @IsIn(VOTE_CHOICES)
+  choice?: VoteChoice;
+}
+
+export class OpenVotingDto {
+  /** When voting closes, ISO 8601; omit for no deadline. */
+  @IsOptional()
+  @IsISO8601()
+  deadline?: string;
+}
+
+export class VoteCommentDto {
+  @TrimSpaces()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  text: string;
+}
+
 export class ItineraryDayDto {
   /** 1-based day of the trip. */
   @IsInt()
