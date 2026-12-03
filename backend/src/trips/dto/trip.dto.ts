@@ -73,6 +73,22 @@ export class TripSetupDto {
   @IsString()
   @MaxLength(200)
   departurePlace?: string | null;
+
+  /** Daily window, "HH:mm"; default 08:00–21:00. */
+  @IsOptional()
+  @Matches(HHMM_PATTERN, { message: 'dayStart must be HH:mm' })
+  dayStart?: string;
+
+  @IsOptional()
+  @Matches(HHMM_PATTERN, { message: 'dayEnd must be HH:mm' })
+  dayEnd?: string;
+
+  /** Minimum pause between two visits, minutes; default 30. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(240)
+  gapMinutes?: number;
 }
 
 /** Owner only: changes the trip's name or setup after it was created. */
@@ -132,22 +148,6 @@ export class CreateTripDto extends TripSetupDto {
   @IsOptional()
   @IsIn(Object.values(LodgingMode))
   lodging?: LodgingMode;
-
-  /** Daily window, "HH:mm"; default 08:00–21:00. */
-  @IsOptional()
-  @Matches(HHMM_PATTERN, { message: 'dayStart must be HH:mm' })
-  dayStart?: string;
-
-  @IsOptional()
-  @Matches(HHMM_PATTERN, { message: 'dayEnd must be HH:mm' })
-  dayEnd?: string;
-
-  /** Minimum pause between two visits, minutes; default 30. */
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Max(240)
-  gapMinutes?: number;
 
   /** Places to plan from (search results, favorites). Without them the city's catalog is used. */
   @IsOptional()

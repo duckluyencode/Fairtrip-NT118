@@ -344,6 +344,22 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         .expect((res) => expect(res.body.code).toBe('NOT_TRIP_OWNER'));
     });
 
+    it('changes the daily window and the pause between visits', async () => {
+      const trip = await createTrip(owner);
+      const res = await as(owner)
+        .patch(`/trips/${trip.id}`, { dayStart: '09:00', gapMinutes: 15 })
+        .expect(200);
+      expect(res.body).toMatchObject({
+        dayStart: '09:00',
+        dayEnd: '21:00',
+        gapMinutes: 15,
+      });
+      await as(owner)
+        .patch(`/trips/${trip.id}`, { dayEnd: '08:30' })
+        .expect(400)
+        .expect((r) => expect(r.body.code).toBe('INVALID_TRIP_DATES'));
+    });
+
     it('adds companions to the member who brings them', async () => {
       const group = await createGroup();
       await as(friend)

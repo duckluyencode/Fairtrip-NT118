@@ -459,11 +459,28 @@ export class TripsService {
     tripId: number,
     dto: UpdateTripDto,
   ): Promise<TripDetailResponse> {
-    await this.access.loadAsOwner(userId, tripId);
+    const { trip } = await this.access.loadAsOwner(userId, tripId);
+    const dayStartMinute = fromHhmm(
+      dto.dayStart ?? toHhmm(trip.dayStartMinute),
+    );
+    const dayEndMinute = fromHhmm(dto.dayEnd ?? toHhmm(trip.dayEndMinute));
+    if (dayEndMinute <= dayStartMinute) {
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.InvalidTripDates,
+        'dayEnd must be after dayStart',
+      );
+    }
     await this.prisma.$transaction(async (tx) => {
       await tx.trip.update({
         where: { id: tripId },
-        data: { name: dto.name, ...setupData(dto) },
+        data: {
+          name: dto.name,
+          ...setupData(dto),
+          dayStartMinute,
+          dayEndMinute,
+          gapMinutes: dto.gapMinutes,
+        },
       });
       await this.access.resetPlan(tx, tripId);
     });
