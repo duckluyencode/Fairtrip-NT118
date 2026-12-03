@@ -140,7 +140,7 @@ data class ItineraryEditor(val tripId: Int) : NavKey
 
 /** Search used to pick a place for the itinerary being edited. */
 @Serializable
-data object PickPlace : NavKey
+data class PickPlace(val city: String? = null) : NavKey
 
 // 06 Camera & SOS
 

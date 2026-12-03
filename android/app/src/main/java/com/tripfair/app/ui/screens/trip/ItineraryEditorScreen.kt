@@ -69,7 +69,7 @@ fun ItineraryEditorRoute(
     tripId: Int,
     onBack: () -> Unit,
     onSaved: () -> Unit,
-    onAddPlace: () -> Unit,
+    onAddPlace: (city: String) -> Unit,
     onReoptimize: (group: Boolean) -> Unit,
     picked: SuggestionDto?,
     onPickedConsumed: () -> Unit,
@@ -104,6 +104,9 @@ fun ItineraryEditorRoute(
     }
     ItineraryEditorScreen(
         days = viewModel.editorDays ?: current,
+        dayStart = trip.dayStart,
+        dayEnd = trip.dayEnd,
+        onUpdateTimes = viewModel::updateTripTimes,
         onDaysChange = viewModel::onEditorChange,
         budget = itinerary.me.budget,
         nights = itinerary.lodging?.nights ?: 0,
@@ -114,7 +117,7 @@ fun ItineraryEditorRoute(
         onAddPlace = { dayIndex ->
             notice = null
             viewModel.onAddPlaceTo(dayIndex)
-            onAddPlace()
+            onAddPlace(trip.city) // <-- Truyền trip.city vào đây
         },
         onReoptimize = { onReoptimize(trip.isGroup) },
         constraints = trip.constraints,
@@ -146,6 +149,9 @@ fun ItineraryEditorScreen(
     onSave: (List<ItineraryDay>) -> Unit,
     onAddPlace: (dayIndex: Int) -> Unit,
     onReoptimize: () -> Unit,
+    dayStart: String = "08:00",
+    dayEnd: String = "21:00",
+    onUpdateTimes: (Int, Int) -> Unit = { _, _ -> },
     constraints: List<TripConstraintDto> = emptyList(),
     totalDays: Int = 1,
     isOwner: Boolean = false,
@@ -207,6 +213,13 @@ fun ItineraryEditorScreen(
             DayChips(days = days, selected = dayIndex, onSelect = { selected = it })
             DayHeader(day = day)
             TripBudgetCard(days = days, day = day, editing = true, budget = budget, nights = nights)
+            DailyTimeWindowCard(
+                dayStart = dayStart,
+                dayEnd = dayEnd,
+                isOwner = isOwner,
+                onUpdateTimes = onUpdateTimes,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
             FixedConstraintsSection(
                 constraints = constraints,
                 totalDays = totalDays,

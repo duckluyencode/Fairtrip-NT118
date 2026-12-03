@@ -378,6 +378,11 @@ data class DayPlacesDto(val day: Int, val placeIds: List<Int>)
 @Serializable
 data class DesignItineraryRequest(val days: List<DayPlacesDto>)
 
+@Serializable
+data class UpdateTripTimesRequest(
+    val dayStartMinute: Int,
+    val dayEndMinute: Int,
+)
 /** Routes under `trips`, all with the access token. */
 interface TripsApi {
     @GET("trips")
@@ -471,6 +476,12 @@ interface TripsApi {
         @Path("id") id: Int,
         @Path("constraintId") constraintId: Int,
         @Body body: UpdateTripConstraintRequest,
+    ): TripDetailDto
+
+    @PATCH("trips/{id}/times")
+    suspend fun updateTimes(
+        @Path("id") id: Int,
+        @Body body: UpdateTripTimesRequest,
     ): TripDetailDto
 
     @DELETE("trips/{id}/constraints/{constraintId}")
