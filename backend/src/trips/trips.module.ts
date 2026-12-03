@@ -8,6 +8,8 @@ import { TripPlacesService } from './trip-places.js';
 import { TripsController } from './trips.controller.js';
 import { TripsService } from './trips.service.js';
 import { VotesService } from './votes.service.js';
+import { ExpensesService } from './expenses.service.js';
+
 
 @Module({
   imports: [PlacesModule],
@@ -20,6 +22,7 @@ import { VotesService } from './votes.service.js';
     VotesService,
     PlanningService,
     ItineraryService,
+    ExpensesService,
   ],
 })
 export class TripsModule {}

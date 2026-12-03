@@ -1,8 +1,10 @@
 package com.tripfair.app.data.trips
 
 import com.tripfair.app.data.places.LocationDto
+import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.places.PriceDto
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -60,6 +62,8 @@ data class TripMemberDto(
     val spent: Long? = null,
     val satisfaction: Int? = null,
     val ballotSent: Boolean = false,
+    /** ADULT, STUDENT, CHILD or SENIOR; ticket prices may depend on it. */
+    val audience: String = "ADULT",
 ) {
     val isOwner: Boolean get() = role == "OWNER"
 }
@@ -106,6 +110,19 @@ data class TripDetailDto(
     val inviteCode: String? = null,
     /** ISO 8601. */
     val voteDeadline: String? = null,
+    /** OPEN, or CLOSED once the trip is planned (the owner can open it again). */
+    val votingStatus: String = "OPEN",
+    /** MOTORBIKE, CAR or WALK. */
+    val transport: String = "MOTORBIKE",
+    /** HH:mm on the first day; null when not given. */
+    val arrivalTime: String? = null,
+    val arrivalPlace: String? = null,
+    /** HH:mm on the last day. */
+    val departureTime: String? = null,
+    /** AIRPORT, STATION or OTHER: how early the last day ends. */
+    val departureHub: String? = null,
+    val departurePlace: String? = null,
+    val companions: List<TripCompanionDto> = emptyList(),
     val members: List<TripMemberDto> = emptyList(),
     val lodging: LodgingDto? = null,
     val constraints: List<TripConstraintDto> = emptyList(),
@@ -114,7 +131,18 @@ data class TripDetailDto(
     val isPlanned: Boolean get() = status == "PLANNED"
     val isOwner: Boolean get() = myRole == "OWNER"
     val me: TripMemberDto? get() = members.firstOrNull { it.isMe }
+    val votingClosed: Boolean get() = votingStatus == "CLOSED"
 }
+
+/** Someone a member brings along without an account (a child, a parent). */
+@Serializable
+data class TripCompanionDto(
+    val id: Int,
+    val memberId: Int,
+    val name: String,
+    val audience: String,
+    val age: Int? = null,
+)
 
 @Serializable
 data class LodgingOptionDto(
@@ -153,10 +181,36 @@ data class VoteOptionDto(
     val votes: Int = 0,
     val votedByMe: Boolean = false,
     val addedByMe: Boolean = false,
+    val wants: Int = votes,
+    val noes: Int = 0,
+    /** wants − noes. */
+    val score: Int = wants - noes,
+    /** 1-based place in the ranking. */
+    val rank: Int = 0,
+    /** WANT, NEUTRAL or NO. */
+    val myChoice: String = if (votedByMe) VoteChoice.WANT else VoteChoice.NEUTRAL,
+    /** Names of who proposed it; empty for places the app suggested. */
+    val proposedBy: List<String> = emptyList(),
+    /** MEMBER, NEED or APP. */
+    val source: String = "MEMBER",
+    /** Picked as "Bắt buộc" from a need. */
+    val mustVisit: Boolean = false,
+    val commentCount: Int = 0,
 )
+
+/** The three answers of a ballot. */
+object VoteChoice {
+    const val WANT = "WANT"
+    const val NEUTRAL = "NEUTRAL"
+    const val NO = "NO"
+
+    val all = listOf(WANT, NEUTRAL, NO)
+}
 
 @Serializable
 data class VoteOptionListDto(
+    /** OPEN or CLOSED. */
+    val votingStatus: String = "OPEN",
     val items: List<VoteOptionDto>,
     val memberCount: Int,
     val ballotsSent: Int,
@@ -256,13 +310,21 @@ data class CreateTripRequest(
     val interests: List<String>,
     val lodging: String? = null,
     val placeIds: List<Int>? = null,
+    /** MOTORBIKE, CAR or WALK. */
+    val transport: String? = null,
+    /** HH:mm on the first day: places start 15 minutes later. */
+    val arrivalTime: String? = null,
+    /** HH:mm on the last day. */
+    val departureTime: String? = null,
+    /** AIRPORT (stop 2 hours before), STATION (30 minutes) or OTHER. */
+    val departureHub: String? = null,
 )
 
 @Serializable
 data class JoinTripRequest(val inviteCode: String, val budget: Long, val interests: List<String>)
 
 @Serializable
-data class MembershipPatch(val budget: Long? = null, val interests: List<String>? = null)
+data class MembershipPatch(val budget: Long? = null, val interests: List<String>? = null, val audience: String? = null)
 
 @Serializable
 data class ChooseLodgingRequest(val mode: String, val placeId: Int? = null, val guestsPerRoom: Int? = null)
@@ -271,16 +333,73 @@ data class ChooseLodgingRequest(val mode: String, val placeId: Int? = null, val 
 data class AddOptionRequest(val placeId: Int)
 
 @Serializable
+data class VoteRequest(val choice: String)
+
+@Serializable
+data class OpenVotingRequest(val deadline: String? = null)
+
+/** Kinds of "Mô tả nhu cầu", in the order the chips show them. */
+object NeedCategory {
+    const val SCENIC = "SCENIC"
+    const val FOOD = "FOOD"
+    const val FUN = "FUN"
+    const val CULTURE = "CULTURE"
+    const val SHOPPING = "SHOPPING"
+    const val RELAX = "RELAX"
+    const val EXPERIENCE = "EXPERIENCE"
+    const val OTHER = "OTHER"
+
+    val all = listOf(SCENIC, FOOD, FUN, CULTURE, SHOPPING, RELAX, EXPERIENCE, OTHER)
+}
+
+@Serializable
+data class TripNeedDto(
+    val id: Int,
+    val memberId: Int,
+    val author: String,
+    val isMine: Boolean,
+    val category: String,
+    val text: String,
+    val timeHint: String? = null,
+)
+
+@Serializable
+data class NeedRequest(val category: String, val text: String, val timeHint: String? = null)
+
+@Serializable
+data class PickNeedPlaceRequest(
+    val placeId: Int,
+    /** MUST ("Bắt buộc") or WANT ("Muốn đi"). */
+    val priority: String,
+)
+
+@Serializable
 data class DayPlacesDto(val day: Int, val placeIds: List<Int>)
 
 @Serializable
 data class DesignItineraryRequest(val days: List<DayPlacesDto>)
 
 @Serializable
-data class UpdateTripTimesRequest(
-    val dayStartMinute: Int,
-    val dayEndMinute: Int,
+data class CompanionRequest(
+    val name: String,
+    /** ADULT, STUDENT, CHILD or SENIOR. */
+    val audience: String,
+    /** 0–17, children only. */
+    val age: Int? = null,
 )
+
+@Serializable
+data class VoteCommentDto(
+    val id: Int,
+    val author: String,
+    val isMine: Boolean,
+    val text: String,
+    /** ISO 8601. */
+    val createdAt: String,
+)
+
+@Serializable
+data class VoteCommentRequest(val text: String)
 /** Routes under `trips`, all with the access token. */
 interface TripsApi {
     @GET("trips")
@@ -323,10 +442,36 @@ interface TripsApi {
     suspend fun removeOption(@Path("id") id: Int, @Path("optionId") optionId: Int)
 
     @PUT("trips/{id}/options/{optionId}/vote")
-    suspend fun vote(@Path("id") id: Int, @Path("optionId") optionId: Int): VoteOptionListDto
+    suspend fun vote(
+        @Path("id") id: Int,
+        @Path("optionId") optionId: Int,
+        @Body body: VoteRequest,
+    ): VoteOptionListDto
 
-    @DELETE("trips/{id}/options/{optionId}/vote")
-    suspend fun unvote(@Path("id") id: Int, @Path("optionId") optionId: Int): VoteOptionListDto
+    @POST("trips/{id}/voting/open")
+    suspend fun openVoting(@Path("id") id: Int, @Body body: OpenVotingRequest): VoteOptionListDto
+
+    @POST("trips/{id}/options/suggest")
+    suspend fun suggestOptions(@Path("id") id: Int): VoteOptionListDto
+
+    @GET("trips/{id}/needs")
+    suspend fun needs(@Path("id") id: Int): List<TripNeedDto>
+
+    @POST("trips/{id}/needs")
+    suspend fun addNeed(@Path("id") id: Int, @Body body: NeedRequest): List<TripNeedDto>
+
+    @DELETE("trips/{id}/needs/{needId}")
+    suspend fun deleteNeed(@Path("id") id: Int, @Path("needId") needId: Int)
+
+    @GET("trips/{id}/needs/{needId}/suggestions")
+    suspend fun needSuggestions(@Path("id") id: Int, @Path("needId") needId: Int): List<PlaceSummaryDto>
+
+    @POST("trips/{id}/needs/{needId}/picks")
+    suspend fun pickNeedPlace(
+        @Path("id") id: Int,
+        @Path("needId") needId: Int,
+        @Body body: PickNeedPlaceRequest,
+    ): VoteOptionListDto
 
     @POST("trips/{id}/ballot")
     suspend fun sendBallot(@Path("id") id: Int): VoteOptionListDto
@@ -350,11 +495,32 @@ interface TripsApi {
         @Body body: UpdateTripConstraintRequest,
     ): TripDetailDto
 
-    @PATCH("trips/{id}/times")
-    suspend fun updateTimes(
+    /** Owner: name and setup. Only the fields in [body] change; a JSON null clears a time or place. */
+    @PATCH("trips/{id}")
+    suspend fun updateTrip(@Path("id") id: Int, @Body body: JsonObject): TripDetailDto
+
+    @POST("trips/{id}/companions")
+    suspend fun addCompanion(@Path("id") id: Int, @Body body: CompanionRequest): TripDetailDto
+
+    @PATCH("trips/{id}/companions/{companionId}")
+    suspend fun updateCompanion(
         @Path("id") id: Int,
-        @Body body: UpdateTripTimesRequest,
+        @Path("companionId") companionId: Int,
+        @Body body: CompanionRequest,
     ): TripDetailDto
+
+    @DELETE("trips/{id}/companions/{companionId}")
+    suspend fun removeCompanion(@Path("id") id: Int, @Path("companionId") companionId: Int)
+
+    @GET("trips/{id}/options/{optionId}/comments")
+    suspend fun comments(@Path("id") id: Int, @Path("optionId") optionId: Int): List<VoteCommentDto>
+
+    @POST("trips/{id}/options/{optionId}/comments")
+    suspend fun addComment(
+        @Path("id") id: Int,
+        @Path("optionId") optionId: Int,
+        @Body body: VoteCommentRequest,
+    ): List<VoteCommentDto>
 
     @DELETE("trips/{id}/constraints/{constraintId}")
     suspend fun deleteConstraint(

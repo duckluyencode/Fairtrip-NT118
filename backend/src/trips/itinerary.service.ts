@@ -1,4 +1,9 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AppError } from '../common/errors/app-error.js';
 import { ErrorCode } from '../common/errors/error-code.js';
 import { addDays, daysInclusive, toDateOnly, toHhmm } from '../common/time.js';
@@ -46,7 +51,67 @@ export class ItineraryService {
     private readonly tripPlaces: TripPlacesService,
     private readonly lodging: LodgingService,
   ) {}
+async setParticipation(
+  userId: number,
+  tripId: number,
+  stopId: number,
+  participates: boolean,
+): Promise<ItineraryResponse> {
+  const { trip, me } = await this.access.load(userId, tripId);
 
+  if (trip.status !== 'PLANNED') {
+    throw new ConflictException('Chuyến đi chưa có lộ trình');
+  }
+
+  await this.prisma.$transaction(async (tx) => {
+    const stops = await tx.tripStop.findMany({
+      where: { tripId },
+      include: {
+        place: { select: { parentId: true } },
+        participants: {
+          where: { memberId: me.id },
+          select: { memberId: true },
+        },
+      },
+    });
+
+    const target = stops.find((stop) => stop.id === stopId);
+    if (!target) {
+      throw new NotFoundException('Không tìm thấy điểm trong lộ trình');
+    }
+
+    const selectedStops = stops.filter((stop) =>
+      stop.id === stopId ? participates : stop.participants.length > 0,
+    );
+
+    const selectedPlaceIds = new Set(
+      selectedStops.map((stop) => stop.placeId),
+    );
+
+    if (!participates) {
+      await tx.stopParticipant.deleteMany({
+        where: { stopId, memberId: me.id },
+      });
+    }
+
+    for (const stop of selectedStops) {
+      const parentId = stop.place.parentId;
+      const coveredByParent =
+        parentId !== null && selectedPlaceIds.has(parentId);
+      const cost = coveredByParent ? 0 : stop.costPerPerson;
+
+      await tx.stopParticipant.upsert({
+        where: {
+          stopId_memberId: { stopId: stop.id, memberId: me.id },
+        },
+        create: { stopId: stop.id, memberId: me.id, cost },
+        update: { cost },
+      });
+    }
+  });
+
+  return this.view(userId, tripId);
+}
   /**
    * The itinerary as every member sees it: each stop with its time, price and source,
    * what you pay there, your running total (room included) and what is left of your

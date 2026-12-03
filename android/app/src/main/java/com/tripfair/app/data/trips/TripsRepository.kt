@@ -3,6 +3,8 @@ package com.tripfair.app.data.trips
 import com.tripfair.app.data.network.ApiClient
 import com.tripfair.app.data.network.ApiResult
 import com.tripfair.app.data.network.apiCall
+import com.tripfair.app.data.places.PlaceSummaryDto
+import kotlinx.serialization.json.JsonObject
 
 /**
  * Solo and group trips, their lodging, votes and itinerary. Every call goes to the backend;
@@ -38,7 +40,25 @@ interface TripsRepository {
 
     suspend fun addOption(tripId: Int, placeId: Int): ApiResult<VoteOptionListDto>
 
-    suspend fun setVote(tripId: Int, optionId: Int, voted: Boolean): ApiResult<VoteOptionListDto>
+    /** [choice] is one of [VoteChoice]. */
+    suspend fun setVote(tripId: Int, optionId: Int, choice: String): ApiResult<VoteOptionListDto>
+
+    /** Owner: opens voting again (after planning closed it) until [deadline] (ISO 8601, null for none); every ballot is unlocked. */
+    suspend fun openVoting(tripId: Int, deadline: String?): ApiResult<VoteOptionListDto>
+
+    /** Owner: adds up to five popular places of the city as app suggestions. */
+    suspend fun suggestOptions(tripId: Int): ApiResult<VoteOptionListDto>
+
+    suspend fun needs(tripId: Int): ApiResult<List<TripNeedDto>>
+
+    suspend fun addNeed(tripId: Int, request: NeedRequest): ApiResult<List<TripNeedDto>>
+
+    suspend fun deleteNeed(tripId: Int, needId: Int): ApiResult<Unit>
+
+    suspend fun needSuggestions(tripId: Int, needId: Int): ApiResult<List<PlaceSummaryDto>>
+
+    /** Confirms a place for a need; [priority] is MUST or WANT. */
+    suspend fun pickNeedPlace(tripId: Int, needId: Int, placeId: Int, priority: String): ApiResult<VoteOptionListDto>
 
     suspend fun sendBallot(tripId: Int): ApiResult<VoteOptionListDto>
 
@@ -57,6 +77,22 @@ interface TripsRepository {
         dayStartMinute: Int,
         dayEndMinute: Int,
     ): ApiResult<TripDetailDto>
+
+    /** Owner: changes the fields in [patch] (see [TripPatch]); the itinerary has to be planned again. */
+    suspend fun updateTrip(tripId: Int, patch: JsonObject): ApiResult<TripDetailDto>
+
+    /** Your ticket audience: ADULT, STUDENT, CHILD or SENIOR. */
+    suspend fun updateAudience(tripId: Int, audience: String): ApiResult<TripDetailDto>
+
+    suspend fun addCompanion(tripId: Int, request: CompanionRequest): ApiResult<TripDetailDto>
+
+    suspend fun updateCompanion(tripId: Int, companionId: Int, request: CompanionRequest): ApiResult<TripDetailDto>
+
+    suspend fun removeCompanion(tripId: Int, companionId: Int): ApiResult<Unit>
+
+    suspend fun comments(tripId: Int, optionId: Int): ApiResult<List<VoteCommentDto>>
+
+    suspend fun addComment(tripId: Int, optionId: Int, text: String): ApiResult<List<VoteCommentDto>>
 
     suspend fun updateConstraint(
         tripId: Int,
@@ -104,9 +140,25 @@ class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
 
     override suspend fun addOption(tripId: Int, placeId: Int) = apiCall(json) { api.addOption(tripId, AddOptionRequest(placeId)) }
 
-    override suspend fun setVote(tripId: Int, optionId: Int, voted: Boolean) = apiCall(json) {
-        if (voted) api.vote(tripId, optionId) else api.unvote(tripId, optionId)
-    }
+    override suspend fun setVote(tripId: Int, optionId: Int, choice: String) =
+        apiCall(json) { api.vote(tripId, optionId, VoteRequest(choice)) }
+
+    override suspend fun openVoting(tripId: Int, deadline: String?) =
+        apiCall(json) { api.openVoting(tripId, OpenVotingRequest(deadline)) }
+
+    override suspend fun suggestOptions(tripId: Int) = apiCall(json) { api.suggestOptions(tripId) }
+
+    override suspend fun needs(tripId: Int) = apiCall(json) { api.needs(tripId) }
+
+    override suspend fun addNeed(tripId: Int, request: NeedRequest) = apiCall(json) { api.addNeed(tripId, request) }
+
+    override suspend fun deleteNeed(tripId: Int, needId: Int) = apiCall(json) { api.deleteNeed(tripId, needId) }
+
+    override suspend fun needSuggestions(tripId: Int, needId: Int) =
+        apiCall(json) { api.needSuggestions(tripId, needId) }
+
+    override suspend fun pickNeedPlace(tripId: Int, needId: Int, placeId: Int, priority: String) =
+        apiCall(json) { api.pickNeedPlace(tripId, needId, PickNeedPlaceRequest(placeId, priority)) }
 
     override suspend fun sendBallot(tripId: Int) = apiCall(json) { api.sendBallot(tripId) }
 
@@ -124,9 +176,26 @@ class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
         tripId: Int,
         dayStartMinute: Int,
         dayEndMinute: Int,
-    ) = apiCall(json) {
-        api.updateTimes(tripId, UpdateTripTimesRequest(dayStartMinute, dayEndMinute))
-    }
+    ) = updateTrip(tripId, TripPatch.times(dayStartMinute, dayEndMinute))
+
+    override suspend fun updateTrip(tripId: Int, patch: JsonObject) = apiCall(json) { api.updateTrip(tripId, patch) }
+
+    override suspend fun updateAudience(tripId: Int, audience: String) =
+        apiCall(json) { api.updateMe(tripId, MembershipPatch(audience = audience)) }
+
+    override suspend fun addCompanion(tripId: Int, request: CompanionRequest) =
+        apiCall(json) { api.addCompanion(tripId, request) }
+
+    override suspend fun updateCompanion(tripId: Int, companionId: Int, request: CompanionRequest) =
+        apiCall(json) { api.updateCompanion(tripId, companionId, request) }
+
+    override suspend fun removeCompanion(tripId: Int, companionId: Int) =
+        apiCall(json) { api.removeCompanion(tripId, companionId) }
+
+    override suspend fun comments(tripId: Int, optionId: Int) = apiCall(json) { api.comments(tripId, optionId) }
+
+    override suspend fun addComment(tripId: Int, optionId: Int, text: String) =
+        apiCall(json) { api.addComment(tripId, optionId, VoteCommentRequest(text)) }
 
     override suspend fun updateConstraint(
         tripId: Int,

@@ -42,6 +42,8 @@ data class ItineraryStop(
     val skipped: Boolean = false,
     /** Just added in the editor: its price and time come from the backend when saved. */
     val pricePending: Boolean = false,
+
+    val stopId: Int? = null,
 )
 
 /** Numbered stop on the day's diagram; [x] and [y] are fractions of its size. */
@@ -115,20 +117,26 @@ fun itineraryDays(
             stop.category?.let { stringResource(categoryLabel(it)) },
             durationText(stop.visitMinutes),
             stop.price.label(),
-            // "Giá · Google" already credits Google; other prices still credit where the place is from.
             stop.attribution.takeIf { stop.price.source != "GOOGLE_API" },
         )
+
         val item = ItineraryStop(
             id = stop.stopId.toString(),
+            stopId = stop.stopId,
             time = stop.time,
             name = stop.name ?: stringResource(R.string.itinerary_place_fallback),
-            detail = if (stop.myCost == null) stringResource(R.string.itinerary_skipped) else parts.joinToString(" · "),
+            detail = if (stop.myCost == null) {
+                stringResource(R.string.itinerary_skipped)
+            } else {
+                parts.joinToString(" · ")
+            },
             cost = stop.myCost ?: 0L,
             estimated = stop.price.isEstimate,
             placeId = stop.placeId.toString(),
             runningTotal = stop.runningTotal,
             skipped = stop.myCost == null,
         )
+
         stop.time.hhmmToMinute() to item
     }
 
