@@ -14,6 +14,7 @@ import {
   type TripConstraintDto,
   type UpdateMembershipDto,
   type UpdateTripConstraintDto,
+  type UpdateTripTimesDto,
 } from './dto/trip.dto.js';
 import {
   daysInclusive,
@@ -560,6 +561,43 @@ export class TripsService {
     if (!companion || (companion.memberId !== me.id && me.role !== 'OWNER')) {
       throw companionNotFound();
     }
+  }
+
+  /** Owner only: updates daily start/end time window and resets the plan. */
+  async updateTimes(
+    userId: number,
+    tripId: number,
+    dto: UpdateTripTimesDto,
+  ): Promise<TripDetailResponse> {
+    const { trip } = await this.access.loadAsOwner(userId, tripId);
+
+    const nextStart =
+      dto.dayStartMinute ??
+      (dto.dayStart !== undefined ? fromHhmm(dto.dayStart) : trip.dayStartMinute);
+    const nextEnd =
+      dto.dayEndMinute ??
+      (dto.dayEnd !== undefined ? fromHhmm(dto.dayEnd) : trip.dayEndMinute);
+
+    if (nextEnd <= nextStart) {
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.InvalidTripDates,
+        'Each day must end after it starts',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.trip.update({
+        where: { id: tripId },
+        data: {
+          dayStartMinute: nextStart,
+          dayEndMinute: nextEnd,
+        },
+      });
+      await this.access.resetPlan(tx, tripId);
+    });
+
+    return this.detail(userId, tripId);
   }
 
   async leave(userId: number, tripId: number): Promise<void> {

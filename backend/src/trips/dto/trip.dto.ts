@@ -371,6 +371,28 @@ export class UpdateItineraryDto {
   days: ItineraryDayDto[];
 }
 
+export class UpdateTripTimesDto {
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  dayStartMinute?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  dayEndMinute?: number;
+
+  @IsOptional()
+  @Matches(HHMM_PATTERN, { message: 'dayStart must be HH:mm' })
+  dayStart?: string;
+
+  @IsOptional()
+  @Matches(HHMM_PATTERN, { message: 'dayEnd must be HH:mm' })
+  dayEnd?: string;
+}
+
 export class TripConstraintDto {
   /** Tên sự kiện cố định, ví dụ: "Hạ cánh sân bay Đà Nẵng", "Check-in khách sạn". */
   @TrimSpaces()
