@@ -1,8 +1,8 @@
 #!/bin/sh
 # One-off, on the EC2 host (as root, through SSM): creates the API's MySQL user on RDS,
 # with TLS required and rights on the tripfair database only. Safe to run again.
-# Needs a temporary role policy to read /tripfair/admin/MYSQL_MASTER_PASSWORD (see
-# docs/deploy.md); the API itself never gets the master password.
+# Needs a temporary role policy to read /tripfair/admin/MYSQL_MASTER_PASSWORD
+# (iam/admin-read-temp.template.json); the API itself never gets the master password.
 set -eu
 # The region the host runs in, from the instance metadata service (IMDSv2).
 IMDS_TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token \
