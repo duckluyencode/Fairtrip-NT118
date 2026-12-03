@@ -309,6 +309,7 @@ model Trip {
   options     VoteOption[]
   constraints TripConstraint[]
   companions  TripCompanion[]
+  needs       TripNeed[]
 
   @@index([ownerId])
   @@map("trips")
@@ -352,6 +353,7 @@ model TripMember {
   addedOptions VoteOption[]
   proposals    VoteOptionProposer[]
   voteComments VoteComment[]
+  needs        TripNeed[]
   companions   TripCompanion[]
 
   @@unique([tripId, userId])
@@ -494,6 +496,38 @@ model Vote {
 
 /// People to alert with the SOS button. Kept on the server so they survive a phone change;
 /// the Android app keeps a copy so SOS works offline.
+/// Kinds of "Mô tả nhu cầu"; the app searches places of this kind in the trip's city.
+enum NeedCategory {
+  SCENIC
+  FOOD
+  FUN
+  CULTURE
+  SHOPPING
+  RELAX
+  EXPERIENCE
+  OTHER
+}
+
+/// One line of "Mô tả nhu cầu", e.g. FOOD "bún chả cá" in the evening. Places found for
+/// it only join the trip (as vote options with source NEED) once the member confirms.
+model TripNeed {
+  id        Int          @id @default(autoincrement())
+  tripId    Int          @map("trip_id")
+  memberId  Int          @map("member_id")
+  category  NeedCategory
+  text      String       @db.VarChar(200)
+  /// Free text such as "buổi tối" or "sáng ngày 2"; shown, not used by the planner yet.
+  timeHint  String?      @map("time_hint") @db.VarChar(50)
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  trip   Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([memberId])
+  @@map("trip_needs")
+}
+
 enum VotingStatus {
   OPEN
   CLOSED

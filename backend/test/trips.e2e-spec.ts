@@ -741,6 +741,117 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     });
   });
 
+  describe('needs', () => {
+    it('finds places for a need and adds only confirmed ones to voting', async () => {
+      const group = await createGroup();
+      const base = `/trips/${group.id}/needs`;
+
+      await as(friend)
+        .post(base, { category: 'DRINKS', text: 'cà phê' })
+        .expect(400);
+      const needs = await as(friend)
+        .post(base, {
+          category: 'FOOD',
+          text: ' mì   quảng ',
+          timeHint: 'buổi trưa',
+        })
+        .expect(201);
+      expect(needs.body).toMatchObject([
+        {
+          author: 'Duy Đức',
+          isMine: true,
+          category: 'FOOD',
+          text: 'mì quảng',
+          timeHint: 'buổi trưa',
+        },
+      ]);
+      const needId = needs.body[0].id as number;
+      const seen = await as(owner).get(base).expect(200);
+      expect(seen.body[0].isMine).toBe(false);
+
+      const cards = await as(friend)
+        .get(`${base}/${needId}/suggestions`)
+        .expect(200);
+      expect(cards.body.map((p: { name: string }) => p.name)).toEqual([
+        'Mì Quảng Bà Mua',
+      ]);
+      expect(cards.body[0]).not.toHaveProperty('price');
+      // Nothing is added before the member confirms.
+      expect(
+        (await as(friend).get(`/trips/${group.id}/options`)).body.items,
+      ).toEqual([]);
+
+      // Only the author confirms places for their need.
+      await as(owner)
+        .post(`${base}/${needId}/picks`, {
+          placeId: cards.body[0].id,
+          priority: 'MUST',
+        })
+        .expect(404)
+        .expect((res) => expect(res.body.code).toBe('NEED_NOT_FOUND'));
+      const picked = await as(friend)
+        .post(`${base}/${needId}/picks`, {
+          placeId: cards.body[0].id,
+          priority: 'MUST',
+        })
+        .expect(201);
+      expect(picked.body.items).toMatchObject([
+        {
+          name: 'Mì Quảng Bà Mua',
+          source: 'NEED',
+          mustVisit: true,
+          myChoice: 'WANT',
+        },
+      ]);
+      const again = await as(friend)
+        .get(`${base}/${needId}/suggestions`)
+        .expect(200);
+      expect(again.body).toEqual([]);
+
+      // Editing or removing a need: author or owner only; others get 404.
+      await as(owner)
+        .patch(`${base}/${needId}`, { timeHint: null })
+        .expect(200)
+        .expect((res) => expect(res.body[0].timeHint).toBeNull());
+      const other = await createTrip(owner);
+      await as(owner).delete(`/trips/${other.id}/needs/${needId}`).expect(404);
+      await as(friend).delete(`${base}/${needId}`).expect(204);
+      expect((await as(friend).get(base)).body).toEqual([]);
+      // The confirmed place stays.
+      expect(
+        (await as(friend).get(`/trips/${group.id}/options`)).body.items,
+      ).toHaveLength(1);
+    });
+
+    it('plans a must-visit place even when another member rejects it', async () => {
+      const trip = await createGroup();
+      const need = (
+        await as(friend)
+          .post(`/trips/${trip.id}/needs`, {
+            category: 'FUN',
+            text: 'bảo tàng',
+          })
+          .expect(201)
+      ).body[0];
+      const museum = await idOf('cham-museum');
+      const list = await as(friend)
+        .post(`/trips/${trip.id}/needs/${need.id}/picks`, {
+          placeId: museum,
+          priority: 'MUST',
+        })
+        .expect(201);
+      await as(owner)
+        .put(`/trips/${trip.id}/options/${list.body.items[0].id}/vote`, {
+          choice: 'NO',
+        })
+        .expect(200);
+      const planned = (
+        await as(owner).post(`/trips/${trip.id}/plan`).expect(200)
+      ).body as Itinerary;
+      expect(stopsOf(planned).map((s) => s.placeId)).toContain(museum);
+    });
+  });
+
   describe('planning (sample catalog)', () => {
     it('plans a solo trip with prices, running totals and what is left', async () => {
       const trip = await createTrip(owner);

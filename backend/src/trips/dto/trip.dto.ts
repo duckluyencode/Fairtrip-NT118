@@ -23,6 +23,7 @@ import {
   Audience,
   Interest,
   LodgingMode,
+  NeedCategory,
   TransportMode,
   TravelHub,
   TripType,
@@ -290,6 +291,53 @@ export class OpenVotingDto {
   @IsOptional()
   @IsISO8601()
   deadline?: string;
+}
+
+export class NeedDto {
+  @IsIn(Object.values(NeedCategory))
+  category: NeedCategory;
+
+  /** e.g. "Kinh thành Huế" or "bún chả cá". */
+  @TrimSpaces()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  text: string;
+
+  /** e.g. "buổi tối", "sáng ngày 2"; null clears it. */
+  @IsOptional()
+  @TrimSpaces()
+  @IsString()
+  @MaxLength(50)
+  timeHint?: string | null;
+}
+
+export class UpdateNeedDto {
+  @IsOptional()
+  @IsIn(Object.values(NeedCategory))
+  category?: NeedCategory;
+
+  @IsOptional()
+  @TrimSpaces()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  text?: string;
+
+  @IsOptional()
+  @TrimSpaces()
+  @IsString()
+  @MaxLength(50)
+  timeHint?: string | null;
+}
+
+export class PickNeedPlaceDto {
+  @IsInt()
+  placeId: number;
+
+  /** "Bắt buộc" (planned first, for everyone) or "Muốn đi". */
+  @IsIn(['MUST', 'WANT'])
+  priority: 'MUST' | 'WANT';
 }
 
 export class VoteCommentDto {

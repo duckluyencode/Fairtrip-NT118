@@ -2,6 +2,7 @@ import type {
   Audience,
   Interest,
   LodgingMode,
+  NeedCategory,
   PlaceCategory,
   PriceSource,
   ProposalSource,
@@ -162,6 +163,17 @@ export class VoteOptionResponse {
   source: ProposalSource;
   mustVisit: boolean;
   commentCount: number;
+}
+
+export class TripNeedResponse {
+  id: number;
+  memberId: number;
+  author: string;
+  isMine: boolean;
+  category: NeedCategory;
+  text: string;
+  timeHint: string | null;
+  createdAt: Date;
 }
 
 export class VoteCommentResponse {

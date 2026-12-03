@@ -15,18 +15,22 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../auth/auth.decorators.js';
+import { PlaceSummary } from '../places/dto/place.response.js';
 import {
   AddOptionDto,
   ChooseLodgingDto,
   CompanionDto,
   CreateTripDto,
   JoinTripDto,
+  NeedDto,
   OpenVotingDto,
+  PickNeedPlaceDto,
   TransferOwnershipDto,
   TripConstraintDto,
   UpdateCompanionDto,
   UpdateItineraryDto,
   UpdateMembershipDto,
+  UpdateNeedDto,
   UpdateTripConstraintDto,
   UpdateTripDto,
   VoteCommentDto,
@@ -37,18 +41,22 @@ import {
   ItineraryResponse,
   LodgingOptionResponse,
   TripDetailResponse,
+  TripNeedResponse,
   TripSummaryResponse,
   VoteCommentResponse,
   VoteOptionList,
 } from './dto/trip.response.js';
 import { ItineraryService } from './itinerary.service.js';
 import { LodgingService } from './lodging.service.js';
+import { NeedsService } from './needs.service.js';
 import { PlanningService } from './planning.service.js';
 import { TripsService } from './trips.service.js';
 import { VotesService } from './votes.service.js';
 
 // Planning and hotel suggestions make several billed Google calls each.
 const GOOGLE_HEAVY_PER_MINUTE = 10;
+// One Text Search each, like the search screen.
+const SEARCH_PER_MINUTE = 60;
 
 @ApiTags('trips')
 @ApiBearerAuth()
@@ -58,6 +66,7 @@ export class TripsController {
     private readonly trips: TripsService,
     private readonly lodging: LodgingService,
     private readonly votes: VotesService,
+    private readonly needs: NeedsService,
     private readonly planning: PlanningService,
     private readonly itinerary: ItineraryService,
   ) {}
@@ -328,6 +337,67 @@ export class TripsController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<VoteOptionList> {
     return this.votes.suggest(me.id, id);
+  }
+
+  /** "Mô tả nhu cầu" of every member, oldest first. */
+  @Get(':id/needs')
+  listNeeds(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<TripNeedResponse[]> {
+    return this.needs.list(me.id, id);
+  }
+
+  @Post(':id/needs')
+  addNeed(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: NeedDto,
+  ): Promise<TripNeedResponse[]> {
+    return this.needs.add(me.id, id, dto);
+  }
+
+  /** The author or the owner; the itinerary has to be planned again. */
+  @Patch(':id/needs/:needId')
+  updateNeed(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+    @Body() dto: UpdateNeedDto,
+  ): Promise<TripNeedResponse[]> {
+    return this.needs.update(me.id, id, needId, dto);
+  }
+
+  @Delete(':id/needs/:needId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeNeed(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+  ): Promise<void> {
+    return this.needs.remove(me.id, id, needId);
+  }
+
+  /** Up to five places for the need in the trip's city (no prices, like other lists). */
+  @Get(':id/needs/:needId/suggestions')
+  @Throttle({ default: { limit: SEARCH_PER_MINUTE, ttl: 60_000 } })
+  needSuggestions(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+  ): Promise<PlaceSummary[]> {
+    return this.needs.suggestions(me.id, id, needId);
+  }
+
+  /** The author confirms a place: "Bắt buộc" (MUST) or "Muốn đi" (WANT). */
+  @Post(':id/needs/:needId/picks')
+  pickNeedPlace(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+    @Body() dto: PickNeedPlaceDto,
+  ): Promise<VoteOptionList> {
+    return this.needs.pick(me.id, id, needId, dto);
   }
 
   /** Owner: opens voting again with a new deadline; every ballot is unlocked. */
