@@ -40,6 +40,7 @@ import com.tripfair.app.ui.screens.group.CreateGroupRoute
 import com.tripfair.app.ui.screens.group.CreateOrJoinGroupScreen
 import com.tripfair.app.ui.screens.group.EditBudgetRoute
 import com.tripfair.app.ui.screens.group.GroupPlanRoute
+import com.tripfair.app.ui.screens.trip.TripSettingsRoute
 import com.tripfair.app.ui.screens.group.TripsRoute
 import com.tripfair.app.ui.screens.group.TripsViewModel
 import com.tripfair.app.ui.screens.group.InviteFriendsRoute
@@ -380,6 +381,16 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onNeeds = { backStack.add(Needs(route.tripId)) },
                     onViewResult = { backStack.add(OptimizationResult(route.tripId)) },
                     onRemoved = { selectTab(MainTab.Trips) },
+                    onSettings = { backStack.add(TripSettings(route.tripId)) },
+                )
+            }
+            entry<TripSettings> { route ->
+                TripSettingsRoute(
+                    tripId = route.tripId,
+                    onBack = { backStack.goBack() },
+                    onNeeds = { backStack.add(Needs(route.tripId)) },
+                    onEditBudget = { backStack.add(EditBudget(route.tripId)) },
+                    onRemoved = { selectTab(MainTab.Trips) },
                 )
             }
             entry<EditBudget> { route ->
@@ -468,6 +479,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onPlace = { backStack.add(PlaceDetail(it)) },
                     onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
                     onDeleted = { selectTab(MainTab.Trips) },
+                    onSettings = { backStack.add(TripSettings(route.tripId)) },
                 )
             }
             entry<ItineraryEditor> { route ->

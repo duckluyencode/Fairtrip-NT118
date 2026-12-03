@@ -24,6 +24,7 @@ import com.tripfair.app.ui.screens.sos.ContactFormViewModel
 import com.tripfair.app.ui.screens.vote.AddToVoteViewModel
 import com.tripfair.app.ui.screens.vote.VotesViewModel
 import com.tripfair.app.ui.screens.vote.NeedsViewModel
+import com.tripfair.app.ui.screens.trip.TripSettingsViewModel
 import com.tripfair.app.ui.screens.group.CreateGroupViewModel
 import com.tripfair.app.ui.screens.group.EditBudgetViewModel
 import com.tripfair.app.ui.screens.group.TripDetailViewModel
@@ -59,6 +60,7 @@ object AppViewModelProvider {
         initializer { EditBudgetViewModel(container().tripsRepository) }
         initializer { VotesViewModel(container().tripsRepository) }
         initializer { NeedsViewModel(container().tripsRepository) }
+        initializer { TripSettingsViewModel(container().tripsRepository) }
         initializer { RecognitionViewModel(container().recognitionRepository) }
         initializer { AddToVoteViewModel(container().placesRepository, container().tripsRepository) }
         initializer { LodgingViewModel(container().tripsRepository) }
