@@ -41,6 +41,12 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.sample.SampleItinerary
 import com.tripfair.app.ui.theme.ThemePreviews
 import com.tripfair.app.ui.theme.TripFairTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.tripfair.app.ui.screens.expenses.ExpensesRoute
 
 @Composable
 fun ItineraryRoute(
@@ -72,6 +78,16 @@ fun ItineraryRoute(
         )
         return
     }
+    var showExpenses by rememberSaveable(tripId) { mutableStateOf(false) }
+
+    if (showExpenses) {
+        ExpensesRoute(
+            tripId = tripId,
+            members = trip.members,
+            onBack = { showExpenses = false },
+        )
+        return
+    }
     ItineraryScreen(
         title = stringResource(R.string.itinerary_title, trip.name ?: trip.city, trip.days),
         days = itineraryDays(itinerary, trip.constraints),
@@ -81,6 +97,9 @@ fun ItineraryRoute(
         error = viewModel.saveError?.let { tripErrorMessage(it) },
         onBack = onBack,
         onEdit = onEdit,
+        onOpenExpenses = { showExpenses = true },
+        participationSaving = viewModel.saving,
+        onParticipationChange = viewModel::setStopParticipation,
         onPlace = onPlace,
         onSettings = onSettings,
         // Only the owner can delete a trip; members leave from the group screen.
@@ -105,6 +124,9 @@ fun ItineraryScreen(
     @StringRes error: Int? = null,
     onDelete: (() -> Unit)? = null,
     onSettings: () -> Unit = {},
+    onOpenExpenses: (() -> Unit)? = null,
+    participationSaving: Boolean = false,
+    onParticipationChange: ((Int, Boolean) -> Unit)? = null,
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete && onDelete != null) {
@@ -139,6 +161,11 @@ fun ItineraryScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (onOpenExpenses != null) {
+                TextButton(onClick = onOpenExpenses) {
+                    Text(stringResource(R.string.itinerary_open_expenses))
+                }
+            }
             DayChips(days = days, selected = dayIndex, onSelect = { selected = it })
             if (day.markers.isNotEmpty()) RouteMap(day = day, onPlace = onPlace)
             DayHeader(day = day)
@@ -166,6 +193,20 @@ fun ItineraryScreen(
                         runningTotal = stop.runningTotal ?: total,
                         onClick = stop.placeId?.let { id -> { onPlace(id) } },
                     )
+                    val stopId = stop.stopId
+                    if (stopId != null && onParticipationChange != null) {
+                        TextButton(
+                            enabled = !participationSaving,
+                            onClick = { onParticipationChange(stopId, stop.skipped) },
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (stop.skipped) R.string.itinerary_join_stop
+                                    else R.string.itinerary_skip_stop,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
         }

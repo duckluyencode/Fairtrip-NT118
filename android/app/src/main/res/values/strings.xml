@@ -790,4 +790,8 @@
     <string name="camera_title">Nhận diện địa điểm</string>
     <string name="emergency_contacts_title">Liên hệ khẩn cấp</string>
     <string name="vote_list_title">Danh sách bình chọn</string>
+    <string name="budget_suggested_levels">Mức ngân sách gợi ý</string>
+    <string name="itinerary_open_expenses">Sổ chi tiêu</string>
+    <string name="itinerary_join_stop">Tham gia</string>
+    <string name="itinerary_skip_stop">Bỏ qua điểm</string>
 </resources>

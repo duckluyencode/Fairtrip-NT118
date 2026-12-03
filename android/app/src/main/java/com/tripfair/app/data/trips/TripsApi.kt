@@ -401,6 +401,44 @@ data class VoteCommentDto(
 @Serializable
 data class VoteCommentRequest(val text: String)
 /** Routes under `trips`, all with the access token. */
+
+@Serializable
+data class StopParticipationRequest(val participates: Boolean)
+
+@Serializable
+data class ExpenseShareDto(
+    val memberId: Int,
+    val amount: Long,
+)
+
+@Serializable
+data class CreateExpenseRequest(
+    val title: String,
+    val payerMemberId: Int,
+    val amount: Long,
+    val occurredAt: String,
+    val category: String,
+    val source: String,
+    val splitMode: String,
+    val placeId: Int? = null,
+    val memberIds: List<Int>? = null,
+    val shares: List<ExpenseShareDto>? = null,
+)
+
+@Serializable
+data class ExpenseDto(
+    val id: Int,
+    val tripId: Int,
+    val title: String,
+    val payerMemberId: Int,
+    val amount: Long,
+    val occurredAt: String,
+    val category: String,
+    val source: String,
+    val placeId: Int? = null,
+    val shares: List<ExpenseShareDto>,
+)
+
 interface TripsApi {
     @GET("trips")
     suspend fun list(): List<TripSummaryDto>
@@ -481,6 +519,22 @@ interface TripsApi {
 
     @GET("trips/{id}/itinerary")
     suspend fun itinerary(@Path("id") id: Int): ItineraryDto
+
+    @PATCH("trips/{id}/stops/{stopId}/me")
+    suspend fun setStopParticipation(
+        @Path("id") id: Int,
+        @Path("stopId") stopId: Int,
+        @Body request: StopParticipationRequest,
+    ): ItineraryDto
+
+    @GET("trips/{id}/expenses")
+    suspend fun expenses(@Path("id") id: Int): List<ExpenseDto>
+
+    @POST("trips/{id}/expenses")
+    suspend fun createExpense(
+        @Path("id") id: Int,
+        @Body request: CreateExpenseRequest,
+    ): ExpenseDto
 
     @PUT("trips/{id}/itinerary")
     suspend fun designItinerary(@Path("id") id: Int, @Body body: DesignItineraryRequest): ItineraryDto
