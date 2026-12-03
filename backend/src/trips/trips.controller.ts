@@ -18,13 +18,16 @@ import { CurrentUser, type AuthUser } from '../auth/auth.decorators.js';
 import {
   AddOptionDto,
   ChooseLodgingDto,
+  CompanionDto,
   CreateTripDto,
   JoinTripDto,
   TransferOwnershipDto,
   TripConstraintDto,
+  UpdateCompanionDto,
   UpdateItineraryDto,
   UpdateMembershipDto,
   UpdateTripConstraintDto,
+  UpdateTripDto,
 } from './dto/trip.dto.js';
 import { LodgingOptionsQuery } from './dto/trip.query.js';
 import {
@@ -138,6 +141,47 @@ export class TripsController {
     return this.trips.transferOwnership(me.id, id, dto.memberId);
   }
 
+  /** Owner only: name, transport, arrival and departure. The trip has to be planned again. */
+  @Patch(':id')
+  update(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTripDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.update(me.id, id, dto);
+  }
+
+  /** Adds someone without an account (e.g. a child) whose costs count towards you. */
+  @Post(':id/companions')
+  addCompanion(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CompanionDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.addCompanion(me.id, id, dto);
+  }
+
+  /** The member who added the companion, or the owner. */
+  @Patch(':id/companions/:companionId')
+  updateCompanion(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('companionId', ParseIntPipe) companionId: number,
+    @Body() dto: UpdateCompanionDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.updateCompanion(me.id, id, companionId, dto);
+  }
+
+  @Delete(':id/companions/:companionId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeCompanion(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('companionId', ParseIntPipe) companionId: number,
+  ): Promise<void> {
+    return this.trips.removeCompanion(me.id, id, companionId);
+  }
+
   /** Owner only, groups only: replaces the invite code; the old one stops working. */
   @Post(':id/invite-code')
   @HttpCode(HttpStatus.OK)
@@ -149,36 +193,36 @@ export class TripsController {
   }
 
   /** Owner only: adds a fixed event (hard time constraint) to the trip. */
-    @Post(':id/constraints')
-    addConstraint(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) id: number,
-      @Body() dto: TripConstraintDto,
-    ): Promise<TripDetailResponse> {
-      return this.trips.addConstraint(me.id, id, dto);
-    }
+  @Post(':id/constraints')
+  addConstraint(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: TripConstraintDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.addConstraint(me.id, id, dto);
+  }
 
-    /** Owner only: updates a fixed event's title, day, or time window. */
-    @Patch(':id/constraints/:constraintId')
-    updateConstraint(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) id: number,
-      @Param('constraintId', ParseIntPipe) constraintId: number,
-      @Body() dto: UpdateTripConstraintDto,
-    ): Promise<TripDetailResponse> {
-      return this.trips.updateConstraint(me.id, id, constraintId, dto);
-    }
+  /** Owner only: updates a fixed event's title, day, or time window. */
+  @Patch(':id/constraints/:constraintId')
+  updateConstraint(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('constraintId', ParseIntPipe) constraintId: number,
+    @Body() dto: UpdateTripConstraintDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.updateConstraint(me.id, id, constraintId, dto);
+  }
 
-    /** Owner only: deletes a fixed event from the trip. */
-    @Delete(':id/constraints/:constraintId')
-    @HttpCode(HttpStatus.NO_CONTENT)
-    removeConstraint(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) id: number,
-      @Param('constraintId', ParseIntPipe) constraintId: number,
-    ): Promise<void> {
-      return this.trips.removeConstraint(me.id, id, constraintId);
-    }
+  /** Owner only: deletes a fixed event from the trip. */
+  @Delete(':id/constraints/:constraintId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeConstraint(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('constraintId', ParseIntPipe) constraintId: number,
+  ): Promise<void> {
+    return this.trips.removeConstraint(me.id, id, constraintId);
+  }
 
   /** Three hotels everyone can afford: CHEAPEST, BALANCED and NEAREST. */
   @Get(':id/lodging/options')

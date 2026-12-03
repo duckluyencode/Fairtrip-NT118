@@ -44,6 +44,9 @@ export const ErrorCode = {
   OwnerCannotLeave: 'OWNER_CANNOT_LEAVE',
   /** No member with this id in the trip. */
   MemberNotFound: 'MEMBER_NOT_FOUND',
+  CompanionNotFound: 'COMPANION_NOT_FOUND',
+  /** A member may bring at most 10 people without an account. */
+  TooManyCompanions: 'TOO_MANY_COMPANIONS',
   /** Only group trips have invite codes. */
   NotAGroup: 'NOT_A_GROUP',
   HotelNotFound: 'HOTEL_NOT_FOUND',

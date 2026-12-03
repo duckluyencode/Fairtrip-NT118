@@ -298,6 +298,118 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     });
   });
 
+  describe('trip setup', () => {
+    it('stores transport, arrival and departure, and lets the owner change them', async () => {
+      const trip = await createTrip(owner, {
+        arrivalTime: '14:00',
+        arrivalPlace: 'Sân bay Đà Nẵng',
+      });
+      const created = await as(owner).get(`/trips/${trip.id}`).expect(200);
+      expect(created.body).toMatchObject({
+        transport: 'MOTORBIKE',
+        arrivalTime: '14:00',
+        arrivalPlace: 'Sân bay Đà Nẵng',
+        departureTime: null,
+        departureHub: null,
+        companions: [],
+      });
+      expect(created.body.members[0].audience).toBe('ADULT');
+
+      const updated = await as(owner)
+        .patch(`/trips/${trip.id}`, {
+          transport: 'CAR',
+          arrivalTime: null,
+          departureTime: '18:30',
+          departureHub: 'AIRPORT',
+        })
+        .expect(200);
+      expect(updated.body).toMatchObject({
+        transport: 'CAR',
+        arrivalTime: null,
+        arrivalPlace: 'Sân bay Đà Nẵng',
+        departureTime: '18:30',
+        departureHub: 'AIRPORT',
+      });
+
+      await as(owner)
+        .patch(`/trips/${trip.id}`, { transport: 'BOAT' })
+        .expect(400);
+    });
+
+    it('lets only the owner change the setup', async () => {
+      const group = await createGroup();
+      await as(friend)
+        .patch(`/trips/${group.id}`, { transport: 'WALK' })
+        .expect(403)
+        .expect((res) => expect(res.body.code).toBe('NOT_TRIP_OWNER'));
+    });
+
+    it('adds companions to the member who brings them', async () => {
+      const group = await createGroup();
+      await as(friend)
+        .patch(`/trips/${group.id}/me`, { audience: 'STUDENT' })
+        .expect(200);
+      const added = await as(friend)
+        .post(`/trips/${group.id}/companions`, {
+          name: 'Bé Na',
+          audience: 'CHILD',
+          age: 6,
+        })
+        .expect(201);
+      const me = added.body.members.find((m: { isMe: boolean }) => m.isMe);
+      expect(me.audience).toBe('STUDENT');
+      expect(added.body.companions).toEqual([
+        {
+          id: expect.any(Number),
+          memberId: me.memberId,
+          name: 'Bé Na',
+          audience: 'CHILD',
+          age: 6,
+        },
+      ]);
+      const id = added.body.companions[0].id as number;
+
+      // Another member cannot touch it; the owner can.
+      const third = await signUp(t, 'binh@example.com');
+      await as(third)
+        .post('/trips/join', {
+          inviteCode: group.inviteCode,
+          budget: 0,
+          interests: [],
+        })
+        .expect(201);
+      await as(third)
+        .patch(`/trips/${group.id}/companions/${id}`, { age: 7 })
+        .expect(404)
+        .expect((res) => expect(res.body.code).toBe('COMPANION_NOT_FOUND'));
+      await as(owner)
+        .patch(`/trips/${group.id}/companions/${id}`, { age: 7 })
+        .expect(200)
+        .expect((res) => expect(res.body.companions[0].age).toBe(7));
+      await as(friend)
+        .delete(`/trips/${group.id}/companions/${id}`)
+        .expect(204);
+      const after = await as(friend).get(`/trips/${group.id}`).expect(200);
+      expect(after.body.companions).toEqual([]);
+
+      await as(friend)
+        .post(`/trips/${group.id}/companions`, { name: '', audience: 'KID' })
+        .expect(400);
+    });
+
+    it('plans only after arrival and before departure', async () => {
+      const trip = await createTrip(owner, {
+        arrivalTime: '14:00',
+        departureTime: '12:00',
+        departureHub: 'STATION',
+      });
+      const res = await as(owner).post(`/trips/${trip.id}/plan`).expect(200);
+      const [first, last] = (res.body as Itinerary).days;
+      expect(first.stops.every((s) => s.time >= '14:15')).toBe(true);
+      expect(last.stops.every((s) => s.time < '11:30')).toBe(true);
+    });
+  });
+
   describe('groups', () => {
     it('joins by invite code, keeps budgets private and lets members leave', async () => {
       const group = await createGroup();

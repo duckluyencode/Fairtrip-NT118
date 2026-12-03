@@ -1,8 +1,11 @@
 import type {
+  Audience,
   Interest,
   LodgingMode,
   PlaceCategory,
   PriceSource,
+  TransportMode,
+  TravelHub,
   TripRole,
   TripStatus,
   TripType,
@@ -13,6 +16,7 @@ export class TripMemberResponse {
   memberId: number;
   fullName: string;
   role: TripRole;
+  audience: Audience;
   isMe: boolean;
   interests: Interest[];
   /** Only for yourself: the group never sees anyone else's budget. */
@@ -70,7 +74,25 @@ export class TripConstraintResponse {
   placeId: number | null;
 }
 
+export class TripCompanionResponse {
+  id: number;
+  /** The member who added them and pays their costs. */
+  memberId: number;
+  name: string;
+  audience: Audience;
+  age: number | null;
+}
+
 export class TripDetailResponse extends TripSummaryResponse {
+  transport: TransportMode;
+  /** "HH:mm" on the first day, or null. */
+  arrivalTime: string | null;
+  arrivalPlace: string | null;
+  /** "HH:mm" on the last day, or null. */
+  departureTime: string | null;
+  departureHub: TravelHub | null;
+  departurePlace: string | null;
+  companions: TripCompanionResponse[];
   dayStart: string;
   dayEnd: string;
   gapMinutes: number;
