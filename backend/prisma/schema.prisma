@@ -109,6 +109,7 @@ model Place {
   tripStops   TripStop[]
   voteOptions VoteOption[]
   lodgings    TripLodging[]
+  tripExpenses TripExpense[]
 
   @@index([source, city])
   @@map("places")
@@ -276,6 +277,7 @@ model Trip {
   stops   TripStop[]
   options VoteOption[]
   constraints TripConstraint[]
+  expenses TripExpense[]
 
   @@index([ownerId])
   @@map("trips")
@@ -316,6 +318,8 @@ model TripMember {
   stops        StopParticipant[]
   votes        Vote[]
   addedOptions VoteOption[]
+  paidExpenses  TripExpense[]      @relation("ExpensePayer")
+  expenseShares TripExpenseShare[]
 
   @@unique([tripId, userId])
   @@index([userId])
@@ -446,4 +450,46 @@ model EmergencyContact {
 
   @@unique([userId, phone])
   @@map("emergency_contacts")
+}
+enum TripExpenseCategory {
+  GENERAL
+  TRANSPORT
+}
+
+enum TripExpenseSource {
+  MANUAL
+  ESTIMATED
+}
+
+model TripExpense {
+  id            Int                 @id @default(autoincrement())
+  tripId        Int                 @map("trip_id")
+  payerMemberId Int                 @map("payer_member_id")
+  placeId       Int?                @map("place_id")
+  title         String              @db.VarChar(120)
+  amount        Int
+  occurredAt    DateTime            @map("occurred_at")
+  category      TripExpenseCategory @default(GENERAL)
+  source        TripExpenseSource   @default(MANUAL)
+
+  trip   Trip               @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  payer  TripMember         @relation("ExpensePayer", fields: [payerMemberId], references: [id])
+  place  Place?             @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  shares TripExpenseShare[]
+
+  @@index([tripId, occurredAt])
+  @@map("trip_expenses")
+}
+
+model TripExpenseShare {
+  expenseId Int @map("expense_id")
+  memberId  Int @map("member_id")
+  amount    Int
+
+  expense TripExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member  TripMember   @relation(fields: [memberId], references: [id])
+
+  @@id([expenseId, memberId])
+  @@index([memberId])
+  @@map("trip_expense_shares")
 }
