@@ -571,12 +571,8 @@ export class TripsService {
   ): Promise<TripDetailResponse> {
     const { trip } = await this.access.loadAsOwner(userId, tripId);
 
-    const nextStart =
-      dto.dayStartMinute ??
-      (dto.dayStart !== undefined ? fromHhmm(dto.dayStart) : trip.dayStartMinute);
-    const nextEnd =
-      dto.dayEndMinute ??
-      (dto.dayEnd !== undefined ? fromHhmm(dto.dayEnd) : trip.dayEndMinute);
+    const nextStart = dto.dayStartMinute ?? trip.dayStartMinute;
+    const nextEnd = dto.dayEndMinute ?? trip.dayEndMinute;
 
     if (nextEnd <= nextStart) {
       throw new AppError(
