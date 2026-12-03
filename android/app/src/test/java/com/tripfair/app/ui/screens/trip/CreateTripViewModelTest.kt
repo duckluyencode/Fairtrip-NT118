@@ -47,6 +47,7 @@ open class FakeTrips : TripsRepository {
     override suspend fun detail(tripId: Int): ApiResult<TripDetailDto> = TODO()
     override suspend fun updateMe(tripId: Int, budget: Long?, interests: List<String>?): ApiResult<TripDetailDto> = TODO()
     override suspend fun renewInviteCode(tripId: Int): ApiResult<TripDetailDto> = TODO()
+    override suspend fun updateTimes(tripId: Int, dayStartMinute: Int, dayEndMinute: Int): ApiResult<TripDetailDto> = TODO()
     val removed = mutableListOf<String>()
 
     override suspend fun leave(tripId: Int): ApiResult<Unit> {
