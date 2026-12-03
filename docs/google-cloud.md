@@ -68,7 +68,7 @@ curl -s -X POST https://places.googleapis.com/v1/places:searchText -H "Content-T
 
 Kết quả đúng có `places[0].displayName.text`. Lỗi `PERMISSION_DENIED` thường do chưa bật API, key bị giới hạn sai API, hoặc IP máy không nằm trong danh sách cho phép.
 
-Trên AWS: Systems Manager → Parameter Store → Create parameter, tên `/tripfair/prod/GOOGLE_MAPS_API_KEY`, kiểu **SecureString**, dán key. Nhập bằng Console để key không nằm trong lịch sử terminal. Rồi deploy lại (xem [deploy.md](deploy.md), mục 10.4) để API đọc giá trị mới.
+Trên AWS: Systems Manager → Parameter Store → Create parameter, tên `/tripfair/prod/GOOGLE_MAPS_API_KEY`, kiểu **SecureString**, dán key. Nhập bằng Console để key không nằm trong lịch sử terminal. Rồi chạy lại `deploy.sh` trên EC2 để API đọc giá trị mới.
 
 ## 5. Gmail App Password (gửi OTP qua email)
 
