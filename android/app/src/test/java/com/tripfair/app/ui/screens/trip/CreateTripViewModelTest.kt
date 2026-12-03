@@ -4,6 +4,7 @@ import com.tripfair.app.R
 import com.tripfair.app.data.network.ApiError
 import com.tripfair.app.data.network.ApiResult
 import com.tripfair.app.data.places.PlaceSummaryDto
+import com.tripfair.app.data.trips.CompanionRequest
 import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.CreateTripRequest
 import com.tripfair.app.data.trips.DayPlacesDto
@@ -15,6 +16,7 @@ import com.tripfair.app.data.trips.TripNeedDto
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.data.trips.TripsRepository
 import com.tripfair.app.data.trips.UpdateTripConstraintRequest
+import com.tripfair.app.data.trips.VoteCommentDto
 import com.tripfair.app.data.trips.VoteOptionListDto
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -48,6 +51,11 @@ open class FakeTrips : TripsRepository {
     override suspend fun updateMe(tripId: Int, budget: Long?, interests: List<String>?): ApiResult<TripDetailDto> = TODO()
     override suspend fun renewInviteCode(tripId: Int): ApiResult<TripDetailDto> = TODO()
     override suspend fun updateTimes(tripId: Int, dayStartMinute: Int, dayEndMinute: Int): ApiResult<TripDetailDto> = TODO()
+    override suspend fun updateTrip(tripId: Int, patch: JsonObject): ApiResult<TripDetailDto> = TODO()
+    override suspend fun updateAudience(tripId: Int, audience: String): ApiResult<TripDetailDto> = TODO()
+    override suspend fun addCompanion(tripId: Int, request: CompanionRequest): ApiResult<TripDetailDto> = TODO()
+    override suspend fun updateCompanion(tripId: Int, companionId: Int, request: CompanionRequest): ApiResult<TripDetailDto> = TODO()
+    override suspend fun removeCompanion(tripId: Int, companionId: Int): ApiResult<Unit> = TODO()
     val removed = mutableListOf<String>()
 
     override suspend fun leave(tripId: Int): ApiResult<Unit> {
@@ -65,7 +73,9 @@ open class FakeTrips : TripsRepository {
     override suspend fun options(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun addOption(tripId: Int, placeId: Int): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun setVote(tripId: Int, optionId: Int, choice: String): ApiResult<VoteOptionListDto> = TODO()
-    override suspend fun openVoting(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
+    override suspend fun openVoting(tripId: Int, deadline: String?): ApiResult<VoteOptionListDto> = TODO()
+    override suspend fun comments(tripId: Int, optionId: Int): ApiResult<List<VoteCommentDto>> = TODO()
+    override suspend fun addComment(tripId: Int, optionId: Int, text: String): ApiResult<List<VoteCommentDto>> = TODO()
     override suspend fun suggestOptions(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun needs(tripId: Int): ApiResult<List<TripNeedDto>> = TODO()
     override suspend fun addNeed(tripId: Int, request: NeedRequest): ApiResult<List<TripNeedDto>> = TODO()

@@ -12,6 +12,7 @@ import com.tripfair.app.data.places.PlacesRepository
 import com.tripfair.app.data.trips.TripDetailDto
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.data.trips.TripsRepository
+import com.tripfair.app.data.trips.VoteCommentDto
 import com.tripfair.app.data.trips.VoteOptionDto
 import com.tripfair.app.data.trips.VoteOptionListDto
 import com.tripfair.app.ui.screens.explore.loadErrorMessage
@@ -65,8 +66,65 @@ class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
 
     fun send() = change { trips.sendBallot(tripId) }
 
-    /** Owner: opens voting again after planning closed it; the itinerary must be planned again. */
-    fun reopen() = change { trips.openVoting(tripId) }
+    /**
+     * Owner: opens voting again until [deadline] (ISO 8601, null for none). After planning
+     * closed it, the itinerary must be planned again.
+     */
+    fun reopen(deadline: String?) = change {
+        trips.openVoting(tripId, deadline).also { result ->
+            // The trip header shows the deadline.
+            if (result is ApiResult.Success) (trips.detail(tripId) as? ApiResult.Success)?.let { trip = it.value }
+        }
+    }
+
+    /** The option whose "Góp ý" are open, and its comments (null while loading). */
+    var commentsFor by mutableStateOf<VoteOptionDto?>(null)
+        private set
+    var comments by mutableStateOf<List<VoteCommentDto>?>(null)
+        private set
+    var commentDraft by mutableStateOf("")
+
+    fun openComments(option: VoteOptionDto) {
+        commentsFor = option
+        comments = null
+        commentDraft = ""
+        viewModelScope.launch {
+            when (val result = trips.comments(tripId, option.id)) {
+                is ApiResult.Success -> comments = result.value
+                is ApiResult.Failure -> {
+                    error = tripErrorMessage(result.error)
+                    commentsFor = null
+                }
+            }
+        }
+    }
+
+    fun closeComments() {
+        commentsFor = null
+        comments = null
+    }
+
+    /** Comments are allowed even after voting closed. */
+    fun sendComment() {
+        val option = commentsFor ?: return
+        val text = commentDraft.trim()
+        if (text.isEmpty() || busy) return
+        viewModelScope.launch {
+            busy = true
+            when (val result = trips.addComment(tripId, option.id, text)) {
+                is ApiResult.Success -> {
+                    comments = result.value
+                    commentDraft = ""
+                    // The card's count follows.
+                    votes = votes?.let { list ->
+                        list.copy(items = list.items.map { if (it.id == option.id) it.copy(commentCount = result.value.size) else it })
+                    }
+                }
+                is ApiResult.Failure -> error = tripErrorMessage(result.error)
+            }
+            busy = false
+        }
+    }
 
     /** Owner: adds a few popular places of the city to the list. */
     fun suggest() = change { trips.suggestOptions(tripId) }

@@ -4,6 +4,7 @@ import com.tripfair.app.data.places.LocationDto
 import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.places.PriceDto
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -323,7 +324,7 @@ data class CreateTripRequest(
 data class JoinTripRequest(val inviteCode: String, val budget: Long, val interests: List<String>)
 
 @Serializable
-data class MembershipPatch(val budget: Long? = null, val interests: List<String>? = null)
+data class MembershipPatch(val budget: Long? = null, val interests: List<String>? = null, val audience: String? = null)
 
 @Serializable
 data class ChooseLodgingRequest(val mode: String, val placeId: Int? = null, val guestsPerRoom: Int? = null)
@@ -379,10 +380,26 @@ data class DayPlacesDto(val day: Int, val placeIds: List<Int>)
 data class DesignItineraryRequest(val days: List<DayPlacesDto>)
 
 @Serializable
-data class UpdateTripTimesRequest(
-    val dayStartMinute: Int,
-    val dayEndMinute: Int,
+data class CompanionRequest(
+    val name: String,
+    /** ADULT, STUDENT, CHILD or SENIOR. */
+    val audience: String,
+    /** 0–17, children only. */
+    val age: Int? = null,
 )
+
+@Serializable
+data class VoteCommentDto(
+    val id: Int,
+    val author: String,
+    val isMine: Boolean,
+    val text: String,
+    /** ISO 8601. */
+    val createdAt: String,
+)
+
+@Serializable
+data class VoteCommentRequest(val text: String)
 /** Routes under `trips`, all with the access token. */
 interface TripsApi {
     @GET("trips")
@@ -478,11 +495,32 @@ interface TripsApi {
         @Body body: UpdateTripConstraintRequest,
     ): TripDetailDto
 
-    @PATCH("trips/{id}/times")
-    suspend fun updateTimes(
+    /** Owner: name and setup. Only the fields in [body] change; a JSON null clears a time or place. */
+    @PATCH("trips/{id}")
+    suspend fun updateTrip(@Path("id") id: Int, @Body body: JsonObject): TripDetailDto
+
+    @POST("trips/{id}/companions")
+    suspend fun addCompanion(@Path("id") id: Int, @Body body: CompanionRequest): TripDetailDto
+
+    @PATCH("trips/{id}/companions/{companionId}")
+    suspend fun updateCompanion(
         @Path("id") id: Int,
-        @Body body: UpdateTripTimesRequest,
+        @Path("companionId") companionId: Int,
+        @Body body: CompanionRequest,
     ): TripDetailDto
+
+    @DELETE("trips/{id}/companions/{companionId}")
+    suspend fun removeCompanion(@Path("id") id: Int, @Path("companionId") companionId: Int)
+
+    @GET("trips/{id}/options/{optionId}/comments")
+    suspend fun comments(@Path("id") id: Int, @Path("optionId") optionId: Int): List<VoteCommentDto>
+
+    @POST("trips/{id}/options/{optionId}/comments")
+    suspend fun addComment(
+        @Path("id") id: Int,
+        @Path("optionId") optionId: Int,
+        @Body body: VoteCommentRequest,
+    ): List<VoteCommentDto>
 
     @DELETE("trips/{id}/constraints/{constraintId}")
     suspend fun deleteConstraint(

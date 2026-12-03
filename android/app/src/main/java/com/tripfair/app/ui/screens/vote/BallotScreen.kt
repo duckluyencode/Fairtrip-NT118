@@ -14,8 +14,14 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -72,7 +78,19 @@ fun BallotRoute(
         onSend = viewModel::send,
         onReopen = viewModel::reopen,
         onSuggest = viewModel::suggest,
+        onComments = viewModel::openComments,
     )
+    viewModel.commentsFor?.let { option ->
+        CommentsDialog(
+            placeName = option.name.orEmpty(),
+            comments = viewModel.comments,
+            draft = viewModel.commentDraft,
+            busy = viewModel.busy,
+            onDraft = { viewModel.commentDraft = it },
+            onSend = viewModel::sendComment,
+            onDismiss = viewModel::closeComments,
+        )
+    }
 }
 
 /**
@@ -90,9 +108,20 @@ fun BallotScreen(
     onAddPlace: () -> Unit,
     onChoose: (VoteOptionDto, String) -> Unit,
     onSend: () -> Unit,
-    onReopen: () -> Unit,
+    onReopen: (deadline: String?) -> Unit,
     onSuggest: () -> Unit,
+    onComments: (VoteOptionDto) -> Unit,
 ) {
+    var reopening by rememberSaveable { mutableStateOf(false) }
+    if (reopening) {
+        ReopenVotingDialog(
+            onConfirm = {
+                reopening = false
+                onReopen(it)
+            },
+            onDismiss = { reopening = false },
+        )
+    }
     val closed = votes.votingStatus == "CLOSED"
     val sent = votes.mySentAt != null
     val locked = closed || sent
@@ -105,7 +134,7 @@ fun BallotScreen(
                 error?.let { Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 if (closed) {
                     if (trip.isOwner) {
-                        PrimaryButton(text = stringResource(R.string.ballot_reopen), onClick = onReopen, height = 52.dp, enabled = !busy)
+                        PrimaryButton(text = stringResource(R.string.ballot_reopen), onClick = { reopening = true }, height = 52.dp, enabled = !busy)
                     }
                 } else {
                     OutlineButton(
@@ -179,6 +208,9 @@ fun BallotScreen(
                         enabled = !locked && !busy,
                         onChoose = { onChoose(option, it) },
                     )
+                    TextButton(onClick = { onComments(option) }, modifier = Modifier.align(Alignment.End)) {
+                        Text(text = pluralStringResource(R.plurals.ballot_comments, option.commentCount, option.commentCount))
+                    }
                 }
             }
         }
@@ -225,7 +257,7 @@ private fun BallotScreenPreview() {
     TripFairTheme {
         BallotScreen(
             trip = SampleTripPlan.trip, votes = SampleVote.votes, busy = false, error = null,
-            onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {},
+            onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {}, onComments = {},
         )
     }
 }
@@ -236,7 +268,7 @@ private fun BallotClosedPreview() {
     TripFairTheme {
         BallotScreen(
             trip = SampleTripPlan.trip, votes = SampleVote.votes.copy(votingStatus = "CLOSED", ballotsSent = 3),
-            busy = false, error = null, onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {},
+            busy = false, error = null, onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {}, onComments = {},
         )
     }
 }

@@ -5,6 +5,7 @@ import com.tripfair.app.data.network.ApiError
 import com.tripfair.app.data.network.ApiResult
 import com.tripfair.app.data.trips.TripDetailDto
 import com.tripfair.app.data.trips.VoteChoice
+import com.tripfair.app.data.trips.VoteCommentDto
 import com.tripfair.app.data.trips.VoteOptionDto
 import com.tripfair.app.data.trips.VoteOptionListDto
 import com.tripfair.app.ui.screens.trip.FakeTrips
@@ -53,7 +54,10 @@ private class VotingTrips : FakeTrips() {
         return answer()
     }
 
-    override suspend fun openVoting(tripId: Int): ApiResult<VoteOptionListDto> {
+    var deadline: String? = null
+
+    override suspend fun openVoting(tripId: Int, deadline: String?): ApiResult<VoteOptionListDto> {
+        this.deadline = deadline
         list = list.copy(votingStatus = "OPEN", mySentAt = null, ballotsSent = 0)
         return answer()
     }
@@ -61,6 +65,15 @@ private class VotingTrips : FakeTrips() {
     override suspend fun sendBallot(tripId: Int): ApiResult<VoteOptionListDto> {
         if (refusal == null) list = list.copy(ballotsSent = list.ballotsSent + 1, mySentAt = "2026-12-01T10:00:00.000Z")
         return answer()
+    }
+
+    val posted = mutableListOf<VoteCommentDto>()
+
+    override suspend fun comments(tripId: Int, optionId: Int): ApiResult<List<VoteCommentDto>> = ApiResult.Success(posted.toList())
+
+    override suspend fun addComment(tripId: Int, optionId: Int, text: String): ApiResult<List<VoteCommentDto>> {
+        posted += VoteCommentDto(posted.size + 1, "Duy Đức", true, text, "2026-12-01T10:00:00.000Z")
+        return ApiResult.Success(posted.toList())
     }
 
     override suspend fun addOption(tripId: Int, placeId: Int): ApiResult<VoteOptionListDto> {
@@ -120,10 +133,32 @@ class VotesViewModelTest {
         viewModel.start(7)
         viewModel.send()
 
-        viewModel.reopen()
+        viewModel.reopen("2026-12-10T00:00:00Z")
 
+        assertEquals("2026-12-10T00:00:00Z", trips.deadline)
         assertEquals(null, viewModel.votes?.mySentAt)
         assertEquals("OPEN", viewModel.votes?.votingStatus)
+    }
+
+    @Test
+    fun `a comment is posted and the option's count follows`() {
+        val viewModel = VotesViewModel(trips)
+        viewModel.start(7)
+        val option = viewModel.votes!!.items.first()
+
+        viewModel.openComments(option)
+        assertEquals(emptyList<VoteCommentDto>(), viewModel.comments)
+
+        viewModel.commentDraft = "  "
+        viewModel.sendComment()
+        assertTrue(trips.posted.isEmpty())
+
+        viewModel.commentDraft = " Nên đi sáng sớm "
+        viewModel.sendComment()
+
+        assertEquals("Nên đi sáng sớm", viewModel.comments?.single()?.text)
+        assertEquals("", viewModel.commentDraft)
+        assertEquals(1, viewModel.votes!!.items.first { it.id == option.id }.commentCount)
     }
 
     @Test
