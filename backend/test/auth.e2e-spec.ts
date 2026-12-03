@@ -94,33 +94,20 @@ describe('Auth (e2e)', () => {
         .expect((res) => expect(res.body.code).toBe('ACCOUNT_EXISTS'));
     });
 
-    it('matches phone numbers written in any format', async () => {
-      await api()
-        .post('/api/v1/auth/register')
-        .send({
-          fullName: 'Duy Đức',
-          contact: '090 512 8846',
-          password: PASSWORD,
-        })
-        .expect(202)
-        .expect((res) =>
-          expect(res.body).toMatchObject({
-            channel: 'SMS',
-            sentTo: '+84905128846',
-          }),
-        );
-      await api()
-        .post('/api/v1/auth/register/verify')
-        .send({
-          contact: '+84905128846',
-          code: t.otp.lastCode('+84905128846'),
-        })
-        .expect(200);
-
-      await api()
-        .post('/api/v1/auth/login')
-        .send({ contact: '0905128846', password: PASSWORD })
-        .expect(200);
+    it('only signs up and resets passwords by email', async () => {
+      const phone = '0905128846';
+      for (const [path, body] of [
+        ['register', { fullName: 'Duy Đức', contact: phone, password: PASSWORD }],
+        ['password/forgot', { contact: phone }],
+      ] as const) {
+        const res = await api()
+          .post(`/api/v1/auth/${path}`)
+          .send(body)
+          .expect(400);
+        expect(res.body.details).toEqual([
+          { field: 'contact', messages: ['contact must be an email'] },
+        ]);
+      }
     });
 
     it('lists every invalid field', async () => {

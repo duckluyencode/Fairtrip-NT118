@@ -1,40 +1,38 @@
 package com.tripfair.app.ui.screens.vote
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
 import com.tripfair.app.data.trips.TripDetailDto
+import com.tripfair.app.data.trips.VoteChoice
 import com.tripfair.app.data.trips.VoteOptionDto
 import com.tripfair.app.data.trips.VoteOptionListDto
 import com.tripfair.app.ui.AppViewModelProvider
@@ -76,14 +74,29 @@ fun BallotRoute(
         error = viewModel.error,
         onBack = onBack,
         onAddPlace = onAddPlace,
-        onToggle = viewModel::toggle,
+        onChoose = viewModel::choose,
         onSend = viewModel::send,
+        onReopen = viewModel::reopen,
+        onSuggest = viewModel::suggest,
+        onComments = viewModel::openComments,
     )
+    viewModel.commentsFor?.let { option ->
+        CommentsDialog(
+            placeName = option.name.orEmpty(),
+            comments = viewModel.comments,
+            draft = viewModel.commentDraft,
+            busy = viewModel.busy,
+            onDraft = { viewModel.commentDraft = it },
+            onSend = viewModel::sendComment,
+            onDismiss = viewModel::closeComments,
+        )
+    }
 }
 
 /**
- * "Bình chọn": a member ticks the places they want (each tick is saved), then sends the
- * ballot. A sent ballot can no longer be changed.
+ * "Bình chọn": a member answers "Muốn đi", "Sao cũng được" or "Không muốn" for each place
+ * (each answer is saved), then sends the ballot. Places are ranked by wants minus noes;
+ * nobody sees who chose what. Planning closes voting; the owner can open it again.
  */
 @Composable
 fun BallotScreen(
@@ -93,29 +106,53 @@ fun BallotScreen(
     @StringRes error: Int?,
     onBack: () -> Unit,
     onAddPlace: () -> Unit,
-    onToggle: (VoteOptionDto) -> Unit,
+    onChoose: (VoteOptionDto, String) -> Unit,
     onSend: () -> Unit,
+    onReopen: (deadline: String?) -> Unit,
+    onSuggest: () -> Unit,
+    onComments: (VoteOptionDto) -> Unit,
 ) {
+    var reopening by rememberSaveable { mutableStateOf(false) }
+    if (reopening) {
+        ReopenVotingDialog(
+            onConfirm = {
+                reopening = false
+                onReopen(it)
+            },
+            onDismiss = { reopening = false },
+        )
+    }
+    val closed = votes.votingStatus == "CLOSED"
     val sent = votes.mySentAt != null
-    val picked = votes.items.count { it.votedByMe }
+    val locked = closed || sent
+    val picked = votes.items.count { it.myChoice == VoteChoice.WANT }
 
     Scaffold(
         topBar = { TripFairTopBar(title = stringResource(R.string.ballot_title), onBack = onBack) },
         bottomBar = {
             VoteActions(note = null) {
                 error?.let { Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                OutlineButton(
-                    text = stringResource(R.string.ballot_add_place),
-                    onClick = onAddPlace,
-                    trailingIcon = R.drawable.ic_arrow_right,
-                )
-                if (!sent) {
-                    PrimaryButton(
-                        text = pluralStringResource(R.plurals.ballot_send, picked, picked),
-                        onClick = onSend,
-                        height = 52.dp,
-                        enabled = !busy,
+                if (closed) {
+                    if (trip.isOwner) {
+                        PrimaryButton(text = stringResource(R.string.ballot_reopen), onClick = { reopening = true }, height = 52.dp, enabled = !busy)
+                    }
+                } else {
+                    OutlineButton(
+                        text = stringResource(R.string.ballot_add_place),
+                        onClick = onAddPlace,
+                        trailingIcon = R.drawable.ic_arrow_right,
                     )
+                    if (trip.isOwner) {
+                        OutlineButton(text = stringResource(R.string.ballot_suggest), onClick = { if (!busy) onSuggest() })
+                    }
+                    if (!sent) {
+                        PrimaryButton(
+                            text = pluralStringResource(R.plurals.ballot_send, picked, picked),
+                            onClick = onSend,
+                            height = 52.dp,
+                            enabled = !busy,
+                        )
+                    }
                 }
             }
         },
@@ -129,14 +166,18 @@ fun BallotScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             VoteTripHeader(trip = trip)
-            if (sent) {
-                VoteStatusBox(
+            when {
+                closed -> VoteStatusBox(
+                    icon = R.drawable.ic_circle_check,
+                    title = stringResource(R.string.ballot_closed_title),
+                    text = stringResource(R.string.ballot_closed_text),
+                )
+                sent -> VoteStatusBox(
                     icon = R.drawable.ic_circle_check,
                     title = stringResource(R.string.ballot_sent_title),
                     text = stringResource(R.string.ballot_sent_text),
                 )
-            } else {
-                VoteStatusBox(
+                else -> VoteStatusBox(
                     icon = R.drawable.ic_circle_check,
                     title = stringResource(R.string.ballot_open_title),
                     text = trip.voteDeadline?.let { stringResource(R.string.ballot_open_text, voteDeadlineText(it)) }
@@ -147,17 +188,28 @@ fun BallotScreen(
             Text(text = stringResource(R.string.ballot_options), style = MaterialTheme.typography.titleMedium)
             if (votes.items.isEmpty()) EmptyState(text = stringResource(R.string.vote_empty))
             votes.items.forEach { option ->
-                VoteOptionCard(option = option) {
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        AgreedText(count = "${option.votes}/${votes.memberCount}", modifier = Modifier.weight(1f))
-                        val label = stringResource(R.string.cd_vote_pick, option.name.orEmpty())
-                        PickCircle(
-                            selected = option.votedByMe,
-                            // A sent ballot is read-only.
-                            enabled = !sent && !busy,
-                            onToggle = { onToggle(option) },
-                            modifier = Modifier.semantics { contentDescription = label },
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VoteOptionCard(option = option) {
+                        Text(
+                            text = stringResource(R.string.ballot_rank_line, option.rank, option.wants, option.noes),
+                            style = MaterialTheme.typography.bodySmall,
                         )
+                        Text(
+                            text = proposalLine(option),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    ChoiceRow(
+                        option = option,
+                        // A sent ballot or closed voting is read-only.
+                        enabled = !locked && !busy,
+                        onChoose = { onChoose(option, it) },
+                    )
+                    TextButton(onClick = { onComments(option) }, modifier = Modifier.align(Alignment.End)) {
+                        Text(text = pluralStringResource(R.plurals.ballot_comments, option.commentCount, option.commentCount))
                     }
                 }
             }
@@ -165,29 +217,35 @@ fun BallotScreen(
     }
 }
 
-/** 36dp choice circle: teal ring with a check when picked, grey ring when not. */
+/** Who proposed the place, or that the app suggested it; "Bắt buộc" when a need made it a must. */
 @Composable
-private fun PickCircle(selected: Boolean, enabled: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(if (selected) colors.primaryContainer else Color.Transparent)
-            .border(
-                width = if (selected) 2.dp else 1.5.dp,
-                color = if (selected) colors.primary else colors.onSurfaceVariant,
-                shape = CircleShape,
-            )
-            .toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() }),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                painter = painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(18.dp),
+private fun proposalLine(option: VoteOptionDto): String {
+    val who = if (option.source == "APP" || option.proposedBy.isEmpty()) {
+        stringResource(R.string.ballot_source_app)
+    } else {
+        stringResource(R.string.ballot_source_by, option.proposedBy.distinct().joinToString())
+    }
+    return if (option.mustVisit) "${stringResource(R.string.ballot_must_visit)} · $who" else who
+}
+
+@Composable
+private fun ChoiceRow(option: VoteOptionDto, enabled: Boolean, onChoose: (String) -> Unit) {
+    val labels = mapOf(
+        VoteChoice.WANT to stringResource(R.string.ballot_choice_want),
+        VoteChoice.NEUTRAL to stringResource(R.string.ballot_choice_neutral),
+        VoteChoice.NO to stringResource(R.string.ballot_choice_no),
+    )
+    val place = stringResource(R.string.cd_vote_pick, option.name.orEmpty())
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        VoteChoice.all.forEachIndexed { index, choice ->
+            val label = labels.getValue(choice)
+            SegmentedButton(
+                selected = option.myChoice == choice,
+                onClick = { onChoose(choice) },
+                enabled = enabled,
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = VoteChoice.all.size),
+                modifier = Modifier.semantics { contentDescription = "$place: $label" },
+                label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -199,18 +257,18 @@ private fun BallotScreenPreview() {
     TripFairTheme {
         BallotScreen(
             trip = SampleTripPlan.trip, votes = SampleVote.votes, busy = false, error = null,
-            onBack = {}, onAddPlace = {}, onToggle = {}, onSend = {},
+            onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {}, onComments = {},
         )
     }
 }
 
 @ThemePreviews
 @Composable
-private fun BallotSentPreview() {
+private fun BallotClosedPreview() {
     TripFairTheme {
         BallotScreen(
-            trip = SampleTripPlan.trip, votes = SampleVote.votes.copy(ballotsSent = 3, mySentAt = "2026-12-01T10:00:00.000Z"),
-            busy = false, error = null, onBack = {}, onAddPlace = {}, onToggle = {}, onSend = {},
+            trip = SampleTripPlan.trip, votes = SampleVote.votes.copy(votingStatus = "CLOSED", ballotsSent = 3),
+            busy = false, error = null, onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {}, onComments = {},
         )
     }
 }

@@ -1,6 +1,6 @@
 # Xây dựng backend TripFair từng bước
 
-Tài liệu này kể lại backend được dựng như thế nào, theo đúng thứ tự các bước A1–A11 và B2 trong [roadmap](roadmap.md): mỗi bước làm gì, vì sao, lệnh nào, file nào. Đọc từ trên xuống là dựng lại được từ đầu. Quy ước chi tiết (lệnh thường dùng, cách viết code) nằm ở [backend/CLAUDE.md](../backend/CLAUDE.md); thiết kế bảng ở [database.md](database.md); thuật toán ở [algorithm.md](algorithm.md); hạ tầng AWS ở [deploy.md](deploy.md); key Google và Gmail ở [google-cloud.md](google-cloud.md).
+Tài liệu này kể lại backend được dựng như thế nào, theo đúng thứ tự các bước A1–A11 và B2 trong [roadmap](roadmap.md): mỗi bước làm gì, vì sao, lệnh nào, file nào. Đọc từ trên xuống là dựng lại được từ đầu. Quy ước chi tiết (lệnh thường dùng, cách viết code) nằm ở [backend/CLAUDE.md](../backend/CLAUDE.md); thiết kế bảng ở [database.md](database.md); thuật toán ở [algorithm.md](algorithm.md); key Google và Gmail ở [google-cloud.md](google-cloud.md).
 
 ## Tổng quan
 
@@ -120,7 +120,7 @@ docker build -t tripfair-api .
 docker run --rm --env-file .env -e MYSQL_HOST=host.docker.internal -e NODE_ENV=development -p 127.0.0.1:3100:3000 tripfair-api
 ```
 
-Deploy lên AWS: [deploy.md](deploy.md).
+Deploy lên AWS: các script trong `backend/deploy/`.
 
 ## Thêm một module mới
 

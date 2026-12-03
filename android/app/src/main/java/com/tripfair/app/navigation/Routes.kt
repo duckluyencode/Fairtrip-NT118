@@ -114,6 +114,12 @@ data class VoteList(val tripId: Int) : NavKey
 @Serializable
 data class Ballot(val tripId: Int) : NavKey
 
+@Serializable
+data class Needs(val tripId: Int) : NavKey
+
+@Serializable
+data class TripSettings(val tripId: Int) : NavKey
+
 // 05 Trip & optimization, 10 Solo trip & lodging
 
 @Serializable

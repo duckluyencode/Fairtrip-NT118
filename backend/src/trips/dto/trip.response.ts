@@ -1,11 +1,17 @@
 import type {
+  Audience,
   Interest,
   LodgingMode,
+  NeedCategory,
   PlaceCategory,
   PriceSource,
+  ProposalSource,
+  TransportMode,
+  TravelHub,
   TripRole,
   TripStatus,
   TripType,
+  VotingStatus,
 } from '../../generated/prisma/enums.js';
 import type { PriceResponse } from '../../places/dto/place.response.js';
 
@@ -13,6 +19,7 @@ export class TripMemberResponse {
   memberId: number;
   fullName: string;
   role: TripRole;
+  audience: Audience;
   isMe: boolean;
   interests: Interest[];
   /** Only for yourself: the group never sees anyone else's budget. */
@@ -70,7 +77,25 @@ export class TripConstraintResponse {
   placeId: number | null;
 }
 
+export class TripCompanionResponse {
+  id: number;
+  /** The member who added them and pays their costs. */
+  memberId: number;
+  name: string;
+  audience: Audience;
+  age: number | null;
+}
+
 export class TripDetailResponse extends TripSummaryResponse {
+  transport: TransportMode;
+  /** "HH:mm" on the first day, or null. */
+  arrivalTime: string | null;
+  arrivalPlace: string | null;
+  /** "HH:mm" on the last day, or null. */
+  departureTime: string | null;
+  departureHub: TravelHub | null;
+  departurePlace: string | null;
+  companions: TripCompanionResponse[];
   dayStart: string;
   dayEnd: string;
   gapMinutes: number;
@@ -78,6 +103,7 @@ export class TripDetailResponse extends TripSummaryResponse {
   /** Group trips: the code friends type to join. */
   inviteCode: string | null;
   voteDeadline: Date | null;
+  votingStatus: VotingStatus;
   members: TripMemberResponse[];
   lodging: LodgingResponse | null;
   constraints: TripConstraintResponse[];
@@ -120,12 +146,46 @@ export class VoteOptionResponse {
   /** Prices are shown in voting, with their source. */
   price: PriceResponse | null;
   attribution: string | null;
+  /** Same as wants; kept for older app versions. */
   votes: number;
+  /** True when your choice is WANT. */
   votedByMe: boolean;
   addedByMe: boolean;
+  wants: number;
+  noes: number;
+  /** wants − noes; who chose what is never shown. */
+  score: number;
+  /** 1-based; ties broken by more wants, then fewer noes, then the earlier proposal. */
+  rank: number;
+  myChoice: 'WANT' | 'NEUTRAL' | 'NO';
+  /** Names of everyone who proposed this place. */
+  proposedBy: string[];
+  source: ProposalSource;
+  mustVisit: boolean;
+  commentCount: number;
+}
+
+export class TripNeedResponse {
+  id: number;
+  memberId: number;
+  author: string;
+  isMine: boolean;
+  category: NeedCategory;
+  text: string;
+  timeHint: string | null;
+  createdAt: Date;
+}
+
+export class VoteCommentResponse {
+  id: number;
+  author: string;
+  isMine: boolean;
+  text: string;
+  createdAt: Date;
 }
 
 export class VoteOptionList {
+  votingStatus: VotingStatus;
   items: VoteOptionResponse[];
   memberCount: number;
   ballotsSent: number;

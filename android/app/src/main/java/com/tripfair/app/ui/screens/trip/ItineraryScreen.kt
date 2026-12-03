@@ -50,6 +50,7 @@ fun ItineraryRoute(
     onPlace: (placeId: String) -> Unit,
     onPlan: (group: Boolean) -> Unit,
     onDeleted: () -> Unit,
+    onSettings: () -> Unit,
     viewModel: ItineraryViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     // Again on each return, e.g. after the itinerary was edited.
@@ -81,6 +82,7 @@ fun ItineraryRoute(
         onBack = onBack,
         onEdit = onEdit,
         onPlace = onPlace,
+        onSettings = onSettings,
         // Only the owner can delete a trip; members leave from the group screen.
         onDelete = if (trip.isOwner) viewModel::deleteTrip else null,
     )
@@ -102,6 +104,7 @@ fun ItineraryScreen(
     warnings: List<ItineraryWarningDto> = emptyList(),
     @StringRes error: Int? = null,
     onDelete: (() -> Unit)? = null,
+    onSettings: () -> Unit = {},
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete && onDelete != null) {
@@ -125,7 +128,7 @@ fun ItineraryScreen(
     Scaffold(
         topBar = {
             TripFairTopBar(title = title, onBack = onBack) {
-                ItineraryMenu(onEdit = onEdit, onDelete = onDelete?.let { { confirmDelete = true } })
+                ItineraryMenu(onEdit = onEdit, onSettings = onSettings, onDelete = onDelete?.let { { confirmDelete = true } })
             }
         },
     ) { innerPadding ->
@@ -198,7 +201,7 @@ private fun WarningsCard(warnings: List<ItineraryWarningDto>, day: Int) {
 
 /** "⋮" button with "Sửa lộ trình" and, for the trip's owner, "Xóa chuyến đi". */
 @Composable
-private fun ItineraryMenu(onEdit: () -> Unit, onDelete: (() -> Unit)?) {
+private fun ItineraryMenu(onEdit: () -> Unit, onSettings: () -> Unit, onDelete: (() -> Unit)?) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(36.dp)) {
@@ -217,6 +220,13 @@ private fun ItineraryMenu(onEdit: () -> Unit, onDelete: (() -> Unit)?) {
                 onClick = {
                     expanded = false
                     onEdit()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(text = stringResource(R.string.itinerary_menu_settings), style = MaterialTheme.typography.bodyLarge) },
+                onClick = {
+                    expanded = false
+                    onSettings()
                 },
             )
             if (onDelete != null) {

@@ -14,6 +14,14 @@ internal fun contactError(contact: String): Int? = when {
     else -> null
 }
 
+/** Sign-up and password reset send the code by email only, so a phone number is refused here. */
+@StringRes
+internal fun emailError(email: String): Int? = when {
+    email.isBlank() -> R.string.auth_error_email_required
+    !AuthValidation.isEmail(email) -> R.string.auth_error_email_invalid
+    else -> null
+}
+
 @StringRes
 internal fun newPasswordError(password: String): Int? = when {
     password.isEmpty() -> R.string.auth_error_password_required

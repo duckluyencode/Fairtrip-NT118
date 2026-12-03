@@ -122,6 +122,37 @@ export class PlacesService {
     return page;
   }
 
+  /**
+   * Places for one line of "Mô tả nhu cầu": the text searched in the trip's city, kept to
+   * the category when it is one Google types can tell. Not saved to search history.
+   */
+  async findForNeed(
+    text: string,
+    city: string,
+    category: PlaceCategory | undefined,
+    limit: number,
+  ): Promise<PlaceSummary[]> {
+    if (this.google.enabled) {
+      const page = await this.searchGoogle({
+        q: `${text} ${city}`,
+        category,
+        page: 1,
+        limit,
+      });
+      return page.items;
+    }
+    const wanted = normalizeText(city);
+    const page = await this.searchCatalog({
+      q: text,
+      category,
+      page: 1,
+      limit: 50,
+    });
+    return page.items
+      .filter((p) => p.city !== null && normalizeText(p.city) === wanted)
+      .slice(0, limit);
+  }
+
   private async searchGoogle(query: SearchPlacesQuery): Promise<PlacePage> {
     const origin = originOf(query);
     const text = query.q?.trim();

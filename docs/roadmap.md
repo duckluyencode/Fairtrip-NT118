@@ -1,8 +1,8 @@
 # Lộ trình và tiến độ
 
-Nơi duy nhất theo dõi kế hoạch của TripFair. Tài liệu kỹ thuật: [backend-guide.md](backend-guide.md) (xây backend từng bước), [database.md](database.md), [algorithm.md](algorithm.md), [deploy.md](deploy.md), [google-cloud.md](google-cloud.md). Mỗi PR cập nhật trạng thái bước của nó; kế hoạch thay đổi thì sửa file này trước rồi mới làm.
+Nơi duy nhất theo dõi kế hoạch của TripFair. Tài liệu kỹ thuật: [backend-guide.md](backend-guide.md) (xây backend từng bước), [database.md](database.md), [algorithm.md](algorithm.md), [google-cloud.md](google-cloud.md). Mỗi PR cập nhật trạng thái bước của nó; kế hoạch thay đổi thì sửa file này trước rồi mới làm.
 
-Cập nhật lần cuối: 2026-11-07 (xong A10, A11).
+Cập nhật lần cuối: 2026-12-03 (nhóm chức năng 1–4 của đặc tả giai đoạn 1, nhánh `feat/core-groups-1-4`).
 
 Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn (chờ quyết định hoặc tài khoản)
 
@@ -25,7 +25,7 @@ Thứ tự làm hết phần backend, theo cách tốn ít tiền AWS nhất: vi
 2. ~~**A7:** tìm kiếm toàn cầu lấy Google Places làm nguồn chính, gợi ý khi gõ bằng Autocomplete.~~ Xong 2026-11-06.
 3. ~~**A10:** liên hệ khẩn cấp, nhận diện ảnh bằng Cloud Vision.~~ Xong 2026-11-07.
 4. ~~**A11:** chương trình đánh giá thuật toán.~~ Xong 2026-11-07, kết quả ở [algorithm.md](algorithm.md).
-5. **B1–B4 trên tài khoản AWS mới:** bạn tự dựng theo [deploy.md](deploy.md) mục 3–10, deploy, kiểm tra HTTPS, rồi tắt máy.
+5. **B1–B4 trên tài khoản AWS mới:** bạn tự dựng hạ tầng và deploy bằng các script trong `backend/deploy/`, kiểm tra HTTPS, rồi tắt máy.
 6. **A12:** phần còn lại (xem bảng giai đoạn A).
 7. **Android AN5:** nối backend trên EC2.
 
@@ -42,7 +42,7 @@ Các câu hỏi mở dưới đây đang chặn việc làm backend, nên đư�
 | Lưu trú khi chưa có Agoda API | Khách sạn thật từ Google Places (loại `lodging`); giá một đêm ước tính theo `priceLevel` (lấy mức cao), nguồn ESTIMATED, hiện dấu ~ | `src/trips/lodging-shares.ts` |
 | Ứng viên khi chưa chọn điểm nào | Tìm "điểm tham quan nổi tiếng" và "quán ăn ngon nổi tiếng" của thành phố trên Google (2 lượt Text Search, đã gồm giá và giờ mở cửa) | `TripPlacesService.discover` |
 | Phòng khách sạn | Nhóm chọn 1–4 người một phòng (mặc định 2), xếp theo thứ tự vào nhóm; khách sạn chỉ được gợi ý khi phần tiền phòng của mọi người đều trong ngân sách | `GUESTS_PER_ROOM` |
-| Region AWS | Sydney (`ap-southeast-2`), vì tài khoản AWS mới được gắn với region này; Singapore nhanh hơn khoảng 100 ms mỗi request từ Việt Nam. Script đọc region từ cấu hình, không ghi cứng | `aws configure set region`, `$region` trong [deploy.md](deploy.md) |
+| Region AWS | Sydney (`ap-southeast-2`), vì tài khoản AWS mới được gắn với region này; Singapore nhanh hơn khoảng 100 ms mỗi request từ Việt Nam. Script đọc region từ cấu hình, không ghi cứng | `aws configure set region` |
 | A11: ILP bằng OR-Tools cần Python | Dùng lời giải tối ưu bằng tìm kiếm vét cạn trên bộ dữ liệu nhỏ (cùng kết quả với ILP), viết bằng TypeScript, không thêm Python | `src/planner/exact.ts` |
 | Production chưa có SMTP | API vẫn khởi động; đăng ký bằng email báo `CODE_DELIVERY_FAILED` cho tới khi có SMTP, giống SMS. Mã OTP không bao giờ in ra log ở production | `DefaultOtpDelivery` |
 
@@ -53,7 +53,7 @@ Các câu hỏi mở dưới đây đang chặn việc làm backend, nên đư�
 | Gmail App Password (`SMTP_*`) trong `backend/.env` và SSM | Gửi OTP qua email thật | Hướng dẫn ở [google-cloud.md](google-cloud.md), mục 5. Chưa có thì trên máy mã in ra log, trên AWS đăng ký bằng email báo `CODE_DELIVERY_FAILED` |
 | Google Cloud API key (`GOOGLE_MAPS_API_KEY`) | Dữ liệu thật: tìm kiếm, lộ trình, khách sạn, nhận diện ảnh | Hướng dẫn ở [google-cloud.md](google-cloud.md). Không có key thì trên máy chạy bằng danh mục mẫu, trên AWS tìm kiếm trả rỗng |
 | OAuth client ID của Google (`GOOGLE_CLIENT_ID` trong `backend/.env`, và client Android theo package + SHA-1) | Đăng nhập bằng Google (A13, AN7) | Hướng dẫn ở [google-cloud.md](google-cloud.md), mục 6. Chưa có thì `POST /auth/google` trả 503 `GOOGLE_SIGN_IN_UNAVAILABLE` |
-| Tài khoản AWS mới | B1–B4 | Bật MFA cho root, tạo IAM user, đặt cảnh báo chi phí, rồi dựng hạ tầng theo [deploy.md](deploy.md) |
+| Tài khoản AWS mới | B1–B4 | Bật MFA cho root, tạo IAM user, đặt cảnh báo chi phí, rồi dựng hạ tầng bằng các script trong `backend/deploy/` |
 | Review và merge PR #7 | Android AN3 | Khi merge sẽ phải gộp tay một dòng trong "Quyết định đã chốt" của CLAUDE.md |
 
 ## Thiết kế UI
@@ -140,7 +140,7 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-11-07:** Xong A10: liên hệ khẩn cấp (tối đa 5, SĐT E.164) và nhận diện địa danh từ ảnh bằng Cloud Vision, khớp với địa điểm thật trên Google Places; ảnh không được lưu.
 - **2026-11-07:** Xong A11: lời giải tối ưu bằng vét cạn và chương trình đánh giá (`npm run bench:planner`). Đánh giá cho thấy Local search và Fairness ban đầu không cải thiện gì so với Greedy, nên thêm đổi điểm (1-swap) và đổi phần tham gia; bản đầy đủ đạt 97–99% tối ưu trong dưới 2 ms ([algorithm.md](algorithm.md)).
 - **2026-11-07:** A12 (chuẩn bị đưa vào sử dụng): xóa tài khoản, quản lý nhóm, quán ăn đúng giờ ăn, thời gian ghé theo loại điểm, giờ mở cửa theo giờ địa phương, chọn số người mỗi phòng, giới hạn route tốn phí Google, `npm audit fix` (0 lỗ hổng), bản nháp chính sách quyền riêng tư.
-- **2026-11-07:** Chuyển sang tài khoản AWS mới. Trên tài khoản cũ đã xóa toàn bộ tài nguyên TripFair (EC2, Elastic IP, RDS và sao lưu, ECR, SSM, IAM role, security group, subnet), không còn phí; chi phí từ đầu tháng của TripFair khoảng 0,8 USD, đã được tín dụng trừ. Cách gỡ ghi ở [deploy.md](deploy.md) mục 13.
+- **2026-11-07:** Chuyển sang tài khoản AWS mới. Trên tài khoản cũ đã xóa toàn bộ tài nguyên TripFair (EC2, Elastic IP, RDS và sao lưu, ECR, SSM, IAM role, security group, subnet), không còn phí; chi phí từ đầu tháng của TripFair khoảng 0,8 USD, đã được tín dụng trừ.
 - **2026-11-08:** Bắt đầu AN5 trên nhánh `feat/android-backend`, xây chồng lên PR #7: lớp mạng Retrofit/OkHttp, đọc lỗi theo `code` của backend, địa chỉ backend cấu hình trong `local.properties`.
 - **2026-11-10:** AN5: app Android gọi backend cho mọi mảng. Phiên đăng nhập lưu mã hóa và tự làm mới token; liên hệ khẩn cấp có bản sao trên máy để SOS dùng khi mất mạng; chuyến đi một mình và nhóm đi trọn luồng tạo → chỗ ở → lập lộ trình → xem và sửa lộ trình; nhóm có mã mời, ngân sách riêng tư và bình chọn. Sơ đồ ngày vẽ theo tọa độ điểm, chưa phải bản đồ thật (Google Maps SDK thuộc AN6).
 - **2026-11-10:** Chạy thử app trên máy ảo Android 17 với backend trên máy: đăng nhập, tìm kiếm, tạo chuyến và lập lộ trình chạy trọn luồng. Sửa hai lỗi lộ ra khi chạy thật (app không gọi được `10.0.2.2` trên Android 17; hộp chọn ngày hiện tiếng Anh). Bắt đầu AN6: thêm Google Maps SDK và vị trí.
@@ -155,3 +155,6 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-11-19:** A7, AN5: ảnh địa điểm từ Google ở Trang chủ, kết quả tìm kiếm, Yêu thích và Chi tiết. Backend xin thêm trường `photos` (cùng bậc giá Text Search đang dùng) và trả `imageUrl` là route `GET /api/v1/places/photo?name=…` (cần đăng nhập, chỉ nhận tên ảnh Google), route này đổi sang địa chỉ ảnh tạm của Google không chứa khóa rồi chuyển hướng. Mỗi ảnh hiện ra là một lượt Place Photo (miễn phí 1.000/tháng, sau đó 7 USD/1.000); app dùng Coil 3.3.0 với bộ nhớ đệm nên ảnh đã xem không tải lại. Chưa hiện tên tác giả ảnh (Google yêu cầu khi hiển thị ảnh).
 - **2026-11-19:** AN5: Trang chủ liệt kê 5 tìm kiếm gần nhất dưới "Khám phá gần đây" (dùng lại hàng của màn Lịch sử, không có nút xóa; bấm thì mở lại kết quả), tải lại mỗi lần quay về Trang chủ. Ảnh địa điểm từ Google vẫn chưa có (cần thêm trường ảnh ở backend và thư viện tải ảnh ở app, tốn thêm phí Google), chờ quyết định.
 - **2026-11-18:** Chuyển sang làm việc theo nhóm: backend chạy trên EC2 mới (`3.24.16.117`, nối RDS), app (kể cả bản debug) mặc định gọi server chung đó qua HTTPS; bỏ cấu hình cho phép HTTP tới `localhost`/`10.0.2.2` ở bản debug và quy ước `adb reverse`. Server chung hiện cũng là production; tách staging khi có người dùng thật.
+- **2026-12-02:** Gỡ `docs/deploy.md`: hướng dẫn dựng hạ tầng và deploy không còn ghi trong repo; các script trong `backend/deploy/` vẫn giữ.
+- **2026-12-03:** Nhóm chức năng 1–4 theo đặc tả giai đoạn 1, trên nhánh `feat/core-groups-1-4` (PR #29, chưa deploy). Xác thực: đăng ký và quên mật khẩu chỉ nhận email (QT-56); đăng nhập vẫn nhận số điện thoại cho tài khoản cũ. Thiết lập chuyến: phương tiện, giờ đến ngày đầu và giờ rời đi ngày cuối (sân bay dừng trước 2 giờ, ga hoặc bến xe 30 phút) thành khối cố định trong thuật toán; đối tượng vé của từng thành viên; người đi cùng không có tài khoản (`/trips/:id/companions`); `PATCH /trips/:id` sửa thiết lập và xóa lộ trình. Mô tả nhu cầu: bảng `trip_needs`, 8 loại, gợi ý tối đa 5 điểm trong thành phố của chuyến, điểm chỉ vào danh sách khi người viết bấm "Bắt buộc" hoặc "Muốn đi". Bình chọn: ba mức Muốn đi / Sao cũng được / Không muốn, xếp hạng theo muốn đi trừ không muốn, góp ý, app gợi ý điểm nổi tiếng, lập lộ trình thì đóng và trưởng nhóm mở lại được; điểm chỉ bị từ chối thì không được lập, điểm bắt buộc thì luôn được ưu tiên. Android: màn Bình chọn ba nút, màn Mô tả nhu cầu (vào từ màn kế hoạch nhóm), màn Tạo chuyến có phương tiện và giờ đến, giờ đi. Tự quyết khi làm, cần xác nhận: giữ id số nguyên và đường dẫn API hiện có (không đổi sang UUID); vẫn xóa lộ trình khi đầu vào đổi, chưa làm cờ "cần lập lại"; bình chọn mặc định đang mở (không có trạng thái "Chưa mở"); 8 loại nhu cầu là enum riêng, chưa gộp với 8 sở thích hiện có; khung giờ của nhu cầu mới chỉ hiển thị. Chưa làm: chỗ ở theo từng đêm, lưu bản nháp chuyến trên server. E2e test mới chỉ chạy được trên CI khi mở PR.
+- **2026-12-03:** Bổ sung cho nhóm 1–4 (cùng PR #29), giao diện tự thiết kế vì Figma chưa cập nhật. Màn Cài đặt chuyến đi (vào từ màn kế hoạch nhóm và menu ⋮ của lộ trình): trưởng nhóm sửa tên, phương tiện, khung giờ mỗi ngày, khoảng nghỉ giữa hai điểm, giờ đến và giờ rời đi; mọi thành viên chọn đối tượng vé, thêm, sửa, xóa người đi cùng, mở Mô tả nhu cầu (nên chuyến một mình cũng dùng được) và ngân sách; trưởng nhóm xóa chuyến, thành viên rời nhóm. `PATCH /trips/:id` nhận thêm `dayStart`, `dayEnd`, `gapMinutes`; nút đổi khung giờ ở màn sửa lộ trình chuyển sang route này (route `/trips/:id/times` không tồn tại). Bình chọn: xem và gửi góp ý cho từng điểm, trưởng nhóm mở lại bình chọn có chọn hạn (không hạn, 1, 3 hoặc 7 ngày). Bình chọn chưa cập nhật theo thời gian thực: màn chỉ tải khi mở, thành viên khác thấy thay đổi khi mở lại màn.

@@ -11,6 +11,7 @@ export const tripInclude = {
   },
   lodging: { include: { place: { include: { categories: true } } } },
   constraints: true,
+  companions: { orderBy: { id: 'asc' } },
 } satisfies Prisma.TripInclude;
 
 export type LoadedTrip = Prisma.TripGetPayload<{ include: typeof tripInclude }>;

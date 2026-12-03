@@ -49,7 +49,7 @@ class RemoteTripsRepositoryTest {
 
         assertEquals(2_500_000L, trip.me?.budget)
         assertEquals(
-            """{"type":"SOLO","city":"Đà Nẵng","startDate":"2026-12-12","endDate":"2026-12-14","budget":2500000,"interests":[],"lodging":"HOTEL"}""",
+            """{"type":"SOLO","city":"Đà Nẵng","startDate":"2026-12-12","endDate":"2026-12-14","budget":2500000,"interests":[],"lodging":"HOTEL","transport":"MOTORBIKE"}""",
             server.takeRequest().body!!.utf8(),
         )
     }
@@ -82,14 +82,17 @@ class RemoteTripsRepositoryTest {
 
         repository.chooseLodging(7, placeId = null, guestsPerRoom = null)
         repository.chooseLodging(7, placeId = 41, guestsPerRoom = 2)
-        repository.setVote(7, optionId = 5, voted = true)
-        repository.setVote(7, optionId = 5, voted = false)
+        repository.setVote(7, optionId = 5, choice = VoteChoice.WANT)
+        repository.setVote(7, optionId = 5, choice = VoteChoice.NO)
         repository.sendBallot(7)
 
         assertEquals("""{"mode":"SELF"}""", server.takeRequest().body!!.utf8())
         assertEquals("""{"mode":"HOTEL","placeId":41,"guestsPerRoom":2}""", server.takeRequest().body!!.utf8())
-        assertEquals("PUT /api/v1/trips/7/options/5/vote", server.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
-        assertEquals("DELETE /api/v1/trips/7/options/5/vote", server.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
+        server.takeRequest().let {
+            assertEquals("PUT /api/v1/trips/7/options/5/vote", "${it.method} ${it.url.encodedPath}")
+            assertEquals("""{"choice":"WANT"}""", it.body!!.utf8())
+        }
+        assertEquals("""{"choice":"NO"}""", server.takeRequest().body!!.utf8())
         assertEquals("POST /api/v1/trips/7/ballot", server.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
     }
 
