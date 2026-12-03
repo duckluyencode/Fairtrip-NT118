@@ -109,6 +109,7 @@ model Place {
   tripStops   TripStop[]
   voteOptions VoteOption[]
   lodgings    TripLodging[]
+  tripExpenses TripExpense[]
 
   @@index([source, city])
   @@map("places")
