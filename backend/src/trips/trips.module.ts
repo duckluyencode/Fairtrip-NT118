@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PlacesModule } from '../places/places.module.js';
 import { ItineraryService } from './itinerary.service.js';
 import { LodgingService } from './lodging.service.js';
+import { NeedsService } from './needs.service.js';
 import { PlanningService } from './planning.service.js';
 import { TripAccess } from './trip-access.js';
 import { TripPlacesService } from './trip-places.js';
@@ -18,6 +19,7 @@ import { VotesService } from './votes.service.js';
     TripsService,
     LodgingService,
     VotesService,
+    NeedsService,
     PlanningService,
     ItineraryService,
   ],

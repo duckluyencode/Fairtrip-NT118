@@ -167,6 +167,10 @@ Tạo ở A8/A9 (migration `trips`). Ràng buộc CHECK được thêm tay trong
 | status | ENUM(DRAFT, PLANNED) | Về DRAFT (và xóa lộ trình) mỗi khi dữ liệu đầu vào đổi |
 | invite_code | VARCHAR(8), unique | 6 ký tự không có 0/O/1/I; trống với chuyến một mình |
 | vote_deadline | DATETIME, trống được | Sau hạn này thành viên không đổi phiếu được |
+| voting_status | ENUM(OPEN, CLOSED) | Lập lộ trình thì CLOSED; trưởng nhóm mở lại (`POST /trips/:id/voting/open`) thì OPEN, mọi phiếu được mở khóa và lộ trình bị xóa. Thêm ở migration `three_level_voting` |
+| transport | ENUM(MOTORBIKE, CAR, WALK) | Mặc định MOTORBIKE. Thêm ở migration `trip_setup` |
+| arrival_minute, arrival_place | INT, VARCHAR(200), trống được | Giờ đến ngày đầu (phút từ 0:00): thuật toán chỉ xếp điểm từ 15 phút sau giờ này |
+| departure_minute, departure_hub, departure_place | INT, ENUM(AIRPORT, STATION, OTHER), VARCHAR(200), trống được | Giờ rời đi ngày cuối: dừng trước 2 giờ nếu ra sân bay, 30 phút nếu ra ga hoặc bến xe |
 | planned_at | DATETIME, trống được | Lần lập lộ trình gần nhất |
 | created_at, updated_at | DATETIME | |
 
@@ -183,11 +187,16 @@ Mỗi nhóm lập đúng một chuyến nên thông tin nhóm nằm luôn trong 
 | lodging_share | INT | Phần tiền phòng cả chuyến, ghi lúc lập lộ trình |
 | satisfaction | INT, trống được | Mức hài lòng (%) sau khi lập lộ trình |
 | ballot_sent_at | DATETIME, trống được | Thời điểm "Gửi phiếu"; sau đó phiếu không đổi được |
+| audience | ENUM(ADULT, STUDENT, CHILD, SENIOR) | Đối tượng vé, mặc định ADULT. Thêm ở migration `trip_setup` |
 | joined_at | DATETIME | Thứ tự vào nhóm cũng là thứ tự xếp phòng |
 
 ### `member_interests` · tạo ở A8
 
 Khóa chính (member_id, interest), cùng danh sách sở thích với `place_interests`. Lưu theo từng chuyến vì mỗi chuyến có thể chọn sở thích khác.
+
+### `trip_companions` · migration `trip_setup`
+
+id, trip_id → trips, member_id → trip_members (người dẫn theo), name VARCHAR(50), audience, age (0–17, chỉ với trẻ em), cascade theo cả hai khóa ngoại. Người đi cùng không có tài khoản (con nhỏ, bố mẹ); mỗi thành viên tối đa 10 người. Chỉ người thêm hoặc trưởng nhóm sửa và xóa được. Thuật toán chưa tính họ vào chi phí.
 
 ### `trip_lodgings` · tạo ở A8
 
@@ -222,11 +231,23 @@ Giá được chụp lại vì giá đối tác thay đổi, còn lộ trình đ
 
 ### `vote_options` · tạo ở A9
 
-id, trip_id → trips, place_id → places (unique theo cặp), added_by_id → trip_members (trống khi người thêm rời nhóm), created_at. Các địa điểm thành viên đưa vào bình chọn; điểm người dùng tự chọn khi tạo chuyến một mình cũng là lựa chọn ở đây, nên thuật toán luôn lập từ `vote_options` khi có.
+id, trip_id → trips, place_id → places (unique theo cặp), added_by_id → trip_members (trống khi người thêm rời nhóm), source ENUM(MEMBER, NEED, APP), must_visit BOOLEAN, created_at. Các địa điểm thành viên đưa vào bình chọn; điểm người dùng tự chọn khi tạo chuyến một mình cũng là lựa chọn ở đây, nên thuật toán luôn lập từ `vote_options` khi có. `source` cho biết điểm đến từ đâu (thành viên đề xuất, chọn từ mô tả nhu cầu, app gợi ý) để thẻ ghi rõ nguồn; `must_visit` là điểm chọn "Bắt buộc" từ mô tả nhu cầu, thuật toán coi như mọi thành viên đều muốn đi. Hai cột thêm ở migration `three_level_voting`.
 
 ### `votes` · tạo ở A9
 
-Khóa chính (option_id, member_id), created_at. Mỗi dòng là một thành viên tick đồng ý một địa điểm; điểm được tick có giá trị cao hơn với người đã tick.
+Khóa chính (option_id, member_id), value INT, created_at. `value` là +1 ("Muốn đi") hoặc −1 ("Không muốn"); không có dòng nghĩa là "Sao cũng được". Điểm xếp hạng = số muốn đi − số không muốn; bằng nhau thì nhiều muốn đi hơn, rồi ít không muốn hơn, rồi đề xuất sớm hơn. API không bao giờ trả ai chọn gì. Điểm có người muốn đi được cộng giá trị với chính người đó; điểm không ai muốn đi mà có người không muốn thì bị loại khi lập lộ trình (trừ điểm bắt buộc). Cột `value` thêm ở migration `three_level_voting`, các phiếu cũ thành +1.
+
+### `vote_option_proposers` · migration `three_level_voting`
+
+Khóa chính (option_id, member_id), cascade theo cả hai. Mọi người đã đề xuất cùng một điểm (một điểm chỉ có một dòng `vote_options` mỗi chuyến). Migration chép `added_by_id` của các điểm cũ sang đây.
+
+### `vote_comments` · migration `three_level_voting`
+
+id, option_id → vote_options, member_id → trip_members, text VARCHAR(500), created_at. "Góp ý" cho từng điểm; vẫn gửi được sau khi bình chọn đóng.
+
+### `trip_needs` · migration `trip_needs`
+
+id, trip_id → trips, member_id → trip_members, category ENUM(SCENIC, FOOD, FUN, CULTURE, SHOPPING, RELAX, EXPERIENCE, OTHER), text VARCHAR(200), time_hint VARCHAR(50) trống được, created_at. Mỗi dòng "Mô tả nhu cầu" của một thành viên (tối đa 20 dòng mỗi người). App tìm điểm theo nội dung trong thành phố của chuyến (Ăn uống, Vui chơi, Cảnh đẹp còn lọc theo loại Google); điểm chỉ vào chuyến khi người viết xác nhận, thành một dòng `vote_options` với source NEED. Sửa hoặc xóa dòng mô tả thì lộ trình bị xóa; điểm đã xác nhận vẫn giữ. `time_hint` mới chỉ để hiển thị, thuật toán chưa dùng.
 
 ### `stop_participants` · tạo ở A9
 

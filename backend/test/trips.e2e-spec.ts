@@ -298,6 +298,134 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     });
   });
 
+  describe('trip setup', () => {
+    it('stores transport, arrival and departure, and lets the owner change them', async () => {
+      const trip = await createTrip(owner, {
+        arrivalTime: '14:00',
+        arrivalPlace: 'Sân bay Đà Nẵng',
+      });
+      const created = await as(owner).get(`/trips/${trip.id}`).expect(200);
+      expect(created.body).toMatchObject({
+        transport: 'MOTORBIKE',
+        arrivalTime: '14:00',
+        arrivalPlace: 'Sân bay Đà Nẵng',
+        departureTime: null,
+        departureHub: null,
+        companions: [],
+      });
+      expect(created.body.members[0].audience).toBe('ADULT');
+
+      const updated = await as(owner)
+        .patch(`/trips/${trip.id}`, {
+          transport: 'CAR',
+          arrivalTime: null,
+          departureTime: '18:30',
+          departureHub: 'AIRPORT',
+        })
+        .expect(200);
+      expect(updated.body).toMatchObject({
+        transport: 'CAR',
+        arrivalTime: null,
+        arrivalPlace: 'Sân bay Đà Nẵng',
+        departureTime: '18:30',
+        departureHub: 'AIRPORT',
+      });
+
+      await as(owner)
+        .patch(`/trips/${trip.id}`, { transport: 'BOAT' })
+        .expect(400);
+    });
+
+    it('lets only the owner change the setup', async () => {
+      const group = await createGroup();
+      await as(friend)
+        .patch(`/trips/${group.id}`, { transport: 'WALK' })
+        .expect(403)
+        .expect((res) => expect(res.body.code).toBe('NOT_TRIP_OWNER'));
+    });
+
+    it('changes the daily window and the pause between visits', async () => {
+      const trip = await createTrip(owner);
+      const res = await as(owner)
+        .patch(`/trips/${trip.id}`, { dayStart: '09:00', gapMinutes: 15 })
+        .expect(200);
+      expect(res.body).toMatchObject({
+        dayStart: '09:00',
+        dayEnd: '21:00',
+        gapMinutes: 15,
+      });
+      await as(owner)
+        .patch(`/trips/${trip.id}`, { dayEnd: '08:30' })
+        .expect(400)
+        .expect((r) => expect(r.body.code).toBe('INVALID_TRIP_DATES'));
+    });
+
+    it('adds companions to the member who brings them', async () => {
+      const group = await createGroup();
+      await as(friend)
+        .patch(`/trips/${group.id}/me`, { audience: 'STUDENT' })
+        .expect(200);
+      const added = await as(friend)
+        .post(`/trips/${group.id}/companions`, {
+          name: 'Bé Na',
+          audience: 'CHILD',
+          age: 6,
+        })
+        .expect(201);
+      const me = added.body.members.find((m: { isMe: boolean }) => m.isMe);
+      expect(me.audience).toBe('STUDENT');
+      expect(added.body.companions).toEqual([
+        {
+          id: expect.any(Number),
+          memberId: me.memberId,
+          name: 'Bé Na',
+          audience: 'CHILD',
+          age: 6,
+        },
+      ]);
+      const id = added.body.companions[0].id as number;
+
+      // Another member cannot touch it; the owner can.
+      const third = await signUp(t, 'binh@example.com');
+      await as(third)
+        .post('/trips/join', {
+          inviteCode: group.inviteCode,
+          budget: 0,
+          interests: [],
+        })
+        .expect(201);
+      await as(third)
+        .patch(`/trips/${group.id}/companions/${id}`, { age: 7 })
+        .expect(404)
+        .expect((res) => expect(res.body.code).toBe('COMPANION_NOT_FOUND'));
+      await as(owner)
+        .patch(`/trips/${group.id}/companions/${id}`, { age: 7 })
+        .expect(200)
+        .expect((res) => expect(res.body.companions[0].age).toBe(7));
+      await as(friend)
+        .delete(`/trips/${group.id}/companions/${id}`)
+        .expect(204);
+      const after = await as(friend).get(`/trips/${group.id}`).expect(200);
+      expect(after.body.companions).toEqual([]);
+
+      await as(friend)
+        .post(`/trips/${group.id}/companions`, { name: '', audience: 'KID' })
+        .expect(400);
+    });
+
+    it('plans only after arrival and before departure', async () => {
+      const trip = await createTrip(owner, {
+        arrivalTime: '14:00',
+        departureTime: '12:00',
+        departureHub: 'STATION',
+      });
+      const res = await as(owner).post(`/trips/${trip.id}/plan`).expect(200);
+      const [first, last] = (res.body as Itinerary).days;
+      expect(first.stops.every((s) => s.time >= '14:15')).toBe(true);
+      expect(last.stops.every((s) => s.time < '11:30')).toBe(true);
+    });
+  });
+
   describe('groups', () => {
     it('joins by invite code, keeps budgets private and lets members leave', async () => {
       const group = await createGroup();
@@ -479,6 +607,264 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         })
         .expect(409)
         .expect((res) => expect(res.body.code).toBe('VOTING_CLOSED'));
+    });
+
+    it('ranks three-level votes and keeps who chose what private', async () => {
+      const group = await createGroup();
+      const museum = await idOf('cham-museum');
+      const beach = await idOf('my-khe-beach');
+      const base = `/trips/${group.id}/options`;
+      await as(friend).post(base, { placeId: museum }).expect(201);
+      const added = await as(owner).post(base, { placeId: beach }).expect(201);
+      const id = (placeId: number) =>
+        added.body.items.find((o: { placeId: number }) => o.placeId === placeId)
+          .id as number;
+
+      await as(friend)
+        .put(`${base}/${id(beach)}/vote`, { choice: 'MAYBE' })
+        .expect(400);
+      await as(friend)
+        .put(`${base}/${id(beach)}/vote`, { choice: 'NO' })
+        .expect(200);
+      const list = await as(owner)
+        .put(`${base}/${id(museum)}/vote`, { choice: 'NO' })
+        .expect(200);
+      expect(list.body.votingStatus).toBe('OPEN');
+      expect(list.body.items).toMatchObject([
+        // Both score 0; the museum came first.
+        {
+          placeId: museum,
+          wants: 1,
+          noes: 1,
+          score: 0,
+          rank: 1,
+          myChoice: 'NO',
+        },
+        {
+          placeId: beach,
+          wants: 1,
+          noes: 1,
+          rank: 2,
+          myChoice: 'WANT',
+          proposedBy: ['Duy Đức'],
+          source: 'MEMBER',
+          mustVisit: false,
+        },
+      ]);
+      expect(JSON.stringify(list.body)).not.toContain('memberId');
+
+      const neutral = await as(friend)
+        .put(`${base}/${id(beach)}/vote`, { choice: 'NEUTRAL' })
+        .expect(200);
+      expect(neutral.body.items[0]).toMatchObject({
+        placeId: beach,
+        noes: 0,
+        myChoice: 'NEUTRAL',
+      });
+
+      // Proposing a place someone else proposed adds you as a proposer; an existing choice stays.
+      const again = await as(owner).post(base, { placeId: museum }).expect(201);
+      expect(
+        again.body.items.find((o: { placeId: number }) => o.placeId === museum),
+      ).toMatchObject({ proposedBy: ['Duy Đức', 'Duy Đức'], myChoice: 'NO' });
+    });
+
+    it('takes comments, app suggestions, closes on planning and reopens', async () => {
+      const group = await createGroup();
+      const base = `/trips/${group.id}/options`;
+      const added = await as(friend)
+        .post(base, { placeId: await idOf('my-khe-beach') })
+        .expect(201);
+      const optionId = added.body.items[0].id as number;
+
+      await as(friend)
+        .post(`${base}/${optionId}/comments`, { text: '  Đi buổi sáng nhé ' })
+        .expect(201);
+      await as(friend)
+        .post(`${base}/${optionId}/comments`, { text: '' })
+        .expect(400);
+      const comments = await as(owner)
+        .get(`${base}/${optionId}/comments`)
+        .expect(200);
+      expect(comments.body).toMatchObject([
+        { author: 'Duy Đức', isMine: false, text: 'Đi buổi sáng nhé' },
+      ]);
+
+      await as(friend)
+        .post(`${base}/suggest`)
+        .expect(403)
+        .expect((res) => expect(res.body.code).toBe('NOT_TRIP_OWNER'));
+      const suggested = await as(owner).post(`${base}/suggest`).expect(200);
+      const apps = suggested.body.items.filter(
+        (o: { source: string }) => o.source === 'APP',
+      );
+      expect(apps.length).toBeGreaterThan(0);
+      expect(apps.length).toBeLessThanOrEqual(5);
+      expect(apps[0]).toMatchObject({ wants: 0, proposedBy: [] });
+      expect(
+        suggested.body.items.find((o: { id: number }) => o.id === optionId),
+      ).toMatchObject({ commentCount: 1 });
+
+      await as(owner).post(`/trips/${group.id}/plan`).expect(200);
+      const closed = await as(friend).get(base).expect(200);
+      expect(closed.body.votingStatus).toBe('CLOSED');
+      await as(friend)
+        .put(`${base}/${optionId}/vote`, { choice: 'NO' })
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('VOTING_CLOSED'));
+      await as(friend)
+        .post(`${base}/${optionId}/comments`, { text: 'Vẫn góp ý được' })
+        .expect(201);
+
+      await as(friend).post(`/trips/${group.id}/voting/open`).expect(403);
+      const reopened = await as(owner)
+        .post(`/trips/${group.id}/voting/open`, {
+          deadline: '2099-01-01T00:00:00Z',
+        })
+        .expect(200);
+      expect(reopened.body).toMatchObject({
+        votingStatus: 'OPEN',
+        ballotsSent: 0,
+      });
+      const detail = await as(owner).get(`/trips/${group.id}`).expect(200);
+      expect(detail.body).toMatchObject({
+        status: 'DRAFT',
+        votingStatus: 'OPEN',
+        voteDeadline: '2099-01-01T00:00:00.000Z',
+      });
+      await as(friend)
+        .put(`${base}/${optionId}/vote`, { choice: 'NO' })
+        .expect(200);
+    });
+
+    it('leaves out places that were only rejected', async () => {
+      const trip = await createTrip(owner, {
+        placeIds: [await idOf('cham-museum'), await idOf('my-khe-beach')],
+      });
+      const base = `/trips/${trip.id}/options`;
+      const list = await as(owner).get(base).expect(200);
+      const museum = list.body.items.find(
+        (o: { name: string }) => o.name === 'Bảo tàng Điêu khắc Chăm',
+      );
+      await as(owner)
+        .put(`${base}/${museum.id}/vote`, { choice: 'NO' })
+        .expect(200);
+      const planned = (
+        await as(owner).post(`/trips/${trip.id}/plan`).expect(200)
+      ).body as Itinerary;
+      const placeIds = stopsOf(planned).map((s) => s.placeId);
+      expect(placeIds).not.toContain(museum.placeId);
+    });
+  });
+
+  describe('needs', () => {
+    it('finds places for a need and adds only confirmed ones to voting', async () => {
+      const group = await createGroup();
+      const base = `/trips/${group.id}/needs`;
+
+      await as(friend)
+        .post(base, { category: 'DRINKS', text: 'cà phê' })
+        .expect(400);
+      const needs = await as(friend)
+        .post(base, {
+          category: 'FOOD',
+          text: ' mì   quảng ',
+          timeHint: 'buổi trưa',
+        })
+        .expect(201);
+      expect(needs.body).toMatchObject([
+        {
+          author: 'Duy Đức',
+          isMine: true,
+          category: 'FOOD',
+          text: 'mì quảng',
+          timeHint: 'buổi trưa',
+        },
+      ]);
+      const needId = needs.body[0].id as number;
+      const seen = await as(owner).get(base).expect(200);
+      expect(seen.body[0].isMine).toBe(false);
+
+      const cards = await as(friend)
+        .get(`${base}/${needId}/suggestions`)
+        .expect(200);
+      expect(cards.body.map((p: { name: string }) => p.name)).toEqual([
+        'Mì Quảng Bà Mua',
+      ]);
+      expect(cards.body[0]).not.toHaveProperty('price');
+      // Nothing is added before the member confirms.
+      expect(
+        (await as(friend).get(`/trips/${group.id}/options`)).body.items,
+      ).toEqual([]);
+
+      // Only the author confirms places for their need.
+      await as(owner)
+        .post(`${base}/${needId}/picks`, {
+          placeId: cards.body[0].id,
+          priority: 'MUST',
+        })
+        .expect(404)
+        .expect((res) => expect(res.body.code).toBe('NEED_NOT_FOUND'));
+      const picked = await as(friend)
+        .post(`${base}/${needId}/picks`, {
+          placeId: cards.body[0].id,
+          priority: 'MUST',
+        })
+        .expect(201);
+      expect(picked.body.items).toMatchObject([
+        {
+          name: 'Mì Quảng Bà Mua',
+          source: 'NEED',
+          mustVisit: true,
+          myChoice: 'WANT',
+        },
+      ]);
+      const again = await as(friend)
+        .get(`${base}/${needId}/suggestions`)
+        .expect(200);
+      expect(again.body).toEqual([]);
+
+      // Editing or removing a need: author or owner only; others get 404.
+      await as(owner)
+        .patch(`${base}/${needId}`, { timeHint: null })
+        .expect(200)
+        .expect((res) => expect(res.body[0].timeHint).toBeNull());
+      const other = await createTrip(owner);
+      await as(owner).delete(`/trips/${other.id}/needs/${needId}`).expect(404);
+      await as(friend).delete(`${base}/${needId}`).expect(204);
+      expect((await as(friend).get(base)).body).toEqual([]);
+      // The confirmed place stays.
+      expect(
+        (await as(friend).get(`/trips/${group.id}/options`)).body.items,
+      ).toHaveLength(1);
+    });
+
+    it('plans a must-visit place even when another member rejects it', async () => {
+      const trip = await createGroup();
+      const need = (
+        await as(friend)
+          .post(`/trips/${trip.id}/needs`, {
+            category: 'FUN',
+            text: 'bảo tàng',
+          })
+          .expect(201)
+      ).body[0];
+      const museum = await idOf('cham-museum');
+      const list = await as(friend)
+        .post(`/trips/${trip.id}/needs/${need.id}/picks`, {
+          placeId: museum,
+          priority: 'MUST',
+        })
+        .expect(201);
+      await as(owner)
+        .put(`/trips/${trip.id}/options/${list.body.items[0].id}/vote`, {
+          choice: 'NO',
+        })
+        .expect(200);
+      const planned = (
+        await as(owner).post(`/trips/${trip.id}/plan`).expect(200)
+      ).body as Itinerary;
+      expect(stopsOf(planned).map((s) => s.placeId)).toContain(museum);
     });
   });
 

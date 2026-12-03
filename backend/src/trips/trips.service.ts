@@ -3,8 +3,13 @@ import { randomInt } from 'node:crypto';
 import { AppError } from '../common/errors/app-error.js';
 import { ErrorCode } from '../common/errors/error-code.js';
 import {
+  MAX_COMPANIONS_PER_MEMBER,
   MAX_TRIP_DAYS,
+  type CompanionDto,
   type CreateTripDto,
+  type TripSetupDto,
+  type UpdateCompanionDto,
+  type UpdateTripDto,
   type JoinTripDto,
   type TripConstraintDto,
   type UpdateMembershipDto,
@@ -47,6 +52,28 @@ function newInviteCode(): string {
   ).join('');
 }
 
+/** Columns written from the setup fields; undefined keeps the stored value, null clears it. */
+function setupData(dto: TripSetupDto) {
+  const minutes = (time: string | null | undefined) =>
+    time === undefined ? undefined : time === null ? null : fromHhmm(time);
+  return {
+    transport: dto.transport,
+    arrivalMinute: minutes(dto.arrivalTime),
+    arrivalPlace: dto.arrivalPlace,
+    departureMinute: minutes(dto.departureTime),
+    departureHub: dto.departureHub,
+    departurePlace: dto.departurePlace,
+  };
+}
+
+function companionNotFound(): AppError {
+  return new AppError(
+    HttpStatus.NOT_FOUND,
+    ErrorCode.CompanionNotFound,
+    'No such companion in this trip',
+  );
+}
+
 function memberOf(trip: LoadedTrip, memberId: number) {
   const member = trip.members.find((m) => m.id === memberId);
   if (!member) {
@@ -68,116 +95,116 @@ export class TripsService {
     private readonly lodging: LodgingService,
   ) {}
   /** Owner only: adds a fixed event (hard constraint) and resets the plan. */
-    async addConstraint(
-      userId: number,
-      tripId: number,
-      dto: TripConstraintDto,
-    ): Promise<TripDetailResponse> {
-      const { trip } = await this.access.loadAsOwner(userId, tripId);
-      const days = daysInclusive(trip.startDate, trip.endDate);
-      if (dto.dayIndex > days) {
-        throw new AppError(
-          HttpStatus.BAD_REQUEST,
-          ErrorCode.InvalidTripDates,
-          `This trip lasts ${days} days`,
-        );
-      }
-      if (dto.endMinute <= dto.startMinute) {
-        throw new AppError(
-          HttpStatus.BAD_REQUEST,
-          ErrorCode.InvalidTripDates,
-          'Constraint endMinute must be after startMinute',
-        );
-      }
-      if (dto.placeId !== undefined) {
-        await this.places.assertExists(dto.placeId);
-      }
-      await this.prisma.$transaction(async (tx) => {
-        await tx.tripConstraint.create({
-          data: {
-            tripId,
-            title: dto.title,
-            dayIndex: dto.dayIndex,
-            startMinute: dto.startMinute,
-            endMinute: dto.endMinute,
-            placeId: dto.placeId ?? null,
-          },
-        });
-        await this.access.resetPlan(tx, tripId);
-      });
-      return this.detail(userId, tripId);
+  async addConstraint(
+    userId: number,
+    tripId: number,
+    dto: TripConstraintDto,
+  ): Promise<TripDetailResponse> {
+    const { trip } = await this.access.loadAsOwner(userId, tripId);
+    const days = daysInclusive(trip.startDate, trip.endDate);
+    if (dto.dayIndex > days) {
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.InvalidTripDates,
+        `This trip lasts ${days} days`,
+      );
     }
+    if (dto.endMinute <= dto.startMinute) {
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.InvalidTripDates,
+        'Constraint endMinute must be after startMinute',
+      );
+    }
+    if (dto.placeId !== undefined) {
+      await this.places.assertExists(dto.placeId);
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tripConstraint.create({
+        data: {
+          tripId,
+          title: dto.title,
+          dayIndex: dto.dayIndex,
+          startMinute: dto.startMinute,
+          endMinute: dto.endMinute,
+          placeId: dto.placeId ?? null,
+        },
+      });
+      await this.access.resetPlan(tx, tripId);
+    });
+    return this.detail(userId, tripId);
+  }
 
-    /** Owner only: updates a fixed event and resets the plan. */
-    async updateConstraint(
-      userId: number,
-      tripId: number,
-      constraintId: number,
-      dto: UpdateTripConstraintDto,
-    ): Promise<TripDetailResponse> {
-      const { trip } = await this.access.loadAsOwner(userId, tripId);
-      const existing = await this.prisma.tripConstraint.findFirst({
-        where: { id: constraintId, tripId },
-      });
-      if (!existing) {
-        throw new AppError(
-          HttpStatus.NOT_FOUND,
-          ErrorCode.InvalidTripDates,
-          'Fixed event not found in this trip',
-        );
-      }
-      const days = daysInclusive(trip.startDate, trip.endDate);
-      const nextDay = dto.dayIndex ?? existing.dayIndex;
-      const nextStart = dto.startMinute ?? existing.startMinute;
-      const nextEnd = dto.endMinute ?? existing.endMinute;
-      if (nextDay > days || nextEnd <= nextStart) {
-        throw new AppError(
-          HttpStatus.BAD_REQUEST,
-          ErrorCode.InvalidTripDates,
-          'Invalid fixed event day or time window',
-        );
-      }
-      if (dto.placeId !== undefined && dto.placeId !== null) {
-        await this.places.assertExists(dto.placeId);
-      }
-      await this.prisma.$transaction(async (tx) => {
-        await tx.tripConstraint.update({
-          where: { id: constraintId },
-          data: {
-            title: dto.title,
-            dayIndex: dto.dayIndex,
-            startMinute: dto.startMinute,
-            endMinute: dto.endMinute,
-            placeId: dto.placeId,
-          },
-        });
-        await this.access.resetPlan(tx, tripId);
-      });
-      return this.detail(userId, tripId);
+  /** Owner only: updates a fixed event and resets the plan. */
+  async updateConstraint(
+    userId: number,
+    tripId: number,
+    constraintId: number,
+    dto: UpdateTripConstraintDto,
+  ): Promise<TripDetailResponse> {
+    const { trip } = await this.access.loadAsOwner(userId, tripId);
+    const existing = await this.prisma.tripConstraint.findFirst({
+      where: { id: constraintId, tripId },
+    });
+    if (!existing) {
+      throw new AppError(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.InvalidTripDates,
+        'Fixed event not found in this trip',
+      );
     }
+    const days = daysInclusive(trip.startDate, trip.endDate);
+    const nextDay = dto.dayIndex ?? existing.dayIndex;
+    const nextStart = dto.startMinute ?? existing.startMinute;
+    const nextEnd = dto.endMinute ?? existing.endMinute;
+    if (nextDay > days || nextEnd <= nextStart) {
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.InvalidTripDates,
+        'Invalid fixed event day or time window',
+      );
+    }
+    if (dto.placeId !== undefined && dto.placeId !== null) {
+      await this.places.assertExists(dto.placeId);
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tripConstraint.update({
+        where: { id: constraintId },
+        data: {
+          title: dto.title,
+          dayIndex: dto.dayIndex,
+          startMinute: dto.startMinute,
+          endMinute: dto.endMinute,
+          placeId: dto.placeId,
+        },
+      });
+      await this.access.resetPlan(tx, tripId);
+    });
+    return this.detail(userId, tripId);
+  }
 
-    /** Owner only: removes a fixed event and resets the plan. */
-    async removeConstraint(
-      userId: number,
-      tripId: number,
-      constraintId: number,
-    ): Promise<void> {
-      await this.access.loadAsOwner(userId, tripId);
-      const existing = await this.prisma.tripConstraint.findFirst({
-        where: { id: constraintId, tripId },
-      });
-      if (!existing) {
-        throw new AppError(
-          HttpStatus.NOT_FOUND,
-          ErrorCode.InvalidTripDates,
-          'Fixed event not found in this trip',
-        );
-      }
-      await this.prisma.$transaction(async (tx) => {
-        await tx.tripConstraint.delete({ where: { id: constraintId } });
-        await this.access.resetPlan(tx, tripId);
-      });
+  /** Owner only: removes a fixed event and resets the plan. */
+  async removeConstraint(
+    userId: number,
+    tripId: number,
+    constraintId: number,
+  ): Promise<void> {
+    await this.access.loadAsOwner(userId, tripId);
+    const existing = await this.prisma.tripConstraint.findFirst({
+      where: { id: constraintId, tripId },
+    });
+    if (!existing) {
+      throw new AppError(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.InvalidTripDates,
+        'Fixed event not found in this trip',
+      );
     }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tripConstraint.delete({ where: { id: constraintId } });
+      await this.access.resetPlan(tx, tripId);
+    });
+  }
   async create(
     userId: number,
     dto: CreateTripDto,
@@ -215,6 +242,7 @@ export class TripsService {
               dayEndMinute,
               gapMinutes: dto.gapMinutes ?? 30,
               lodgingMode,
+              ...setupData(dto),
               inviteCode: dto.type === 'GROUP' ? newInviteCode() : null,
               voteDeadline: dto.voteDeadline
                 ? new Date(dto.voteDeadline)
@@ -241,31 +269,32 @@ export class TripsService {
                 placeId,
                 addedById: owner.id,
                 votes: { create: { memberId: owner.id } },
+                proposers: { create: { memberId: owner.id } },
               },
             });
           }
-      for (const constraint of dto.constraints ?? []) {
-                  if (constraint.placeId !== undefined) {
-                    await this.places.assertExists(constraint.placeId);
-                  }
-                  if (constraint.endMinute <= constraint.startMinute) {
-                    throw new AppError(
-                      HttpStatus.BAD_REQUEST,
-                      ErrorCode.InvalidTripDates,
-                      'Constraint endMinute must be after startMinute',
-                    );
-                  }
-                  await tx.tripConstraint.create({
-                    data: {
-                      tripId: created.id,
-                      title: constraint.title,
-                      dayIndex: constraint.dayIndex,
-                      startMinute: constraint.startMinute,
-                      endMinute: constraint.endMinute,
-                      placeId: constraint.placeId ?? null,
-                    },
-                  });
-                }
+          for (const constraint of dto.constraints ?? []) {
+            if (constraint.placeId !== undefined) {
+              await this.places.assertExists(constraint.placeId);
+            }
+            if (constraint.endMinute <= constraint.startMinute) {
+              throw new AppError(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.InvalidTripDates,
+                'Constraint endMinute must be after startMinute',
+              );
+            }
+            await tx.tripConstraint.create({
+              data: {
+                tripId: created.id,
+                title: constraint.title,
+                dayIndex: constraint.dayIndex,
+                startMinute: constraint.startMinute,
+                endMinute: constraint.endMinute,
+                placeId: constraint.placeId ?? null,
+              },
+            });
+          }
           return created;
         });
         return this.detail(userId, trip.id);
@@ -319,13 +348,30 @@ export class TripsService {
       dayEnd: toHhmm(trip.dayEndMinute),
       gapMinutes: trip.gapMinutes,
       lodgingMode: trip.lodgingMode,
+      transport: trip.transport,
+      arrivalTime:
+        trip.arrivalMinute === null ? null : toHhmm(trip.arrivalMinute),
+      arrivalPlace: trip.arrivalPlace,
+      departureTime:
+        trip.departureMinute === null ? null : toHhmm(trip.departureMinute),
+      departureHub: trip.departureHub,
+      departurePlace: trip.departurePlace,
+      companions: trip.companions.map((c) => ({
+        id: c.id,
+        memberId: c.memberId,
+        name: c.name,
+        audience: c.audience,
+        age: c.age,
+      })),
       inviteCode: trip.inviteCode,
       voteDeadline: trip.voteDeadline,
+      votingStatus: trip.votingStatus,
       lodging: await this.lodging.view(trip, me),
       members: trip.members.map((member) => ({
         memberId: member.id,
         fullName: member.user.fullName,
         role: member.role,
+        audience: member.audience,
         isMe: member.id === me.id,
         interests: inEnumOrder(member.interests.map((i) => i.interest)),
         budget: member.id === me.id ? member.budget : null,
@@ -387,10 +433,10 @@ export class TripsService {
   ): Promise<TripDetailResponse> {
     const { me } = await this.access.load(userId, tripId);
     await this.prisma.$transaction(async (tx) => {
-      if (dto.budget !== undefined) {
+      if (dto.budget !== undefined || dto.audience !== undefined) {
         await tx.tripMember.update({
           where: { id: me.id },
-          data: { budget: dto.budget },
+          data: { budget: dto.budget, audience: dto.audience },
         });
       }
       if (dto.interests !== undefined) {
@@ -405,6 +451,115 @@ export class TripsService {
       await this.access.resetPlan(tx, tripId);
     });
     return this.detail(userId, tripId);
+  }
+
+  /** Owner only: renames the trip or changes its setup; the trip has to be planned again. */
+  async update(
+    userId: number,
+    tripId: number,
+    dto: UpdateTripDto,
+  ): Promise<TripDetailResponse> {
+    const { trip } = await this.access.loadAsOwner(userId, tripId);
+    const dayStartMinute = fromHhmm(
+      dto.dayStart ?? toHhmm(trip.dayStartMinute),
+    );
+    const dayEndMinute = fromHhmm(dto.dayEnd ?? toHhmm(trip.dayEndMinute));
+    if (dayEndMinute <= dayStartMinute) {
+      throw new AppError(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.InvalidTripDates,
+        'dayEnd must be after dayStart',
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.trip.update({
+        where: { id: tripId },
+        data: {
+          name: dto.name,
+          ...setupData(dto),
+          dayStartMinute,
+          dayEndMinute,
+          gapMinutes: dto.gapMinutes,
+        },
+      });
+      await this.access.resetPlan(tx, tripId);
+    });
+    return this.detail(userId, tripId);
+  }
+
+  /** Adds someone without an account to your share of the trip. */
+  async addCompanion(
+    userId: number,
+    tripId: number,
+    dto: CompanionDto,
+  ): Promise<TripDetailResponse> {
+    const { trip, me } = await this.access.load(userId, tripId);
+    if (
+      trip.companions.filter((c) => c.memberId === me.id).length >=
+      MAX_COMPANIONS_PER_MEMBER
+    ) {
+      throw new AppError(
+        HttpStatus.CONFLICT,
+        ErrorCode.TooManyCompanions,
+        `At most ${MAX_COMPANIONS_PER_MEMBER} companions per member`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tripCompanion.create({
+        data: {
+          tripId,
+          memberId: me.id,
+          name: dto.name,
+          audience: dto.audience,
+          age: dto.age ?? null,
+        },
+      });
+      await this.access.resetPlan(tx, tripId);
+    });
+    return this.detail(userId, tripId);
+  }
+
+  /** The member who added a companion, or the owner, can change them. */
+  async updateCompanion(
+    userId: number,
+    tripId: number,
+    companionId: number,
+    dto: UpdateCompanionDto,
+  ): Promise<TripDetailResponse> {
+    await this.ownCompanion(userId, tripId, companionId);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tripCompanion.update({
+        where: { id: companionId },
+        data: { name: dto.name, audience: dto.audience, age: dto.age },
+      });
+      await this.access.resetPlan(tx, tripId);
+    });
+    return this.detail(userId, tripId);
+  }
+
+  async removeCompanion(
+    userId: number,
+    tripId: number,
+    companionId: number,
+  ): Promise<void> {
+    await this.ownCompanion(userId, tripId, companionId);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tripCompanion.delete({ where: { id: companionId } });
+      await this.access.resetPlan(tx, tripId);
+    });
+  }
+
+  /** Someone else's companion looks missing, like trips of other people. */
+  private async ownCompanion(
+    userId: number,
+    tripId: number,
+    companionId: number,
+  ): Promise<void> {
+    const { trip, me } = await this.access.load(userId, tripId);
+    const companion = trip.companions.find((c) => c.id === companionId);
+    if (!companion || (companion.memberId !== me.id && me.role !== 'OWNER')) {
+      throw companionNotFound();
+    }
   }
 
   async leave(userId: number, tripId: number): Promise<void> {

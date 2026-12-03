@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -57,8 +58,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.AvatarButton
+import com.tripfair.app.ui.components.ChipStyle
 import com.tripfair.app.ui.components.FillHeightScrollColumn
 import com.tripfair.app.ui.components.PrimaryButton
+import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairSwitch
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
@@ -93,6 +96,10 @@ fun CreateTripRoute(
         onDatesChange = viewModel::onDatesChange,
         onBudgetChange = viewModel::onBudgetChange,
         onLodgingChange = viewModel::onLodgingChange,
+        onTransportChange = viewModel::onTransportChange,
+        onArrivalChange = viewModel::onArrivalChange,
+        onDepartureChange = viewModel::onDepartureChange,
+        onDepartureHubChange = viewModel::onDepartureHubChange,
         onContinue = viewModel::submit,
     )
 }
@@ -112,6 +119,10 @@ fun CreateTripScreen(
     onDatesChange: (LocalDate, LocalDate) -> Unit,
     onBudgetChange: (String) -> Unit,
     onLodgingChange: (Boolean) -> Unit,
+    onTransportChange: (String) -> Unit,
+    onArrivalChange: (String) -> Unit,
+    onDepartureChange: (String) -> Unit,
+    onDepartureHubChange: (String) -> Unit,
     onContinue: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -204,6 +215,55 @@ fun CreateTripScreen(
                         color = colors.onSurfaceVariant,
                     )
                 }
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    CapsLabel(text = stringResource(R.string.trip_transport))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            "MOTORBIKE" to R.string.trip_transport_motorbike,
+                            "CAR" to R.string.trip_transport_car,
+                            "WALK" to R.string.trip_transport_walk,
+                        ).forEach { (mode, label) ->
+                            TripFairChip(text = stringResource(label), selected = state.transport == mode, onClick = { onTransportChange(mode) })
+                        }
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        TimeField(
+                            label = stringResource(R.string.trip_arrival),
+                            value = state.arrivalTime,
+                            onChange = onArrivalChange,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TimeField(
+                            label = stringResource(R.string.trip_departure),
+                            value = state.departureTime,
+                            onChange = onDepartureChange,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (state.departureTime.isNotBlank()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                "AIRPORT" to R.string.trip_hub_airport,
+                                "STATION" to R.string.trip_hub_station,
+                                "OTHER" to R.string.trip_hub_other,
+                            ).forEach { (hub, label) ->
+                                TripFairChip(
+                                    text = stringResource(label),
+                                    selected = state.departureHub == hub,
+                                    onClick = { onDepartureHubChange(hub) },
+                                    style = ChipStyle.Soft,
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = state.timeError?.let { stringResource(it) } ?: stringResource(R.string.trip_times_helper),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (state.timeError != null) colors.error else colors.onSurfaceVariant,
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -233,6 +293,33 @@ fun CreateTripScreen(
                     else -> R.string.trip_continue_plan
                 }
                 PrimaryButton(text = stringResource(label), onClick = onContinue, height = 52.dp, enabled = !state.loading)
+            }
+        }
+    }
+}
+
+/** "HH:mm" typed as digits; the colon is added after the hour. */
+@Composable
+private fun TimeField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Box(modifier = modifier) {
+        FormField(label = label, icon = R.drawable.ic_clock) { style ->
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) {
+                    Text(text = stringResource(R.string.trip_time_hint), style = style.copy(color = colors.onSurfaceVariant))
+                }
+                BasicTextField(
+                    value = TextFieldValue(value, selection = TextRange(value.length)),
+                    onValueChange = { new ->
+                        val digits = new.text.filter { it.isDigit() }.take(4)
+                        onChange(if (digits.length > 2) "${digits.take(2)}:${digits.drop(2)}" else digits)
+                    },
+                    singleLine = true,
+                    textStyle = style,
+                    cursorBrush = SolidColor(colors.primary),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -381,7 +468,8 @@ private fun CreateTripScreenPreview() {
                 budget = "2500000",
             ),
             onBack = {}, onProfile = {}, onGroupChange = {}, onCityChange = {}, onDatesChange = { _, _ -> },
-            onBudgetChange = {}, onLodgingChange = {}, onContinue = {},
+            onBudgetChange = {}, onLodgingChange = {}, onTransportChange = {}, onArrivalChange = {},
+            onDepartureChange = {}, onDepartureHubChange = {}, onContinue = {},
         )
     }
 }
@@ -393,7 +481,8 @@ private fun CreateSoloTripPreview() {
         CreateTripScreen(
             state = CreateTripUiState(group = false, datesError = R.string.trip_error_dates_missing),
             onBack = {}, onProfile = {}, onGroupChange = {}, onCityChange = {}, onDatesChange = { _, _ -> },
-            onBudgetChange = {}, onLodgingChange = {}, onContinue = {},
+            onBudgetChange = {}, onLodgingChange = {}, onTransportChange = {}, onArrivalChange = {},
+            onDepartureChange = {}, onDepartureHubChange = {}, onContinue = {},
         )
     }
 }

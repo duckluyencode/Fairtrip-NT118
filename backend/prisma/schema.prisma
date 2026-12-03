@@ -240,6 +240,28 @@ enum LodgingMode {
   SELF
 }
 
+/// How the group moves inside the city (QT-51); motorbike unless chosen.
+enum TransportMode {
+  MOTORBIKE
+  CAR
+  WALK
+}
+
+/// Where the group leaves the city from; sets how early the last day ends.
+enum TravelHub {
+  AIRPORT
+  STATION
+  OTHER
+}
+
+/// Who a ticket price applies to (Người lớn, Sinh viên, Trẻ em, Người cao tuổi).
+enum Audience {
+  ADULT
+  STUDENT
+  CHILD
+  SENIOR
+}
+
 enum TripRole {
   OWNER
   MEMBER
@@ -248,34 +270,46 @@ enum TripRole {
 /// A trip. A group trip is the group itself (one group plans one trip); a solo trip is a
 /// group of one, so both use the same planner.
 model Trip {
-  id             Int         @id @default(autoincrement())
-  ownerId        Int         @map("owner_id")
-  type           TripType
+  id              Int           @id @default(autoincrement())
+  ownerId         Int           @map("owner_id")
+  type            TripType
   /// Group name, e.g. "Nhóm Đà Nẵng".
-  name           String?     @db.VarChar(100)
-  city           String      @db.VarChar(100)
-  startDate      DateTime    @map("start_date") @db.Date
-  endDate        DateTime    @map("end_date") @db.Date
+  name            String?       @db.VarChar(100)
+  city            String        @db.VarChar(100)
+  startDate       DateTime      @map("start_date") @db.Date
+  endDate         DateTime      @map("end_date") @db.Date
   /// Daily window for visits, minutes after midnight.
-  dayStartMinute Int         @default(480) @map("day_start_minute")
-  dayEndMinute   Int         @default(1260) @map("day_end_minute")
+  dayStartMinute  Int           @default(480) @map("day_start_minute")
+  dayEndMinute    Int           @default(1260) @map("day_end_minute")
   /// Minimum pause between two visits ("thời gian giữa các lần đi chơi").
-  gapMinutes     Int         @default(30) @map("gap_minutes")
-  lodgingMode    LodgingMode @default(SELF) @map("lodging_mode")
-  status         TripStatus  @default(DRAFT)
+  gapMinutes      Int           @default(30) @map("gap_minutes")
+  lodgingMode     LodgingMode   @default(SELF) @map("lodging_mode")
+  transport       TransportMode @default(MOTORBIKE)
+  /// Arrival on the first day, minutes after midnight, and where (free text).
+  arrivalMinute   Int?          @map("arrival_minute")
+  arrivalPlace    String?       @map("arrival_place") @db.VarChar(200)
+  /// Departure on the last day, minutes after midnight.
+  departureMinute Int?          @map("departure_minute")
+  departureHub    TravelHub?    @map("departure_hub")
+  departurePlace  String?       @map("departure_place") @db.VarChar(200)
+  status          TripStatus    @default(DRAFT)
   /// Code friends type to join a group, e.g. DN1214.
-  inviteCode     String?     @unique @map("invite_code") @db.VarChar(8)
-  voteDeadline   DateTime?   @map("vote_deadline")
-  plannedAt      DateTime?   @map("planned_at")
-  createdAt      DateTime    @default(now()) @map("created_at")
-  updatedAt      DateTime    @updatedAt @map("updated_at")
+  inviteCode      String?       @unique @map("invite_code") @db.VarChar(8)
+  voteDeadline    DateTime?     @map("vote_deadline")
+  /// CLOSED once the owner plans the trip; reopening unlocks every ballot.
+  votingStatus    VotingStatus  @default(OPEN) @map("voting_status")
+  plannedAt       DateTime?     @map("planned_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
 
-  owner   User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  members TripMember[]
-  lodging TripLodging?
-  stops   TripStop[]
-  options VoteOption[]
+  owner       User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  members     TripMember[]
+  lodging     TripLodging?
+  stops       TripStop[]
+  options     VoteOption[]
   constraints TripConstraint[]
+  companions  TripCompanion[]
+  needs       TripNeed[]
 
   @@index([ownerId])
   @@map("trips")
@@ -301,6 +335,7 @@ model TripMember {
   tripId       Int       @map("trip_id")
   userId       Int       @map("user_id")
   role         TripRole  @default(MEMBER)
+  audience     Audience  @default(ADULT)
   /// Maximum the member wants to spend, VND. Only the member (and the planner) sees it.
   budget       Int       @default(0)
   /// The member's part of the room cost, set when the trip is planned.
@@ -310,16 +345,39 @@ model TripMember {
   ballotSentAt DateTime? @map("ballot_sent_at")
   joinedAt     DateTime  @default(now()) @map("joined_at")
 
-  trip         Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip         Trip                 @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   interests    MemberInterest[]
   stops        StopParticipant[]
   votes        Vote[]
   addedOptions VoteOption[]
+  proposals    VoteOptionProposer[]
+  voteComments VoteComment[]
+  needs        TripNeed[]
+  companions   TripCompanion[]
 
   @@unique([tripId, userId])
   @@index([userId])
   @@map("trip_members")
+}
+
+/// Someone without an account travelling with a member (e.g. a child); their
+/// costs count towards that member.
+model TripCompanion {
+  id       Int      @id @default(autoincrement())
+  tripId   Int      @map("trip_id")
+  memberId Int      @map("member_id")
+  name     String   @db.VarChar(50)
+  audience Audience
+  /// Only asked for children, for age-based tickets.
+  age      Int?
+
+  trip   Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([memberId])
+  @@map("trip_companions")
 }
 
 model MemberInterest {
@@ -402,10 +460,17 @@ model VoteOption {
   addedById Int?     @map("added_by_id")
   createdAt DateTime @default(now()) @map("created_at")
 
-  trip    Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  place   Place       @relation(fields: [placeId], references: [id])
-  addedBy TripMember? @relation(fields: [addedById], references: [id], onDelete: SetNull)
-  votes   Vote[]
+  trip      Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  place     Place          @relation(fields: [placeId], references: [id])
+  /// Where the proposal came from; each card says so.
+  source    ProposalSource @default(MEMBER)
+  /// Picked as "Bắt buộc" from a need; the planner places it first.
+  mustVisit Boolean        @default(false) @map("must_visit")
+
+  addedBy   TripMember?          @relation(fields: [addedById], references: [id], onDelete: SetNull)
+  votes     Vote[]
+  proposers VoteOptionProposer[]
+  comments  VoteComment[]
 
   @@unique([tripId, placeId])
   @@index([placeId])
@@ -413,10 +478,12 @@ model VoteOption {
   @@map("vote_options")
 }
 
-/// A member ticking "đồng ý" for an option.
+/// A member's choice for an option: +1 "Muốn đi" or -1 "Không muốn".
+/// No row means "Sao cũng được".
 model Vote {
   optionId  Int      @map("option_id")
   memberId  Int      @map("member_id")
+  value     Int      @default(1)
   createdAt DateTime @default(now()) @map("created_at")
 
   option VoteOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
@@ -429,6 +496,81 @@ model Vote {
 
 /// People to alert with the SOS button. Kept on the server so they survive a phone change;
 /// the Android app keeps a copy so SOS works offline.
+/// Kinds of "Mô tả nhu cầu"; the app searches places of this kind in the trip's city.
+enum NeedCategory {
+  SCENIC
+  FOOD
+  FUN
+  CULTURE
+  SHOPPING
+  RELAX
+  EXPERIENCE
+  OTHER
+}
+
+/// One line of "Mô tả nhu cầu", e.g. FOOD "bún chả cá" in the evening. Places found for
+/// it only join the trip (as vote options with source NEED) once the member confirms.
+model TripNeed {
+  id        Int          @id @default(autoincrement())
+  tripId    Int          @map("trip_id")
+  memberId  Int          @map("member_id")
+  category  NeedCategory
+  text      String       @db.VarChar(200)
+  /// Free text such as "buổi tối" or "sáng ngày 2"; shown, not used by the planner yet.
+  timeHint  String?      @map("time_hint") @db.VarChar(50)
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  trip   Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([memberId])
+  @@map("trip_needs")
+}
+
+enum VotingStatus {
+  OPEN
+  CLOSED
+}
+
+enum ProposalSource {
+  /// A member proposed it in the voting screen.
+  MEMBER
+  /// Picked from a member's need ("Mô tả nhu cầu").
+  NEED
+  /// Suggested by the app from the city's popular places.
+  APP
+}
+
+/// Everyone who proposed the same place; a place is proposed only once per trip.
+model VoteOptionProposer {
+  optionId Int @map("option_id")
+  memberId Int @map("member_id")
+
+  option VoteOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, memberId])
+  @@index([memberId])
+  @@map("vote_option_proposers")
+}
+
+/// "Góp ý" on a proposal; allowed even after voting closed.
+model VoteComment {
+  id        Int      @id @default(autoincrement())
+  optionId  Int      @map("option_id")
+  memberId  Int      @map("member_id")
+  text      String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  option VoteOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([optionId, createdAt])
+  @@index([memberId])
+  @@map("vote_comments")
+}
+
 model EmergencyContact {
   id          Int      @id @default(autoincrement())
   userId      Int      @map("user_id")

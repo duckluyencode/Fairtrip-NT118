@@ -69,7 +69,7 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
     private fun validate(): Boolean {
         state = state.copy(
             fullNameError = if (state.fullName.isBlank()) R.string.auth_error_name_required else null,
-            contactError = contactError(state.contact),
+            contactError = emailError(state.contact),
             passwordError = newPasswordError(state.password),
             confirmPasswordError = confirmPasswordError(state.password, state.confirmPassword),
             termsError = if (state.acceptedTerms) null else R.string.auth_error_terms_required,

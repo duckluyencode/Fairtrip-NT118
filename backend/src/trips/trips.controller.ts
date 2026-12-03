@@ -15,33 +15,48 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../auth/auth.decorators.js';
+import { PlaceSummary } from '../places/dto/place.response.js';
 import {
   AddOptionDto,
   ChooseLodgingDto,
+  CompanionDto,
   CreateTripDto,
   JoinTripDto,
+  NeedDto,
+  OpenVotingDto,
+  PickNeedPlaceDto,
   TransferOwnershipDto,
   TripConstraintDto,
+  UpdateCompanionDto,
   UpdateItineraryDto,
   UpdateMembershipDto,
+  UpdateNeedDto,
   UpdateTripConstraintDto,
+  UpdateTripDto,
+  VoteCommentDto,
+  VoteDto,
 } from './dto/trip.dto.js';
 import { LodgingOptionsQuery } from './dto/trip.query.js';
 import {
   ItineraryResponse,
   LodgingOptionResponse,
   TripDetailResponse,
+  TripNeedResponse,
   TripSummaryResponse,
+  VoteCommentResponse,
   VoteOptionList,
 } from './dto/trip.response.js';
 import { ItineraryService } from './itinerary.service.js';
 import { LodgingService } from './lodging.service.js';
+import { NeedsService } from './needs.service.js';
 import { PlanningService } from './planning.service.js';
 import { TripsService } from './trips.service.js';
 import { VotesService } from './votes.service.js';
 
 // Planning and hotel suggestions make several billed Google calls each.
 const GOOGLE_HEAVY_PER_MINUTE = 10;
+// One Text Search each, like the search screen.
+const SEARCH_PER_MINUTE = 60;
 
 @ApiTags('trips')
 @ApiBearerAuth()
@@ -51,6 +66,7 @@ export class TripsController {
     private readonly trips: TripsService,
     private readonly lodging: LodgingService,
     private readonly votes: VotesService,
+    private readonly needs: NeedsService,
     private readonly planning: PlanningService,
     private readonly itinerary: ItineraryService,
   ) {}
@@ -138,6 +154,47 @@ export class TripsController {
     return this.trips.transferOwnership(me.id, id, dto.memberId);
   }
 
+  /** Owner only: name, transport, arrival and departure. The trip has to be planned again. */
+  @Patch(':id')
+  update(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTripDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.update(me.id, id, dto);
+  }
+
+  /** Adds someone without an account (e.g. a child) whose costs count towards you. */
+  @Post(':id/companions')
+  addCompanion(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CompanionDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.addCompanion(me.id, id, dto);
+  }
+
+  /** The member who added the companion, or the owner. */
+  @Patch(':id/companions/:companionId')
+  updateCompanion(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('companionId', ParseIntPipe) companionId: number,
+    @Body() dto: UpdateCompanionDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.updateCompanion(me.id, id, companionId, dto);
+  }
+
+  @Delete(':id/companions/:companionId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeCompanion(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('companionId', ParseIntPipe) companionId: number,
+  ): Promise<void> {
+    return this.trips.removeCompanion(me.id, id, companionId);
+  }
+
   /** Owner only, groups only: replaces the invite code; the old one stops working. */
   @Post(':id/invite-code')
   @HttpCode(HttpStatus.OK)
@@ -149,36 +206,36 @@ export class TripsController {
   }
 
   /** Owner only: adds a fixed event (hard time constraint) to the trip. */
-    @Post(':id/constraints')
-    addConstraint(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) id: number,
-      @Body() dto: TripConstraintDto,
-    ): Promise<TripDetailResponse> {
-      return this.trips.addConstraint(me.id, id, dto);
-    }
+  @Post(':id/constraints')
+  addConstraint(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: TripConstraintDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.addConstraint(me.id, id, dto);
+  }
 
-    /** Owner only: updates a fixed event's title, day, or time window. */
-    @Patch(':id/constraints/:constraintId')
-    updateConstraint(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) id: number,
-      @Param('constraintId', ParseIntPipe) constraintId: number,
-      @Body() dto: UpdateTripConstraintDto,
-    ): Promise<TripDetailResponse> {
-      return this.trips.updateConstraint(me.id, id, constraintId, dto);
-    }
+  /** Owner only: updates a fixed event's title, day, or time window. */
+  @Patch(':id/constraints/:constraintId')
+  updateConstraint(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('constraintId', ParseIntPipe) constraintId: number,
+    @Body() dto: UpdateTripConstraintDto,
+  ): Promise<TripDetailResponse> {
+    return this.trips.updateConstraint(me.id, id, constraintId, dto);
+  }
 
-    /** Owner only: deletes a fixed event from the trip. */
-    @Delete(':id/constraints/:constraintId')
-    @HttpCode(HttpStatus.NO_CONTENT)
-    removeConstraint(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) id: number,
-      @Param('constraintId', ParseIntPipe) constraintId: number,
-    ): Promise<void> {
-      return this.trips.removeConstraint(me.id, id, constraintId);
-    }
+  /** Owner only: deletes a fixed event from the trip. */
+  @Delete(':id/constraints/:constraintId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeConstraint(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('constraintId', ParseIntPipe) constraintId: number,
+  ): Promise<void> {
+    return this.trips.removeConstraint(me.id, id, constraintId);
+  }
 
   /** Three hotels everyone can afford: CHEAPEST, BALANCED and NEAREST. */
   @Get(':id/lodging/options')
@@ -230,23 +287,128 @@ export class TripsController {
     return this.votes.remove(me.id, id, optionId);
   }
 
-  /** "Đồng ý" with an option. */
+  /** "Muốn đi", "Sao cũng được" or "Không muốn"; without a body it means "Muốn đi". */
   @Put(':id/options/:optionId/vote')
   vote(
     @CurrentUser() me: AuthUser,
     @Param('id', ParseIntPipe) id: number,
     @Param('optionId', ParseIntPipe) optionId: number,
+    @Body() dto: VoteDto,
   ): Promise<VoteOptionList> {
-    return this.votes.setVote(me.id, id, optionId, true);
+    return this.votes.setVote(me.id, id, optionId, dto.choice ?? 'WANT');
   }
 
+  /** Same as choosing "Sao cũng được". */
   @Delete(':id/options/:optionId/vote')
   unvote(
     @CurrentUser() me: AuthUser,
     @Param('id', ParseIntPipe) id: number,
     @Param('optionId', ParseIntPipe) optionId: number,
   ): Promise<VoteOptionList> {
-    return this.votes.setVote(me.id, id, optionId, false);
+    return this.votes.setVote(me.id, id, optionId, 'NEUTRAL');
+  }
+
+  @Get(':id/options/:optionId/comments')
+  comments(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('optionId', ParseIntPipe) optionId: number,
+  ): Promise<VoteCommentResponse[]> {
+    return this.votes.comments(me.id, id, optionId);
+  }
+
+  /** "Góp ý": allowed even after voting closed. */
+  @Post(':id/options/:optionId/comments')
+  addComment(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('optionId', ParseIntPipe) optionId: number,
+    @Body() dto: VoteCommentDto,
+  ): Promise<VoteCommentResponse[]> {
+    return this.votes.addComment(me.id, id, optionId, dto.text);
+  }
+
+  /** Owner: adds up to five popular places of the city as app suggestions. */
+  @Post(':id/options/suggest')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: GOOGLE_HEAVY_PER_MINUTE, ttl: 60_000 } })
+  suggestOptions(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<VoteOptionList> {
+    return this.votes.suggest(me.id, id);
+  }
+
+  /** "Mô tả nhu cầu" of every member, oldest first. */
+  @Get(':id/needs')
+  listNeeds(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<TripNeedResponse[]> {
+    return this.needs.list(me.id, id);
+  }
+
+  @Post(':id/needs')
+  addNeed(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: NeedDto,
+  ): Promise<TripNeedResponse[]> {
+    return this.needs.add(me.id, id, dto);
+  }
+
+  /** The author or the owner; the itinerary has to be planned again. */
+  @Patch(':id/needs/:needId')
+  updateNeed(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+    @Body() dto: UpdateNeedDto,
+  ): Promise<TripNeedResponse[]> {
+    return this.needs.update(me.id, id, needId, dto);
+  }
+
+  @Delete(':id/needs/:needId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeNeed(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+  ): Promise<void> {
+    return this.needs.remove(me.id, id, needId);
+  }
+
+  /** Up to five places for the need in the trip's city (no prices, like other lists). */
+  @Get(':id/needs/:needId/suggestions')
+  @Throttle({ default: { limit: SEARCH_PER_MINUTE, ttl: 60_000 } })
+  needSuggestions(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+  ): Promise<PlaceSummary[]> {
+    return this.needs.suggestions(me.id, id, needId);
+  }
+
+  /** The author confirms a place: "Bắt buộc" (MUST) or "Muốn đi" (WANT). */
+  @Post(':id/needs/:needId/picks')
+  pickNeedPlace(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('needId', ParseIntPipe) needId: number,
+    @Body() dto: PickNeedPlaceDto,
+  ): Promise<VoteOptionList> {
+    return this.needs.pick(me.id, id, needId, dto);
+  }
+
+  /** Owner: opens voting again with a new deadline; every ballot is unlocked. */
+  @Post(':id/voting/open')
+  @HttpCode(HttpStatus.OK)
+  openVoting(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: OpenVotingDto,
+  ): Promise<VoteOptionList> {
+    return this.votes.open(me.id, id, dto.deadline);
   }
 
   /** "Gửi phiếu": your votes become final. */

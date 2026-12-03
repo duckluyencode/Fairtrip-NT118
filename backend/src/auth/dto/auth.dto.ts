@@ -7,7 +7,7 @@ import {
 } from 'class-validator';
 import { TrimSpaces } from '../../common/validation/trim-spaces.js';
 import { OtpPurpose } from '../../generated/prisma/enums.js';
-import { IsContact } from '../contact.js';
+import { IsContact, IsEmailContact } from '../contact.js';
 import { IsPassword } from '../password.js';
 
 export class RegisterDto {
@@ -17,8 +17,8 @@ export class RegisterDto {
   @MaxLength(100)
   fullName: string;
 
-  /** Email or Vietnamese mobile number, e.g. 0905128846. */
-  @IsContact()
+  /** Email address; the verification code is sent there. */
+  @IsEmailContact()
   contact: string;
 
   /** At least 8 characters with letters and digits. */
@@ -62,7 +62,8 @@ export class GoogleSignInDto {
 }
 
 export class ForgotPasswordDto {
-  @IsContact()
+  /** Email of the account; the reset code is sent there. */
+  @IsEmailContact()
   contact: string;
 }
 

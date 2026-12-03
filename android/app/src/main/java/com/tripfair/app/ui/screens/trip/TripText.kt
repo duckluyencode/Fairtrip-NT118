@@ -61,6 +61,8 @@ fun tripErrorMessage(error: ApiError): Int = when (error.code) {
     "OPTION_NOT_FOUND" -> R.string.trip_error_option_not_found
     "VOTING_CLOSED" -> R.string.trip_error_voting_closed
     "BALLOT_ALREADY_SENT" -> R.string.trip_error_ballot_sent
+    "NEED_NOT_FOUND" -> R.string.trip_error_need_not_found
+    "TOO_MANY_NEEDS" -> R.string.trip_error_too_many_needs
     "NO_PLACES_TO_PLAN" -> R.string.trip_error_no_places
     "INVALID_ITINERARY" -> R.string.trip_error_invalid_itinerary
     "ITINERARY_NOT_READY" -> R.string.trip_error_itinerary_not_ready

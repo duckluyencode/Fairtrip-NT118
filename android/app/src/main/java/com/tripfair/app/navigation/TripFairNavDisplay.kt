@@ -40,6 +40,7 @@ import com.tripfair.app.ui.screens.group.CreateGroupRoute
 import com.tripfair.app.ui.screens.group.CreateOrJoinGroupScreen
 import com.tripfair.app.ui.screens.group.EditBudgetRoute
 import com.tripfair.app.ui.screens.group.GroupPlanRoute
+import com.tripfair.app.ui.screens.trip.TripSettingsRoute
 import com.tripfair.app.ui.screens.group.TripsRoute
 import com.tripfair.app.ui.screens.group.TripsViewModel
 import com.tripfair.app.ui.screens.group.InviteFriendsRoute
@@ -72,6 +73,7 @@ import com.tripfair.app.ui.screens.trip.OptimizationResultRoute
 import com.tripfair.app.ui.screens.trip.OptimizingRoute
 import com.tripfair.app.ui.screens.vote.AddToVoteRoute
 import com.tripfair.app.ui.screens.vote.BallotRoute
+import com.tripfair.app.ui.screens.vote.NeedsRoute
 import com.tripfair.app.ui.screens.vote.VoteListRoute
 
 /** Screens reachable without an account; the others need a signed-in session. */
@@ -376,7 +378,18 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onInvite = { backStack.add(InviteFriends(route.tripId)) },
                     onEditBudget = { backStack.add(EditBudget(route.tripId)) },
                     onStartVote = { backStack.add(VoteList(route.tripId)) },
+                    onNeeds = { backStack.add(Needs(route.tripId)) },
                     onViewResult = { backStack.add(OptimizationResult(route.tripId)) },
+                    onRemoved = { selectTab(MainTab.Trips) },
+                    onSettings = { backStack.add(TripSettings(route.tripId)) },
+                )
+            }
+            entry<TripSettings> { route ->
+                TripSettingsRoute(
+                    tripId = route.tripId,
+                    onBack = { backStack.goBack() },
+                    onNeeds = { backStack.add(Needs(route.tripId)) },
+                    onEditBudget = { backStack.add(EditBudget(route.tripId)) },
                     onRemoved = { selectTab(MainTab.Trips) },
                 )
             }
@@ -411,6 +424,9 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
             }
             entry<Ballot> { route ->
                 BallotRoute(tripId = route.tripId, onBack = { backStack.goBack() }, onAddPlace = { backStack.add(Search) })
+            }
+            entry<Needs> { route ->
+                NeedsRoute(tripId = route.tripId, onBack = { backStack.goBack() })
             }
 
             // 05 Trip & optimization, 10 Solo trip & lodging
@@ -463,6 +479,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onPlace = { backStack.add(PlaceDetail(it)) },
                     onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
                     onDeleted = { selectTab(MainTab.Trips) },
+                    onSettings = { backStack.add(TripSettings(route.tripId)) },
                 )
             }
             entry<ItineraryEditor> { route ->

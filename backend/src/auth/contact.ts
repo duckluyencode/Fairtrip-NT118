@@ -39,6 +39,24 @@ export function contactWhere(contact: Contact) {
     : { phone: contact.value };
 }
 
+/** DTO rule for sign-up and password reset: codes are only sent by email (QT-56). */
+export function IsEmailContact(options?: ValidationOptions): PropertyDecorator {
+  return ValidateBy(
+    {
+      name: 'isEmailContact',
+      validator: {
+        validate: (value) =>
+          typeof value === 'string' && parseContact(value)?.kind === 'email',
+        defaultMessage: buildMessage(
+          (each) => `${each}$property must be an email`,
+          options,
+        ),
+      },
+    },
+    options,
+  );
+}
+
 /** DTO rule: an email or a Vietnamese mobile number. */
 export function IsContact(options?: ValidationOptions): PropertyDecorator {
   return ValidateBy(
