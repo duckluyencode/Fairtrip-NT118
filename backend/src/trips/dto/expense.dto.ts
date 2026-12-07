@@ -74,3 +74,8 @@ export class CreateExpenseDto {
   @Type(() => ExpenseShareDto)
   shares?: ExpenseShareDto[];
 }
+export class SettlementCutoffDto {
+  @IsISO8601({ strict: true })
+  @Matches(/T.*(?:Z|[+-]\d{2}:\d{2})$/)
+  cutoffAt!: string;
+}

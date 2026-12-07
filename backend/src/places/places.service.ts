@@ -440,6 +440,20 @@ export class PlacesService {
   }
 
   /** Throws PLACE_NOT_FOUND unless the place exists. */
+  async submitPriceFeedback(
+    userId: number,
+    placeId: number,
+    feedback:
+      | { kind: 'UPDATE'; amountPerPerson: number }
+      | { kind: 'REPORT'; reason: string },
+  ) {
+    await this.assertExists(placeId);
+    return this.prisma.placePriceFeedback.create({
+      data: { userId, placeId, ...feedback },
+      select: { id: true },
+    });
+  }
+
   async assertExists(id: number): Promise<Place> {
     const place = await this.prisma.place.findUnique({ where: { id } });
     if (!place) {

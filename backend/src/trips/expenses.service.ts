@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { calculateTransfers } from './settlement-calculation.js';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateExpenseDto } from './dto/expense.dto.js';
 import { TripAccess } from './trip-access.js';
@@ -25,7 +31,9 @@ export class ExpensesService {
     const tripMemberIds = new Set(trip.members.map((member) => member.id));
 
     if (!tripMemberIds.has(dto.payerMemberId)) {
-      throw new BadRequestException('Người ứng tiền phải là thành viên chuyến đi');
+      throw new BadRequestException(
+        'Người ứng tiền phải là thành viên chuyến đi',
+      );
     }
 
     const equalSplit = dto.splitMode === 'EQUAL';
@@ -86,5 +94,81 @@ export class ExpensesService {
       },
       include: { shares: true },
     });
+  }
+
+  async settlements(userId: number, tripId: number) {
+    await this.access.load(userId, tripId);
+    return this.prisma.tripSettlement.findMany({
+      where: { tripId },
+      orderBy: { id: 'desc' },
+      include: { transfers: { orderBy: { id: 'asc' } } },
+    });
+  }
+
+  async settle(userId: number, tripId: number, cutoff: string) {
+    await this.access.load(userId, tripId);
+    const cutoffAt = new Date(cutoff);
+    if (
+      !Number.isFinite(cutoffAt.getTime()) ||
+      cutoffAt.getTime() > Date.now()
+    ) {
+      throw new BadRequestException(
+        'Mốc chốt phải là thời điểm hiện tại hoặc trước đó',
+      );
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const expenses = await tx.tripExpense.findMany({
+        where: { tripId, settlementId: null, occurredAt: { lte: cutoffAt } },
+        include: { shares: true },
+      });
+      if (expenses.length === 0) {
+        throw new BadRequestException('Chưa có khoản chi đến mốc đã chọn');
+      }
+      const transfers = calculateTransfers(expenses);
+      if (transfers.some(({ amount }) => amount > 2_147_483_647)) {
+        throw new BadRequestException('Số tiền chuyển vượt giới hạn');
+      }
+      const settlement = await tx.tripSettlement.create({
+        data: { tripId, cutoffAt, transfers: { create: transfers } },
+        include: { transfers: { orderBy: { id: 'asc' } } },
+      });
+      const claimed = await tx.tripExpense.updateMany({
+        where: {
+          tripId,
+          settlementId: null,
+          id: { in: expenses.map(({ id }) => id) },
+        },
+        data: { settlementId: settlement.id },
+      });
+      if (claimed.count !== expenses.length) {
+        throw new ConflictException('Khoản chi vừa được chốt. Hãy tải lại.');
+      }
+      return settlement;
+    });
+  }
+
+  async markPaid(
+    userId: number,
+    tripId: number,
+    settlementId: number,
+    transferId: number,
+  ) {
+    const { me } = await this.access.load(userId, tripId);
+    const where = {
+      id: transferId,
+      settlementId,
+      settlement: { tripId },
+      fromMemberId: me.id,
+    };
+    await this.prisma.tripSettlementTransfer.updateMany({
+      where: { ...where, paidAt: null },
+      data: { paidAt: new Date() },
+    });
+    const transfer = await this.prisma.tripSettlementTransfer.findFirst({
+      where,
+    });
+    if (!transfer)
+      throw new NotFoundException('Không tìm thấy giao dịch của bạn');
+    return transfer;
   }
 }

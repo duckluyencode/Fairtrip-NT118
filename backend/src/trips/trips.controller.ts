@@ -53,7 +53,7 @@ import { NeedsService } from './needs.service.js';
 import { PlanningService } from './planning.service.js';
 import { TripsService } from './trips.service.js';
 import { VotesService } from './votes.service.js';
-import { CreateExpenseDto } from './dto/expense.dto.js';
+import { CreateExpenseDto, SettlementCutoffDto } from './dto/expense.dto.js';
 import { ExpensesService } from './expenses.service.js';
 import { StopParticipationDto } from './dto/stop-participation.dto.js';
 
@@ -469,35 +469,61 @@ export class TripsController {
     await this.planning.design(me.id, id, dto);
     return this.itinerary.view(me.id, id);
   }
-    @Get(':id/expenses')
-    listExpenses(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) tripId: number,
-    ) {
-      return this.expenses.list(me.id, tripId);
-    }
+  @Get(':id/expenses')
+  listExpenses(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) tripId: number,
+  ) {
+    return this.expenses.list(me.id, tripId);
+  }
 
-    @Post(':id/expenses')
-    createExpense(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) tripId: number,
-      @Body() dto: CreateExpenseDto,
-    ) {
-      return this.expenses.create(me.id, tripId, dto);
+  @Post(':id/expenses')
+  createExpense(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) tripId: number,
+    @Body() dto: CreateExpenseDto,
+  ) {
+    return this.expenses.create(me.id, tripId, dto);
+  }
+  @Patch(':id/stops/:stopId/me')
+  setStopParticipation(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) tripId: number,
+    @Param('stopId', ParseIntPipe) stopId: number,
+    @Body() dto: StopParticipationDto,
+  ) {
+    return this.itinerary.setParticipation(
+      me.id,
+      tripId,
+      stopId,
+      dto.participates,
+    );
+  }
 
-    }
-    @Patch(':id/stops/:stopId/me')
-    setStopParticipation(
-      @CurrentUser() me: AuthUser,
-      @Param('id', ParseIntPipe) tripId: number,
-      @Param('stopId', ParseIntPipe) stopId: number,
-      @Body() dto: StopParticipationDto,
-    ) {
-      return this.itinerary.setParticipation(
-        me.id,
-        tripId,
-        stopId,
-        dto.participates,
-      );
-    }
+  @Get(':id/settlements')
+  settlements(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.expenses.settlements(me.id, id);
+  }
+
+  @Post(':id/settlements')
+  settle(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SettlementCutoffDto,
+  ) {
+    return this.expenses.settle(me.id, id, dto.cutoffAt);
+  }
+
+  @Patch(':id/settlements/:settlementId/transfers/:transferId/paid')
+  markPaid(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('settlementId', ParseIntPipe) settlementId: number,
+    @Param('transferId', ParseIntPipe) transferId: number,
+  ) {
+    return this.expenses.markPaid(me.id, id, settlementId, transferId);
+  }
 }

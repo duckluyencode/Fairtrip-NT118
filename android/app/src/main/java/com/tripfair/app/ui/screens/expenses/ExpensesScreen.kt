@@ -1,5 +1,7 @@
 package com.tripfair.app.ui.screens.expenses
 
+import androidx.compose.ui.res.stringResource
+import com.tripfair.app.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import com.tripfair.app.data.trips.TripMemberDto
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
+import com.tripfair.app.ui.components.PriceFeedbackDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +34,7 @@ import androidx.compose.runtime.setValue
 fun ExpensesRoute(
     tripId: Int,
     members: List<TripMemberDto>,
+    places: Map<Int, String>,
     onBack: () -> Unit,
     viewModel: ExpensesViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
@@ -38,6 +42,8 @@ fun ExpensesRoute(
     LaunchedEffect(tripId) {
         viewModel.load(tripId)
     }
+    var showSettlements by rememberSaveable(tripId) { mutableStateOf(false) }
+    var sharingPlaceId by rememberSaveable(tripId) { mutableStateOf<Int?>(null) }
     var addingExpense by rememberSaveable(tripId) { mutableStateOf(false) }
 
     LaunchedEffect(viewModel.saved) {
@@ -50,12 +56,25 @@ fun ExpensesRoute(
     if (addingExpense) {
         AddExpenseScreen(
             members = members,
+            places = places,
             saving = viewModel.saving,
             saveFailed = viewModel.saveFailed,
             onBack = { addingExpense = false },
             onSave = { request -> viewModel.createExpense(tripId, request) },
         )
         return
+    }
+    if (showSettlements) {
+        SettlementScreen(tripId, members, onBack = { showSettlements = false }, viewModel = viewModel)
+        return
+    }
+
+    sharingPlaceId?.let { placeId ->
+        PriceFeedbackDialog(
+            title = stringResource(R.string.expense_share_price_title),
+            onDismiss = { sharingPlaceId = null },
+            onSubmit = { viewModel.sharePrice(placeId, it.toLong()) },
+        )
     }
     val namesById = members.associate { it.memberId to it.fullName }
 
@@ -78,6 +97,7 @@ fun ExpensesRoute(
             ) {
                 Text("Thêm khoản chi")
             }
+            TextButton(onClick = { showSettlements = true }) { Text(stringResource(R.string.settlement_title)) }
             when {
                 viewModel.loading -> CircularProgressIndicator()
                 viewModel.loadFailed -> {
@@ -101,8 +121,16 @@ fun ExpensesRoute(
                             )
                             Text(formatVnd(expense.amount))
                             Text("Người ứng: $payer")
+                            Text(formatExpenseTime(expense.occurredAt))
                             if (expense.source == "ESTIMATED") {
                                 Text("Chi phí ước tính")
+                            }
+                            if (expense.settlementId != null) Text(stringResource(R.string.expense_settled))
+                            val placeId = expense.placeId
+                            if (placeId != null && expense.source == "MANUAL") {
+                                TextButton(onClick = { sharingPlaceId = placeId }) {
+                                    Text(stringResource(R.string.expense_share_price))
+                                }
                             }
                             HorizontalDivider()
                         }

@@ -1,5 +1,7 @@
 package com.tripfair.app.ui.screens.expenses
 
+import androidx.compose.ui.res.stringResource
+import com.tripfair.app.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -36,11 +41,15 @@ import java.time.Instant
 @Composable
 fun AddExpenseScreen(
     members: List<TripMemberDto>,
+    places: Map<Int, String>,
     saving: Boolean,
     saveFailed: Boolean,
     onBack: () -> Unit,
     onSave: (CreateExpenseRequest) -> Unit,
 ) {
+    var placeId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pickingPlace by rememberSaveable { mutableStateOf(false) }
+    var occurredAt by rememberSaveable { mutableStateOf<String?>(null) }
     var title by rememberSaveable { mutableStateOf("") }
     var amountInput by rememberSaveable { mutableStateOf("") }
     var payerId by rememberSaveable {
@@ -56,7 +65,9 @@ fun AddExpenseScreen(
     var pricePerKm by rememberSaveable { mutableStateOf("") }
 
     val estimated = transport && estimate
-    val kilometers = distance.trim().replace(',', '.').toBigDecimalOrNull()
+    val kilometers = distance.trim().replace(',', '.')
+        .takeIf { it.matches(Regex("[0-9]+(\\.[0-9]+)?")) }
+        ?.toBigDecimalOrNull()
     val unitPrice = pricePerKm.toLongOrNull()
     val estimatedAmount = if (
         kilometers != null && kilometers.signum() > 0 && unitPrice != null && unitPrice > 0
@@ -100,6 +111,26 @@ fun AddExpenseScreen(
                 enabled = !saving,
             )
 
+            if (places.isNotEmpty() && !transport) {
+                androidx.compose.foundation.layout.Box {
+                    TextButton(enabled = !saving, onClick = { pickingPlace = true }) {
+                        Text(placeId?.let(places::get) ?: stringResource(R.string.expense_pick_place))
+                    }
+                    DropdownMenu(expanded = pickingPlace, onDismissRequest = { pickingPlace = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.expense_no_place)) },
+                            onClick = { placeId = null; pickingPlace = false },
+                        )
+                        places.forEach { (id, name) ->
+                            DropdownMenuItem(text = { Text(name) }, onClick = {
+                                placeId = id
+                                pickingPlace = false
+                            })
+                        }
+                    }
+                }
+            }
+
             FilterChip(
                 selected = transport,
                 onClick = { transport = !transport },
@@ -132,6 +163,8 @@ fun AddExpenseScreen(
                 Text("Số tiền thực tế")
                 BudgetField(digits = amountInput, onDigitsChange = { amountInput = it })
             }
+
+            ExpenseTimePicker(stringResource(R.string.expense_occurred_label), occurredAt, !saving) { occurredAt = it }
 
             Text("Người đã ứng tiền", style = MaterialTheme.typography.titleMedium)
             members.forEach { member ->
@@ -170,7 +203,7 @@ fun AddExpenseScreen(
                     var shareInput by rememberSaveable(member.memberId) { mutableStateOf("") }
                     Text("Phần của ${member.fullName}")
                     BudgetField(digits = shareInput, onDigitsChange = { shareInput = it })
-                    val shareAmount = shareInput.toLongOrNull()
+                    val shareAmount = shareInput.ifEmpty { "0" }.toLongOrNull()
                     if (shareAmount != null && shareAmount in 0L..Int.MAX_VALUE.toLong()) {
                         shares.add(ExpenseShareDto(member.memberId, shareAmount))
                     }
@@ -198,7 +231,8 @@ fun AddExpenseScreen(
                             title = title.trim(),
                             payerMemberId = payer,
                             amount = total,
-                            occurredAt = Instant.now().toString(),
+                            occurredAt = occurredAt ?: Instant.now().toString(),
+                            placeId = if (transport) null else placeId,
                             category = if (transport) "TRANSPORT" else "GENERAL",
                             source = if (estimated) "ESTIMATED" else "MANUAL",
                             splitMode = if (customSplit) "CUSTOM" else "EQUAL",

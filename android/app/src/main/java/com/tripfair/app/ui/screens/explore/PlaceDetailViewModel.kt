@@ -39,6 +39,12 @@ class PlaceDetailViewModel(private val places: PlacesRepository) : ViewModel() {
         load()
     }
 
+    suspend fun contributePrice(id: Int, amount: Long): Boolean =
+        places.contributePrice(id, amount) is ApiResult.Success
+
+    suspend fun reportPrice(id: Int, reason: String): Boolean =
+        places.reportPrice(id, reason) is ApiResult.Success
+
     fun retry() {
         if (id != null) load()
     }

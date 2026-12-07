@@ -67,7 +67,7 @@ object AppViewModelProvider {
         initializer { LodgingViewModel(container().tripsRepository) }
         initializer { OptimizingViewModel(container().tripsRepository) }
         initializer { ItineraryViewModel(container().tripsRepository) }
-        initializer { ExpensesViewModel(container().tripsRepository) }
+        initializer { ExpensesViewModel(container().tripsRepository, container().placesRepository) }
     }
 }
 

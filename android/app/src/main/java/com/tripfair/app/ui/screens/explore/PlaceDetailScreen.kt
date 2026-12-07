@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.tripfair.app.ui.components.PriceFeedbackActions
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +67,13 @@ fun PlaceDetailRoute(
         onToggleFavorite = viewModel::toggleFavorite,
         onOpenMaps = { uri -> uriHandler.openUri(uri) },
         onAddToVote = onAddToVote,
+        priceFeedback = { place ->
+            val id = place.id
+            PriceFeedbackActions(
+                onContribute = { viewModel.contributePrice(id, it) },
+                onReport = { viewModel.reportPrice(id, it) },
+            )
+        },
     )
 }
 
@@ -79,6 +87,7 @@ fun PlaceDetailScreen(
     onToggleFavorite: () -> Unit,
     onOpenMaps: (String) -> Unit,
     onAddToVote: () -> Unit,
+    priceFeedback: @Composable (PlaceDetailDto) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -100,7 +109,7 @@ fun PlaceDetailScreen(
                     message = stringResource(state.error ?: R.string.error_unexpected),
                     onRetry = onRetry,
                 )
-                else -> PlaceContent(place, onToggleFavorite, onOpenMaps, onAddToVote)
+                else -> PlaceContent(place, onToggleFavorite, onOpenMaps, onAddToVote, priceFeedback)
             }
         }
     }
@@ -112,6 +121,7 @@ private fun PlaceContent(
     onToggleFavorite: () -> Unit,
     onOpenMaps: (String) -> Unit,
     onAddToVote: () -> Unit,
+    priceFeedback: @Composable (PlaceDetailDto) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     PlacePlaceholder(
@@ -183,6 +193,7 @@ private fun PlaceContent(
             QuickFact(label = stringResource(R.string.detail_duration), value = durationText(place.visitMinutes))
             QuickFact(label = stringResource(R.string.detail_hours), value = hoursText(place.openingHours))
         }
+        priceFeedback(place)
         place.location?.let { position ->
             PlacesMap(
                 pins = listOf(MapPin(id = place.id.toString(), position = position, title = place.name, detail = place.area)),

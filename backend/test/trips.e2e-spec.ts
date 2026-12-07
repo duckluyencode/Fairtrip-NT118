@@ -187,6 +187,101 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     return group;
   }
 
+  it('settles eligible expenses once and lets only the sender mark a transfer paid', async () => {
+    const { id } = await createGroup();
+    const detail = await as(owner).get(`/trips/${id}`).expect(200);
+    const { members } = detail.body as {
+      members: { memberId: number; isMe: boolean }[];
+    };
+    const payer = members.find(({ isMe }) => isMe)!.memberId;
+    const debtor = members.find(({ isMe }) => !isMe)!.memberId;
+    const path = `/trips/${id}`;
+    const expense = {
+      title: 'Taxi',
+      payerMemberId: payer,
+      amount: 120_000,
+      category: 'TRANSPORT',
+      source: 'MANUAL',
+      splitMode: 'EQUAL',
+      memberIds: [payer, debtor],
+    };
+    await as(owner)
+      .post(`${path}/expenses`, {
+        ...expense,
+        occurredAt: '2020-01-01T08:00:00Z',
+      })
+      .expect(201);
+    await as(owner)
+      .post(`${path}/expenses`, {
+        ...expense,
+        occurredAt: '2020-01-02T08:00:00Z',
+      })
+      .expect(201);
+    const cutoff = { cutoffAt: '2020-01-01T12:00:00Z' };
+    const res = await as(owner).post(`${path}/settlements`, cutoff).expect(201);
+    const settlement = res.body as { id: number; transfers: { id: number }[] };
+    expect(settlement.transfers).toEqual([
+      expect.objectContaining({
+        fromMemberId: debtor,
+        toMemberId: payer,
+        amount: 60_000,
+      }),
+    ]);
+    await as(owner).post(`${path}/settlements`, cutoff).expect(400);
+    const paid = `${path}/settlements/${settlement.id}/transfers/${settlement.transfers[0].id}/paid`;
+    await as(owner).patch(paid).expect(404);
+    const first = await as(friend).patch(paid).expect(200);
+    const repeat = await as(friend).patch(paid).expect(200);
+    expect(first.body).toMatchObject({ paidAt: expect.any(String) });
+    expect(repeat.body).toEqual(first.body);
+    await as(owner)
+      .post(`${path}/settlements`, {
+        cutoffAt: '2020-01-02T12:00:00Z',
+      })
+      .expect(201);
+  });
+
+  it('keeps an explicit skip when an itinerary is rebuilt', async () => {
+    const { id } = await createTrip(owner);
+    const placeId = await idOf('asia-park');
+    const path = `/trips/${id}/itinerary`;
+    const body = { days: [{ day: 1, placeIds: [placeId] }] };
+    await as(owner).put(path, body).expect(200);
+    const first = await as(owner).get(path).expect(200);
+    const { stopId } = first.body.days[0].stops[0] as { stopId: number };
+    const changed = await as(owner)
+      .patch(`/trips/${id}/stops/${stopId}/me`, { participates: false })
+      .expect(200);
+    expect(changed.body.days[0].stops[0]).toMatchObject({ myCost: null });
+    const rebuilt = await as(owner).put(path, body).expect(200);
+    expect(rebuilt.body.days[0].stops[0]).toMatchObject({
+      placeId,
+      myCost: null,
+    });
+  });
+
+  it('stores price feedback without changing the current price', async () => {
+    const placeId = await idOf('asia-park');
+    const path = `/places/${placeId}`;
+    const before = await as(owner).get(path).expect(200);
+    await as(owner)
+      .post(`${path}/price-contributions`, { amountPerPerson: 123 })
+      .expect(201);
+    await as(owner)
+      .post(`${path}/price-reports`, { reason: 'Giá vé đã đổi' })
+      .expect(201);
+    const entries = await t.prisma.placePriceFeedback.findMany({
+      where: { placeId },
+      orderBy: { id: 'asc' },
+    });
+    expect(entries).toMatchObject([
+      { kind: 'UPDATE', amountPerPerson: 123 },
+      { kind: 'REPORT', reason: 'Giá vé đã đổi' },
+    ]);
+    const after = await as(owner).get(path).expect(200);
+    expect(after.body.price).toEqual(before.body.price);
+  });
+
   /** Every rule an itinerary must keep, from the member's point of view. */
   function expectConsistent(itinerary: Itinerary) {
     let running = itinerary.me.lodgingShare;

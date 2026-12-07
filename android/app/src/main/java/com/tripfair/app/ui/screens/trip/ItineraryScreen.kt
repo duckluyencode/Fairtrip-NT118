@@ -84,6 +84,9 @@ fun ItineraryRoute(
         ExpensesRoute(
             tripId = tripId,
             members = trip.members,
+            places = itinerary.days.flatMap { it.stops }.associate {
+                it.placeId to (it.name ?: "Địa điểm #${it.placeId}")
+            },
             onBack = { showExpenses = false },
         )
         return

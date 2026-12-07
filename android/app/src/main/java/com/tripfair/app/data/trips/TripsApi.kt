@@ -437,9 +437,42 @@ data class ExpenseDto(
     val source: String,
     val placeId: Int? = null,
     val shares: List<ExpenseShareDto>,
+    val settlementId: Int? = null,
+)
+
+@Serializable
+data class SettlementCutoffRequest(val cutoffAt: String)
+
+@Serializable
+data class SettlementTransferDto(
+    val id: Int,
+    val fromMemberId: Int,
+    val toMemberId: Int,
+    val amount: Long,
+    val paidAt: String? = null,
+)
+
+@Serializable
+data class SettlementDto(
+    val id: Int,
+    val cutoffAt: String,
+    val transfers: List<SettlementTransferDto>,
 )
 
 interface TripsApi {
+    @GET("trips/{id}/settlements")
+    suspend fun settlements(@Path("id") id: Int): List<SettlementDto>
+
+    @POST("trips/{id}/settlements")
+    suspend fun settle(@Path("id") id: Int, @Body request: SettlementCutoffRequest): SettlementDto
+
+    @PATCH("trips/{id}/settlements/{settlementId}/transfers/{transferId}/paid")
+    suspend fun markTransferPaid(
+        @Path("id") id: Int,
+        @Path("settlementId") settlementId: Int,
+        @Path("transferId") transferId: Int,
+    ): SettlementTransferDto
+
     @GET("trips")
     suspend fun list(): List<TripSummaryDto>
 
