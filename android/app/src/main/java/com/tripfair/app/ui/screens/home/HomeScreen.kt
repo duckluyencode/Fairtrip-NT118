@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,7 +48,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tripfair.app.R
 import com.tripfair.app.ui.components.AvatarButton
 import com.tripfair.app.ui.components.MainTab
@@ -115,7 +117,10 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             SearchEntry(onClick = onSearch)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 QuickAction(
                     title = stringResource(R.string.home_sos_title),
                     subtitle = stringResource(R.string.home_sos_subtitle),
@@ -125,7 +130,7 @@ fun HomeScreen(
                     background = MaterialTheme.extendedColors.errorSurface,
                     border = MaterialTheme.extendedColors.errorBorder,
                     onClick = onSos,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 QuickAction(
                     title = stringResource(R.string.home_camera_title),
@@ -136,7 +141,7 @@ fun HomeScreen(
                     background = MaterialTheme.extendedColors.primarySurface,
                     border = MaterialTheme.extendedColors.primaryBorder,
                     onClick = onCamera,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
             upcomingTrip?.let { trip -> UpcomingTripCard(trip = trip, onClick = { onTrip(trip) }) }
@@ -307,31 +312,66 @@ private fun QuickAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(background)
-            .border(BorderStroke(1.dp, border), MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(iconBackground, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painter = painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = title, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(lerp(background, iconBackground, 0.42f), background),
+                ),
             )
+            .border(1.dp, border, shape)
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val center = Offset(size.width - 8.dp.toPx(), 9.dp.toPx())
+            val accent = iconTint.copy(alpha = 0.12f)
+            drawCircle(accent, 24.dp.toPx(), center, style = Stroke(1.dp.toPx()))
+            drawCircle(accent, 36.dp.toPx(), center, style = Stroke(1.dp.toPx()))
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(iconBackground, MaterialTheme.shapes.small),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = colors.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
         }
     }
 }
