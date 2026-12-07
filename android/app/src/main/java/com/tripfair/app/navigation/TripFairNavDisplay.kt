@@ -22,7 +22,7 @@ import com.tripfair.app.data.AppContainer
 import com.tripfair.app.data.session.SessionState
 import com.tripfair.app.ui.components.MainTab
 import com.tripfair.app.ui.sample.SamplePlaces
-import com.tripfair.app.ui.sample.SampleSearch
+import com.tripfair.app.ui.screens.sos.rememberLocationPermission
 import com.tripfair.app.ui.screens.auth.ForgotPasswordRoute
 import com.tripfair.app.ui.screens.auth.LoginRoute
 import com.tripfair.app.ui.screens.auth.NewPasswordRoute
@@ -217,6 +217,8 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                 val home: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
                 // Runs each time Home comes back on top, so a search just made shows up.
                 LaunchedEffect(Unit) { home.loadRecentSearches() }
+                val location = rememberLocationPermission()
+                LaunchedEffect(location.granted) { home.loadSuggestions() }
                 HomeScreen(
                     userName = account?.fullName.orEmpty(),
                     suggestions = home.suggestions,
@@ -226,8 +228,11 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onRecentSearch = { query -> backStack.add(SearchResults(query)) },
                     onSos = { backStack.add(Sos) },
                     onCamera = { backStack.add(CameraScan) },
-                    onTrip = openTrip,
-                    onSeeAllSuggestions = { backStack.add(SearchResults(SampleSearch.QUERY)) },
+                    onTrip = scheduleTrip,
+                    onSeeAllSuggestions = { backStack.add(SearchResults("")) },
+                    onUseLocationForSuggestions = location.request.takeIf {
+                        !location.granted && !home.loadingSuggestions
+                    },
                     onPlace = { backStack.add(PlaceDetail(it.toString())) },
                     onHistory = { backStack.add(SearchHistory) },
                     onTabSelect = selectTab,
@@ -241,7 +246,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onSchedule = scheduleTrip,
                     onInvite = { backStack.add(InviteFriends(it)) },
                     onVote = { backStack.add(Ballot(it)) },
-                    onPlaces = { backStack.add(SearchResults(SampleSearch.QUERY)) },
+                    onPlaces = { backStack.add(SearchResults("")) },
                     onTabSelect = selectTab,
                 )
             }

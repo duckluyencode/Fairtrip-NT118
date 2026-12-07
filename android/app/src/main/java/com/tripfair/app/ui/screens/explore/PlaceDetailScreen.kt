@@ -1,5 +1,6 @@
 package com.tripfair.app.ui.screens.explore
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -194,16 +195,45 @@ private fun PlaceContent(
             QuickFact(label = stringResource(R.string.detail_hours), value = hoursText(place.openingHours))
         }
         priceFeedback(place)
-        place.location?.let { position ->
+        val mapsUri = place.mapsUri ?: place.location?.let { position ->
+            Uri.parse("https://www.google.com/maps/search/")
+                .buildUpon()
+                .appendQueryParameter("api", "1")
+                .appendQueryParameter("query", "${position.lat},${position.lng}")
+                .build()
+                .toString()
+        }
+        val position = place.location
+        if (position != null) {
             PlacesMap(
                 pins = listOf(MapPin(id = place.id.toString(), position = position, title = place.name, detail = place.area)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp)
                     .clip(MaterialTheme.shapes.medium),
+                fallback = {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.surfaceContainerLow, MaterialTheme.shapes.medium)
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_map_pin), contentDescription = null, tint = colors.primary)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(place.area ?: place.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                stringResource(R.string.detail_map_unavailable),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
             )
         }
-        if (place.mapsUri != null || place.attribution != null) {
+        if (mapsUri != null || place.attribution != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -213,11 +243,12 @@ private fun PlaceContent(
                 place.attribution?.let {
                     Text(
                         text = stringResource(R.string.detail_source, it),
+                        modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant,
                     )
                 }
-                place.mapsUri?.let { uri ->
+                mapsUri?.let { uri ->
                     TextButton(onClick = { onOpenMaps(uri) }) {
                         Text(text = stringResource(R.string.detail_open_maps), style = MaterialTheme.typography.labelLarge)
                     }

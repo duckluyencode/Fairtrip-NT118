@@ -174,7 +174,16 @@ fun SearchResultsScreen(
                 when {
                     state.loading -> item { LoadingState() }
                     state.error != null -> item { ErrorState(message = stringResource(state.error), onRetry = onRetry) }
-                    state.items.isEmpty() -> item { EmptyState(text = stringResource(R.string.results_empty)) }
+                    state.items.isEmpty() -> item {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            EmptyState(text = stringResource(R.string.results_empty))
+                            if (state.query.isBlank() && !hasLocation) {
+                                TextButton(onClick = onUseMyLocation) {
+                                    Text(stringResource(R.string.results_use_my_location))
+                                }
+                            }
+                        }
+                    }
                     else -> {
                         items(state.items, key = { it.id }) { place ->
                             ResultRow(
@@ -232,7 +241,12 @@ private fun QueryBox(query: String, onClick: () -> Unit) {
             tint = colors.onSurface,
             modifier = Modifier.size(20.dp),
         )
-        Text(text = query, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text = query.ifBlank { stringResource(R.string.home_search_placeholder) },
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (query.isBlank()) colors.onSurfaceVariant else colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

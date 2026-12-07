@@ -140,7 +140,7 @@
     <string name="home_camera_title">Nhận diện</string>
     <string name="home_camera_subtitle">Bằng camera</string>
     <string name="home_upcoming_trip">CHUYẾN ĐI SẮP TỚI · %1$d NGƯỜI</string>
-    <string name="home_group_suggestions">Gợi ý cho cả nhóm</string>
+    <string name="home_group_suggestions">Địa điểm gợi ý</string>
     <string name="home_see_all">Xem tất cả</string>
     <string name="home_recent">Khám phá gần đây</string>
     <string name="action_history">Lịch sử</string>
@@ -827,4 +827,9 @@
     <string name="settlement_load_failed">Không tải được lịch sử tất toán.</string>
     <string name="settlement_create_failed">Không chốt được. Kiểm tra mốc chốt và các khoản chưa tất toán.</string>
     <string name="settlement_paid_failed">Không cập nhật được giao dịch.</string>
+    <string name="home_trip_city_and_dates">%1$s · %2$s</string>
+    <string name="home_trip_open_itinerary">Xem lộ trình</string>
+    <string name="home_trip_continue">Lên kế hoạch</string>
+    <string name="detail_map_unavailable">Bản đồ chưa hiển thị</string>
+    <string name="home_suggestions_nearby">Khám phá địa điểm gần tôi</string>
 </resources>
