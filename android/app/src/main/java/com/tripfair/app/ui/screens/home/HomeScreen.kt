@@ -58,7 +58,6 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.sample.SampleData
 import com.tripfair.app.data.places.HistoryEntryDto
 import com.tripfair.app.data.places.PlaceSummaryDto
-import com.tripfair.app.ui.screens.explore.HistoryRow
 import com.tripfair.app.ui.screens.explore.searchedAtLabel
 import java.time.Instant
 import com.tripfair.app.data.trips.TripSummaryDto
@@ -188,27 +187,125 @@ fun HomeScreen(
                     Text(stringResource(R.string.home_suggestions_nearby))
                 }
             }
-            SectionHeader(
-                title = stringResource(R.string.home_recent),
-                titleStyle = sectionStyle,
-                actionLabel = stringResource(R.string.action_history),
-                onAction = onHistory,
+            RecentSearches(
+                entries = recentSearches,
+                onSearch = onSearch,
+                onRecentSearch = onRecentSearch,
+                onHistory = onHistory,
             )
-            if (recentSearches.isEmpty()) {
+        }
+    }
+}
+
+@Composable
+private fun RecentSearches(
+    entries: List<HistoryEntryDto>,
+    onSearch: () -> Unit,
+    onRecentSearch: (String) -> Unit,
+    onHistory: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.home_recent),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onHistory) {
+                Text(stringResource(R.string.action_history))
+            }
+        }
+        if (entries.isEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.surfaceContainerLow, shape)
+                    .border(1.dp, colors.outlineVariant, shape)
+                    .padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.history_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
-            } else {
-                Column(
+                TextButton(onClick = onSearch) {
+                    Text(stringResource(R.string.search_title))
+                }
+            }
+        } else {
+            entries.forEach { entry ->
+                Row(
                     modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .background(colors.surfaceContainerLow),
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    lerp(colors.surfaceContainerLow, colors.primaryContainer, 0.35f),
+                                    colors.surfaceContainerLow,
+                                ),
+                            ),
+                        )
+                        .border(1.dp, colors.outlineVariant, shape)
+                        .clickable(role = Role.Button, onClick = { onRecentSearch(entry.query) })
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    recentSearches.forEach { entry ->
-                        HistoryRow(entry = entry, time = searchedAtLabel(entry), onClick = { onRecentSearch(entry.query) })
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .background(colors.primaryContainer, MaterialTheme.shapes.small),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_history),
+                            contentDescription = null,
+                            tint = colors.onPrimaryContainer,
+                            modifier = Modifier.size(19.dp),
+                        )
                     }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = entry.query,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        entry.category?.let { category ->
+                            Text(
+                                text = stringResource(categoryLabel(category)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Text(
+                        text = searchedAtLabel(entry),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSecondaryContainer,
+                        modifier = Modifier
+                            .background(colors.secondaryContainer, CircleShape)
+                            .padding(horizontal = 7.dp, vertical = 3.dp),
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
         }
