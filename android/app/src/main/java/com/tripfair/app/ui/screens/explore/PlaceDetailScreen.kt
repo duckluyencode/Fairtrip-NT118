@@ -2,6 +2,7 @@ package com.tripfair.app.ui.screens.explore
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -186,7 +187,8 @@ private fun PlaceContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(colors.surfaceContainerLow, MaterialTheme.shapes.small)
+                .background(colors.surfaceContainerLow, MaterialTheme.shapes.medium)
+                .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.medium)
                 .padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

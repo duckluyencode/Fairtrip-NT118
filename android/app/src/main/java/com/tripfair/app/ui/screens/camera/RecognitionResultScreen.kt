@@ -35,6 +35,8 @@ import com.tripfair.app.R
 import com.tripfair.app.data.recognition.RecognitionDto
 import com.tripfair.app.data.recognition.RecognizedPlaceDto
 import com.tripfair.app.ui.components.Chevron
+import com.tripfair.app.ui.components.ListCard
+import androidx.compose.foundation.layout.PaddingValues
 import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.PlacePlaceholder
 import com.tripfair.app.ui.components.PrimaryButton
@@ -78,13 +80,7 @@ fun RecognitionResultScreen(
             PhotoCard(image = image, best = best, onPlace = onPlace)
             if (result.items.isNotEmpty()) {
                 Text(text = stringResource(R.string.recognition_matches), style = MaterialTheme.typography.titleMedium)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
+                ListCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)) {
                     result.items.forEach { item -> MatchRow(item = item, onPlace = onPlace) }
                 }
             }

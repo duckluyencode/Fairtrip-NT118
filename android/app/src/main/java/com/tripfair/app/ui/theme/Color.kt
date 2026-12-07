@@ -41,8 +41,8 @@ private val OnRedContainerDark = Color(0xFFFFDAD5)
 // Neutrals
 private val Ink = Color(0xFF17211F)
 private val InkMuted = Color(0xFF66726F)
-private val Paper = Color(0xFFF7F8F4)
-private val Line = Color(0xFFDDE5E1)
+private val Paper = Color(0xFFF1F7F4)
+private val Line = Color(0xFFD5E3DC)
 private val NightSurface = Color(0xFF0F1614)
 private val NightOnSurface = Color(0xFFE3EAE7)
 private val NightOnSurfaceVariant = Color(0xFFA3B1AD)
@@ -60,9 +60,9 @@ internal val LightColors = lightColorScheme(
     secondaryContainer = TealContainerLight,
     onSecondaryContainer = Teal,
     tertiary = Coral,
-    onTertiary = Color.White,
+    onTertiary = Ink,
     tertiaryContainer = CoralContainerLight,
-    onTertiaryContainer = Coral,
+    onTertiaryContainer = OnCoralDark,
     error = Red,
     onError = Color.White,
     errorContainer = RedContainerLight,
@@ -81,8 +81,8 @@ internal val LightColors = lightColorScheme(
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color.White,
     surfaceContainer = Color.White,
-    surfaceContainerHigh = Color(0xFFF0F3EF),
-    surfaceContainerHighest = Color(0xFFE9EEEB),
+    surfaceContainerHigh = Color(0xFFEAF2EE),
+    surfaceContainerHighest = Color(0xFFE1EDE7),
 )
 
 internal val DarkColors = darkColorScheme(

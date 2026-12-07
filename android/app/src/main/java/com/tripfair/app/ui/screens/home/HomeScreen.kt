@@ -94,7 +94,7 @@ fun HomeScreen(
     Scaffold(
         containerColor = topSurface,
         topBar = {
-            TripFairTopBar(title = stringResource(R.string.home_greeting, userName)) {
+            TripFairTopBar(title = stringResource(R.string.home_greeting, userName), tinted = false) {
                 AvatarButton(onClick = { onTabSelect(MainTab.Profile) })
             }
         },

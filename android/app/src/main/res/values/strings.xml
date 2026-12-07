@@ -832,4 +832,11 @@
     <string name="home_trip_continue">Lên kế hoạch</string>
     <string name="detail_map_unavailable">Bản đồ chưa hiển thị</string>
     <string name="home_suggestions_nearby">Khám phá địa điểm gần tôi</string>
+    <string name="expenses_title">Sổ chi tiêu</string>
+    <string name="expenses_add">Thêm khoản chi</string>
+    <string name="expenses_load_failed">Không tải được sổ chi tiêu.</string>
+    <string name="expenses_empty">Chưa có khoản chi.</string>
+    <string name="expenses_member_number">Thành viên #%1$d</string>
+    <string name="expenses_payer_and_date">Người ứng: %1$s · %2$s</string>
+    <string name="expenses_estimated">Chi phí ước tính</string>
 </resources>

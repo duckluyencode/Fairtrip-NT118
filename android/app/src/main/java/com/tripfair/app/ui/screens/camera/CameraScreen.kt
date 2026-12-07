@@ -157,7 +157,12 @@ fun CameraScreen(
             .fillMaxSize()
             .background(camera.cameraBackground),
     ) {
-        TripFairTopBar(title = stringResource(R.string.camera_title), onBack = onBack, contentColor = camera.onCamera) {
+        TripFairTopBar(
+            title = stringResource(R.string.camera_title),
+            onBack = onBack,
+            contentColor = camera.onCamera,
+            tinted = false,
+        ) {
             TopBarTextAction(text = stringResource(R.string.camera_help), onClick = onHelp, color = camera.onCamera)
         }
         Box(

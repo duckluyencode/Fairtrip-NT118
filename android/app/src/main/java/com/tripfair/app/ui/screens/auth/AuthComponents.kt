@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,6 +40,11 @@ internal fun AuthTopBar(title: String, onBack: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
+            .background(
+                Brush.horizontalGradient(
+                    listOf(colors.background, lerp(colors.background, colors.primaryContainer, 0.54f)),
+                ),
+            )
             .statusBarsPadding()
             .fillMaxWidth()
             .height(56.dp)
@@ -78,7 +85,13 @@ internal fun AuthIllustration(@DrawableRes icon: Int) {
     Box(
         modifier = Modifier
             .size(74.dp)
-            .background(colors.primaryContainer, RoundedCornerShape(22.dp)),
+            .background(
+                Brush.linearGradient(
+                    listOf(colors.primaryContainer, lerp(colors.primaryContainer, colors.tertiaryContainer, 0.5f)),
+                ),
+                MaterialTheme.shapes.large,
+            )
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large),
         contentAlignment = Alignment.Center,
     ) {
         Box(

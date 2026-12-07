@@ -5,12 +5,16 @@ import com.tripfair.app.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.data.trips.TripMemberDto
 import com.tripfair.app.ui.AppViewModelProvider
+import com.tripfair.app.ui.components.ListCard
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.components.PriceFeedbackDialog
@@ -79,7 +84,7 @@ fun ExpensesRoute(
     val namesById = members.associate { it.memberId to it.fullName }
 
     Scaffold(
-        topBar = { TripFairTopBar(title = "Sổ chi tiêu", onBack = onBack) },
+        topBar = { TripFairTopBar(title = stringResource(R.string.expenses_title), onBack = onBack) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -88,51 +93,84 @@ fun ExpensesRoute(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TextButton(
-                enabled = !viewModel.loading,
-                onClick = {
-                    viewModel.clearSaveResult()
-                    addingExpense = true
-                },
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Thêm khoản chi")
+                Button(
+                    modifier = Modifier.weight(1f),
+                    enabled = !viewModel.loading,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+                    onClick = {
+                        viewModel.clearSaveResult()
+                        addingExpense = true
+                    },
+                ) {
+                    Text(stringResource(R.string.expenses_add))
+                }
+                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+                    onClick = { showSettlements = true },
+                ) {
+                    Text(stringResource(R.string.settlement_title))
+                }
             }
-            TextButton(onClick = { showSettlements = true }) { Text(stringResource(R.string.settlement_title)) }
             when {
                 viewModel.loading -> CircularProgressIndicator()
                 viewModel.loadFailed -> {
-                    Text("Không tải được sổ chi tiêu.")
+                    Text(stringResource(R.string.expenses_load_failed))
                     TextButton(onClick = { viewModel.load(tripId) }) {
-                        Text("Thử lại")
+                        Text(stringResource(R.string.action_retry))
                     }
                 }
-                viewModel.expenses.isEmpty() -> Text("Chưa có khoản chi.")
+                viewModel.expenses.isEmpty() -> Text(stringResource(R.string.expenses_empty))
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(viewModel.expenses, key = { it.id }) { expense ->
                         val payer = namesById[expense.payerMemberId]
-                            ?: "Thành viên #${expense.payerMemberId}"
+                            ?: stringResource(R.string.expenses_member_number, expense.payerMemberId)
 
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = expense.title,
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            Text(formatVnd(expense.amount))
-                            Text("Người ứng: $payer")
-                            Text(formatExpenseTime(expense.occurredAt))
-                            if (expense.source == "ESTIMATED") {
-                                Text("Chi phí ước tính")
-                            }
-                            if (expense.settlementId != null) Text(stringResource(R.string.expense_settled))
-                            val placeId = expense.placeId
-                            if (placeId != null && expense.source == "MANUAL") {
-                                TextButton(onClick = { sharingPlaceId = placeId }) {
-                                    Text(stringResource(R.string.expense_share_price))
+                        ListCard(contentPadding = PaddingValues(14.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(
+                                    text = expense.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = formatVnd(expense.amount),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.expenses_payer_and_date, payer, formatExpenseTime(expense.occurredAt),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (expense.source == "ESTIMATED") {
+                                    Text(
+                                        stringResource(R.string.expenses_estimated),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                if (expense.settlementId != null) {
+                                    Text(
+                                        stringResource(R.string.expense_settled),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                val placeId = expense.placeId
+                                if (placeId != null && expense.source == "MANUAL") {
+                                    TextButton(onClick = { sharingPlaceId = placeId }) {
+                                        Text(stringResource(R.string.expense_share_price))
+                                    }
                                 }
                             }
-                            HorizontalDivider()
                         }
                     }
                 }

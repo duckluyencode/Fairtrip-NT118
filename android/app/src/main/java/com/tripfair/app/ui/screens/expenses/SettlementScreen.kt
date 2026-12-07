@@ -7,12 +7,12 @@ import android.app.TimePickerDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tripfair.app.data.trips.TripMemberDto
+import com.tripfair.app.ui.components.ListCard
+import com.tripfair.app.ui.components.ListDivider
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import java.time.Instant
@@ -109,24 +111,43 @@ fun SettlementScreen(
                 if (!busy && viewModel.settlements.isEmpty()) Text(stringResource(R.string.settlement_empty))
             }
             items(viewModel.settlements, key = { it.id }) { settlement ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.settlement_cutoff_value, formatExpenseTime(settlement.cutoffAt)),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (settlement.transfers.isEmpty()) Text(stringResource(R.string.settlement_no_transfers))
-                    settlement.transfers.forEach { transfer ->
-                        Text(stringResource(R.string.settlement_transfer_value, name(transfer.fromMemberId), name(transfer.toMemberId), formatVnd(transfer.amount)))
-                        when {
-                            transfer.paidAt != null -> Text(stringResource(R.string.settlement_paid))
-                            transfer.fromMemberId == me -> TextButton(
-                                enabled = !busy,
-                                onClick = { viewModel.markPaid(tripId, settlement.id, transfer.id) },
-                            ) { Text(stringResource(R.string.settlement_mark_paid)) }
-                            else -> Text(stringResource(R.string.settlement_unpaid))
+                ListCard(contentPadding = PaddingValues(14.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(R.string.settlement_cutoff_value, formatExpenseTime(settlement.cutoffAt)),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        if (settlement.transfers.isEmpty()) Text(stringResource(R.string.settlement_no_transfers))
+                        settlement.transfers.forEachIndexed { index, transfer ->
+                            if (index > 0) ListDivider()
+                            Text(
+                                stringResource(
+                                    R.string.settlement_transfer_value,
+                                    name(transfer.fromMemberId),
+                                    name(transfer.toMemberId),
+                                    formatVnd(transfer.amount),
+                                ),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            when {
+                                transfer.paidAt != null -> Text(
+                                    stringResource(R.string.settlement_paid),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                transfer.fromMemberId == me -> TextButton(
+                                    enabled = !busy,
+                                    onClick = { viewModel.markPaid(tripId, settlement.id, transfer.id) },
+                                ) { Text(stringResource(R.string.settlement_mark_paid)) }
+                                else -> Text(
+                                    stringResource(R.string.settlement_unpaid),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
-                    HorizontalDivider()
                 }
             }
         }
