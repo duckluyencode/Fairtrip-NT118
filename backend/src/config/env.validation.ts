@@ -86,6 +86,11 @@ class EnvironmentVariables {
   @IsString()
   GOOGLE_MAPS_API_KEY?: string;
 
+  /** Optional: "true" serves Swagger at /docs in production too (always on elsewhere). */
+  @IsOptional()
+  @IsBooleanString()
+  SWAGGER_ENABLED?: string;
+
   /** Optional: OAuth web client id Google ID tokens are issued for; without it Google sign-in is off. */
   @IsOptional()
   @IsString()
