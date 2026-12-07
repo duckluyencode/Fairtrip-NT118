@@ -2,6 +2,7 @@ package com.tripfair.app.ui.screens.home
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,7 +31,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -79,10 +87,11 @@ fun HomeScreen(
     onUseLocationForSuggestions: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Figma sets the home section titles in regular weight, unlike other screens.
-    val sectionStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)
+    val sectionStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+    val topSurface = lerp(colors.background, colors.primaryContainer, 0.46f)
 
     Scaffold(
+        containerColor = topSurface,
         topBar = {
             TripFairTopBar(title = stringResource(R.string.home_greeting, userName)) {
                 AvatarButton(onClick = { onTabSelect(MainTab.Profile) })
@@ -94,6 +103,13 @@ fun HomeScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to topSurface,
+                        0.5f to colors.background,
+                        1f to lerp(colors.background, colors.tertiaryContainer, 0.27f),
+                    ),
+                )
                 .verticalScroll(rememberScrollState())
                 .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -194,31 +210,88 @@ fun HomeScreen(
     }
 }
 
-/** Looks like a search field but only opens the search screen. */
+/** The search entrance doubles as the home screen's travel-themed header. */
 @Composable
 private fun SearchEntry(onClick: () -> Unit) {
-    Row(
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .heightIn(min = 82.dp)
+            .clip(shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(colors.primaryContainer, lerp(colors.primaryContainer, colors.tertiaryContainer, 0.28f)),
+                ),
+            )
+            .border(1.dp, colors.primary.copy(alpha = 0.20f), shape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_search),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = stringResource(R.string.home_search_placeholder),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        val routeColor = colors.primary.copy(alpha = 0.52f)
+        val contourColor = colors.primary.copy(alpha = 0.15f)
+        val markerColor = colors.tertiary
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val right = size.width
+            val bottom = size.height
+            val motifWidth = 116.dp.toPx().coerceAtMost(right * 0.34f)
+            val left = right - motifWidth
+
+            // Decorative contours and a dotted route, kept to the right of the search label.
+            val contours = Path().apply {
+                moveTo(left + motifWidth * 0.20f, 0f)
+                cubicTo(left + motifWidth * 0.45f, bottom * 0.20f, left + motifWidth * 0.13f, bottom * 0.45f, right, bottom * 0.40f)
+                moveTo(left, bottom)
+                cubicTo(left + motifWidth * 0.20f, bottom * 0.59f, left + motifWidth * 0.58f, bottom * 0.99f, right, bottom * 0.72f)
+            }
+            drawPath(contours, contourColor, style = Stroke(width = 1.dp.toPx()))
+
+            val start = Offset(left + motifWidth * 0.16f, bottom * 0.68f)
+            val end = Offset(right - motifWidth * 0.19f, bottom * 0.26f)
+            val route = Path().apply {
+                moveTo(start.x, start.y)
+                cubicTo(start.x + motifWidth * 0.43f, bottom * 0.90f, end.x - motifWidth * 0.2f, bottom * 0.18f, end.x, end.y)
+            }
+            drawPath(
+                route,
+                routeColor,
+                style = Stroke(
+                    width = 2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx())),
+                ),
+            )
+            drawCircle(routeColor, radius = 3.dp.toPx(), center = start)
+            drawCircle(markerColor.copy(alpha = 0.18f), radius = 10.dp.toPx(), center = end)
+            drawCircle(markerColor, radius = 4.dp.toPx(), center = end)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(0.70f)
+                .padding(start = 14.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .background(colors.surfaceContainerLow, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Text(
+                text = stringResource(R.string.home_search_placeholder),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onPrimaryContainer,
+            )
+        }
     }
 }
 
