@@ -412,7 +412,7 @@ export class PlacesService {
     if (!place) {
       throw placeNotFound();
     }
-    return googleDetail(row.id, place, originOf(query), isFavorite);
+    return googleDetail(row.id, place, originOf(query), isFavorite, row);
   }
 
   /**

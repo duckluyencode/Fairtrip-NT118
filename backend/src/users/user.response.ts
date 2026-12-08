@@ -1,4 +1,5 @@
 import type { User } from '../generated/prisma/client.js';
+import type { UserRole } from '../generated/prisma/enums.js';
 
 export class UserResponse {
   id: number;
@@ -11,6 +12,8 @@ export class UserResponse {
   hasPassword: boolean;
   /** True once the account has signed in with Google. */
   googleLinked: boolean;
+  /** ADMIN may sign in to the web-admin. */
+  role: UserRole;
   createdAt: Date;
 
   static from(user: User): UserResponse {
@@ -22,6 +25,7 @@ export class UserResponse {
       avatarUrl: user.avatarUrl,
       hasPassword: user.passwordHash !== null,
       googleLinked: user.googleSub !== null,
+      role: user.role,
       createdAt: user.createdAt,
     };
   }

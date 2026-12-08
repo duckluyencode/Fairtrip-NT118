@@ -7,6 +7,7 @@ import {
 import { AppError } from '../common/errors/app-error.js';
 import { ErrorCode } from '../common/errors/error-code.js';
 import { addDays, daysInclusive, toDateOnly, toHhmm } from '../common/time.js';
+import { isEstimate } from '../places/pricing.js';
 import { jainIndex } from '../planner/scoring.js';
 import { travelMinutes } from '../planner/travel.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -192,7 +193,7 @@ export class ItineraryService {
           perPerson: stop.costPerPerson,
           source: stop.priceSource,
           provider: stop.priceProvider,
-          isEstimate: stop.priceSource !== 'PARTNER_API',
+          isEstimate: isEstimate(stop.priceSource),
         },
         myCost: mine ? mine.cost : null,
         participants: stop.participants.map((p) => ({

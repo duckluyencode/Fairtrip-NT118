@@ -1,0 +1,11 @@
+-- AlterTable
+ALTER TABLE `users` ADD COLUMN `role` ENUM('USER', 'ADMIN') NOT NULL DEFAULT 'USER';
+
+-- AlterTable
+ALTER TABLE `places` MODIFY `price_source` ENUM('PARTNER_API', 'GOOGLE_API', 'ESTIMATED', 'PUBLISHED') NULL;
+
+-- AlterTable
+ALTER TABLE `trip_lodgings` MODIFY `price_source` ENUM('PARTNER_API', 'GOOGLE_API', 'ESTIMATED', 'PUBLISHED') NOT NULL;
+
+-- AlterTable
+ALTER TABLE `trip_stops` MODIFY `price_source` ENUM('PARTNER_API', 'GOOGLE_API', 'ESTIMATED', 'PUBLISHED') NOT NULL;

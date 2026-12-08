@@ -50,6 +50,7 @@ erDiagram
 | phone | VARCHAR(16), unique | E.164; có thể trống nếu đăng ký bằng email |
 | password_hash | VARCHAR(255) | Mật khẩu đã hash, không lưu mật khẩu gốc. Trống với tài khoản chỉ đăng nhập bằng Google (từ A13) |
 | google_sub | VARCHAR(255), unique | Mã tài khoản Google (`sub` trong ID token), có sau lần đầu đăng nhập bằng Google; trống nếu chưa từng. Thêm ở A13 |
+| role | ENUM(USER, ADMIN), mặc định USER | ADMIN được đăng nhập web-admin và gọi API `/admin/*`. Thêm ở W1 |
 | full_name | VARCHAR(100) | |
 | avatar_url | VARCHAR(2048) | Ảnh trên S3 (giai đoạn B) |
 | verified_at | DATETIME | Trống khi chưa nhập đúng mã OTP đăng ký; chưa xác thực thì chưa đăng nhập được |
@@ -110,7 +111,7 @@ Hai loại dòng:
 | description, image_url | TEXT, VARCHAR | |
 | visit_minutes | INT | Thời gian ghé thăm dự kiến |
 | price_min, price_max | INT | VND/người; bằng nhau khi là giá cố định; 0 là miễn phí; trống khi vé của khu bao ngoài đã gồm điểm này |
-| price_source | ENUM(PARTNER_API, GOOGLE_API, ESTIMATED) | Giá khác PARTNER_API hiển thị kèm dấu ~ |
+| price_source | ENUM(PARTNER_API, GOOGLE_API, ESTIMATED, PUBLISHED) | PUBLISHED: giá công bố do admin nhập trên web-admin (thêm ở W1), được ưu tiên hơn giá lấy từ Google. Giá khác PARTNER_API và PUBLISHED hiển thị kèm dấu ~ |
 | price_provider | VARCHAR(100) | Klook, GetYourGuide, Tiqets, Google, TripFair (ước tính) |
 | price_updated_at | DATETIME | |
 | parent_id | INT → places | Khu có bán vé chứa điểm này, vd. Cầu Vàng nằm trong Bà Nà Hills |

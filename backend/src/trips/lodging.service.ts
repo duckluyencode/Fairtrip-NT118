@@ -8,6 +8,7 @@ import {
   type GooglePlace,
 } from '../places/google/google-places.client.js';
 import { PlacesService } from '../places/places.service.js';
+import { isEstimate } from '../places/pricing.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ChooseLodgingDto } from './dto/trip.dto.js';
 import type {
@@ -241,7 +242,7 @@ export class LodgingService {
       pricePerNight: lodging.pricePerNight,
       priceSource: lodging.priceSource,
       provider: lodging.priceProvider,
-      isEstimate: lodging.priceSource !== 'PARTNER_API',
+      isEstimate: isEstimate(lodging.priceSource),
       myShare: lodgingShares(trip).get(me.id) ?? 0,
       attribution: GOOGLE_ATTRIBUTION,
     };
@@ -324,7 +325,7 @@ export class LodgingService {
       pricePerNight: c.price.pricePerNight,
       priceSource: c.price.source,
       provider: c.price.provider,
-      isEstimate: c.price.source !== 'PARTNER_API',
+      isEstimate: isEstimate(c.price.source),
       nights,
       rooms: roomsNeeded(trip.members.length, guestsPerRoom),
       guestsPerRoom,

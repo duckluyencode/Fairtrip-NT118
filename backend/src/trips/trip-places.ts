@@ -23,6 +23,8 @@ import { PlacesService } from '../places/places.service.js';
 import {
   catalogPrice,
   googlePrice,
+  ownPrice,
+  type OwnPrice,
   type PriceInfo,
 } from '../places/pricing.js';
 import { normalizeText } from '../places/text.js';
@@ -113,7 +115,12 @@ export function hoursOnDay(
   return place.weeklyHours?.[addDays(startDate, day - 1).getUTCDay()] ?? null;
 }
 
-export function fromGoogle(id: number, place: GooglePlace): TripPlace {
+/** `stored` is the place row; a price an admin published there wins over Google's. */
+export function fromGoogle(
+  id: number,
+  place: GooglePlace,
+  stored: OwnPrice | null = null,
+): TripPlace {
   const { category } = googleCategories(place.types);
   return {
     id,
@@ -128,7 +135,7 @@ export function fromGoogle(id: number, place: GooglePlace): TripPlace {
         : null,
     rating: place.rating,
     visitMinutes: visitMinutesFor(place.types, category),
-    price: googlePrice(place, category),
+    price: (stored && ownPrice(stored)) ?? googlePrice(place, category),
     interests: googleInterests(place.types),
     meal: isMealPlace(place.types),
     parentId: null,
@@ -220,7 +227,7 @@ export class TripPlacesService {
             undefined,
             'trip',
           );
-          return place ? fromGoogle(row.id, place) : null;
+          return place ? fromGoogle(row.id, place, row) : null;
         } catch (error) {
           if (strict) throw error;
           this.logger.warn(`Skipped Google place ${row.id}: ${String(error)}`);
@@ -260,9 +267,20 @@ export class TripPlacesService {
         all.findIndex((p) => p.id === place.id) === index,
     );
     const ids = await this.places.storeGoogleIds(found.map((p) => p.id));
+    const published = await this.prisma.place.findMany({
+      where: { id: { in: [...ids.values()] }, priceSource: { not: null } },
+      select: {
+        id: true,
+        priceMin: true,
+        priceMax: true,
+        priceSource: true,
+        priceProvider: true,
+      },
+    });
+    const storedById = new Map(published.map((p) => [p.id, p]));
     return found.flatMap((place) => {
       const id = ids.get(place.id);
-      return id ? [fromGoogle(id, place)] : [];
+      return id ? [fromGoogle(id, place, storedById.get(id))] : [];
     });
   }
 

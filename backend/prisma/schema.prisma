@@ -30,6 +30,8 @@ model User {
   verifiedAt        DateTime? @map("verified_at")
   /// Password reset tokens issued before this time are no longer accepted.
   passwordChangedAt DateTime? @map("password_changed_at")
+  /// ADMIN may use the web-admin API (/admin/*).
+  role              UserRole  @default(USER)
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
@@ -43,6 +45,11 @@ model User {
   emergencyContacts EmergencyContact[]
 
   @@map("users")
+}
+
+enum UserRole {
+  USER
+  ADMIN
 }
 
 enum PlaceSource {
@@ -63,6 +70,8 @@ enum PriceSource {
   PARTNER_API
   GOOGLE_API
   ESTIMATED
+  /// Set by an admin in the web-admin from a published price list; shown as official.
+  PUBLISHED
 }
 
 /// A place. CATALOG rows hold all their data (a CHECK constraint requires it);

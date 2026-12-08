@@ -2,7 +2,7 @@
 
 Nơi duy nhất theo dõi kế hoạch của TripFair. Tài liệu kỹ thuật: [backend-guide.md](backend-guide.md) (xây backend từng bước), [database.md](database.md), [algorithm.md](algorithm.md), [google-cloud.md](google-cloud.md). Mỗi PR cập nhật trạng thái bước của nó; kế hoạch thay đổi thì sửa file này trước rồi mới làm.
 
-Cập nhật lần cuối: 2026-12-03 (nhóm chức năng 1–4 của đặc tả giai đoạn 1, nhánh `feat/core-groups-1-4`).
+Cập nhật lần cuối: 2026-12-07 (thêm W1 Web-admin).
 
 Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn (chờ quyết định hoặc tài khoản)
 
@@ -14,6 +14,7 @@ Trạng thái: ✅ Xong · 🔄 Đang làm · ⏳ Chưa làm · ⛔ Bị chặn 
 | Android | 🔄 | Đủ màn hình theo Figma với dữ liệu mẫu; logic form tài khoản ở PR #7; chưa nối backend |
 | Backend | 🔄 | A1–A11 xong (dữ liệu thật từ Google Places, Routes, Vision); A12 gần xong; chưa deploy |
 | Hạ tầng AWS | 🔄 | B2 (Docker) xong; chuyển sang tài khoản AWS mới, tài nguyên trên tài khoản cũ đã xóa hết; B1–B4 làm lại |
+| Web-admin | 🔄 | W1: thống kê và quản lý dữ liệu cho video tái lập NT118, hạn 2026-12-08 |
 
 ## Bước tiếp theo
 
@@ -115,6 +116,16 @@ Việc còn lại của các bước đang làm:
 | B6 Tự động deploy | Merge vào main thì build image, deploy lên EC2, kiểm tra `/health` | ⏳ |
 | B7 Vận hành | Log trên CloudWatch, cảnh báo khi `/health` lỗi, kiểm soát chi phí | ⏳ |
 
+## Web-admin
+
+Video tái lập của NT118 bắt buộc có web-admin (thống kê và CRUD các bảng). Web-admin chỉ chạy trên máy (`admin/`, `npm run dev`), gọi API của server chung qua proxy của Vite; không deploy.
+
+| Bước | Mục tiêu | Trạng thái | PR | Xong ngày |
+| --- | --- | --- | --- | --- |
+| W1 Web-admin | Backend: cột `users.role` (USER/ADMIN), nguồn giá `PUBLISHED`, `AdminGuard`, API `/admin/*` (thống kê, giá công bố của địa điểm, xem người dùng, xem và xóa chuyến). `admin/`: React Admin (Vite, TypeScript), đăng nhập bằng tài khoản admin, Dashboard, CI lint và build | 🔄 | | |
+
+Việc còn lại của W1: tạo tài khoản admin đầu tiên trên server; deploy backend; quay video.
+
 ## Câu hỏi mở đang chặn
 
 Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.md).
@@ -158,3 +169,4 @@ Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.
 - **2026-12-02:** Gỡ `docs/deploy.md`: hướng dẫn dựng hạ tầng và deploy không còn ghi trong repo; các script trong `backend/deploy/` vẫn giữ.
 - **2026-12-03:** Nhóm chức năng 1–4 theo đặc tả giai đoạn 1, trên nhánh `feat/core-groups-1-4` (PR #29, chưa deploy). Xác thực: đăng ký và quên mật khẩu chỉ nhận email (QT-56); đăng nhập vẫn nhận số điện thoại cho tài khoản cũ. Thiết lập chuyến: phương tiện, giờ đến ngày đầu và giờ rời đi ngày cuối (sân bay dừng trước 2 giờ, ga hoặc bến xe 30 phút) thành khối cố định trong thuật toán; đối tượng vé của từng thành viên; người đi cùng không có tài khoản (`/trips/:id/companions`); `PATCH /trips/:id` sửa thiết lập và xóa lộ trình. Mô tả nhu cầu: bảng `trip_needs`, 8 loại, gợi ý tối đa 5 điểm trong thành phố của chuyến, điểm chỉ vào danh sách khi người viết bấm "Bắt buộc" hoặc "Muốn đi". Bình chọn: ba mức Muốn đi / Sao cũng được / Không muốn, xếp hạng theo muốn đi trừ không muốn, góp ý, app gợi ý điểm nổi tiếng, lập lộ trình thì đóng và trưởng nhóm mở lại được; điểm chỉ bị từ chối thì không được lập, điểm bắt buộc thì luôn được ưu tiên. Android: màn Bình chọn ba nút, màn Mô tả nhu cầu (vào từ màn kế hoạch nhóm), màn Tạo chuyến có phương tiện và giờ đến, giờ đi. Tự quyết khi làm, cần xác nhận: giữ id số nguyên và đường dẫn API hiện có (không đổi sang UUID); vẫn xóa lộ trình khi đầu vào đổi, chưa làm cờ "cần lập lại"; bình chọn mặc định đang mở (không có trạng thái "Chưa mở"); 8 loại nhu cầu là enum riêng, chưa gộp với 8 sở thích hiện có; khung giờ của nhu cầu mới chỉ hiển thị. Chưa làm: chỗ ở theo từng đêm, lưu bản nháp chuyến trên server. E2e test mới chỉ chạy được trên CI khi mở PR.
 - **2026-12-03:** Bổ sung cho nhóm 1–4 (cùng PR #29), giao diện tự thiết kế vì Figma chưa cập nhật. Màn Cài đặt chuyến đi (vào từ màn kế hoạch nhóm và menu ⋮ của lộ trình): trưởng nhóm sửa tên, phương tiện, khung giờ mỗi ngày, khoảng nghỉ giữa hai điểm, giờ đến và giờ rời đi; mọi thành viên chọn đối tượng vé, thêm, sửa, xóa người đi cùng, mở Mô tả nhu cầu (nên chuyến một mình cũng dùng được) và ngân sách; trưởng nhóm xóa chuyến, thành viên rời nhóm. `PATCH /trips/:id` nhận thêm `dayStart`, `dayEnd`, `gapMinutes`; nút đổi khung giờ ở màn sửa lộ trình chuyển sang route này (route `/trips/:id/times` không tồn tại). Bình chọn: xem và gửi góp ý cho từng điểm, trưởng nhóm mở lại bình chọn có chọn hạn (không hạn, 1, 3 hoặc 7 ngày). Bình chọn chưa cập nhật theo thời gian thực: màn chỉ tải khi mở, thành viên khác thấy thay đổi khi mở lại màn.
+- **2026-12-07:** Thêm bước W1 Web-admin (React Admin trong `admin/`, chạy trên máy). Giá do admin công bố lưu với nguồn `PUBLISHED`, app hiện như giá chính thức (không có dấu ~) và được ưu tiên hơn giá ước tính từ Google.
