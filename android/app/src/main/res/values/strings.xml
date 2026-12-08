@@ -183,15 +183,12 @@
     <string name="reviews_section">Đánh giá</string>
     <string name="reviews_source_note">Google chọn tối đa 5 đánh giá tiêu biểu. Nguồn: %1$s</string>
     <string name="reviews_empty">Địa điểm này chưa có đánh giá trên Google.</string>
-    <string name="cd_more_options">Thêm tùy chọn</string>
 
     <!-- Profile (Tôi) -->
     <string name="profile_title">Tôi</string>
     <string name="profile_edit_link">Chỉnh sửa hồ sơ</string>
     <string name="profile_account">Quản lý tài khoản</string>
     <string name="profile_account_detail">%1$s · Số điện thoại và email</string>
-    <string name="profile_security">Bảo mật</string>
-    <string name="profile_security_detail">Mật khẩu và bảo vệ tài khoản</string>
     <string name="profile_trip_history">Lịch sử chuyến đi</string>
     <plurals name="profile_trip_members">
         <item quantity="other">%1$s · %2$d người</item>
@@ -241,9 +238,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Cài đặt</string>
-    <string name="settings_preferences">Tùy chọn ứng dụng</string>
-    <string name="settings_trip_notifications">Thông báo chuyến đi</string>
-    <string name="settings_trip_notifications_detail">Lịch trình và hoạt động nhóm</string>
     <string name="settings_account_security">Tài khoản &amp; bảo mật</string>
     <string name="settings_info_support">Thông tin &amp; hỗ trợ</string>
     <string name="settings_support_center">Trung tâm hỗ trợ</string>
@@ -252,22 +246,9 @@
     <!-- Support -->
     <string name="support_title">Hỗ trợ</string>
     <string name="support_intro">TripFair có thể giúp gì cho bạn?</string>
-    <string name="support_search_placeholder">Tìm câu hỏi, chủ đề hỗ trợ…</string>
-    <string name="support_topics">Chủ đề phổ biến</string>
-    <string name="support_topic_group">Nhóm &amp; bình chọn</string>
-    <string name="support_topic_group_detail">Cùng lên kế hoạch</string>
-    <string name="support_topic_price">Giá &amp; ngân sách</string>
-    <string name="support_topic_price_detail">Cách tính giá</string>
     <string name="support_faq">Câu hỏi thường gặp</string>
     <string name="support_faq_group_q">Làm sao để tạo nhóm chuyến đi?</string>
     <string name="support_faq_group_a">Vào tab Chuyến đi, chọn “Tạo chuyến đi” rồi chọn “Cùng nhóm”. Sau khi tạo, bạn mời bạn bè bằng mã hoặc liên kết.</string>
-    <string name="support_faq_vote_q">Bình chọn địa điểm như thế nào?</string>
-    <string name="support_faq_price_q">Giá trong app lấy từ đâu?</string>
-    <string name="support_contact">Bạn vẫn cần trợ giúp?</string>
-    <string name="support_email">Gửi email hỗ trợ</string>
-    <string name="support_email_detail">Phản hồi trong 1–2 ngày làm việc</string>
-    <string name="support_feedback">Gửi phản hồi</string>
-    <string name="support_feedback_detail">Góp ý hoặc báo lỗi ứng dụng</string>
     <string name="cd_expand">Mở rộng</string>
 
     <!-- Trips tab / groups -->

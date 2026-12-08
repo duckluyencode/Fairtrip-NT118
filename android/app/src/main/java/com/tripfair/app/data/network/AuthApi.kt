@@ -52,7 +52,6 @@ data class UserResponse(
     val fullName: String,
     val email: String? = null,
     val phone: String? = null,
-    val avatarUrl: String? = null,
 )
 
 @Serializable

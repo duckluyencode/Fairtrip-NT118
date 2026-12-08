@@ -20,13 +20,12 @@ NestJS 12 + TypeScript (ESM), chạy trên Node.js 24 LTS. Quy tắc chung của
 - `docker compose stop`: tắt MySQL, giữ dữ liệu. `docker compose down -v` xóa luôn dữ liệu: hỏi trước khi chạy.
 - `npm run db:generate`: sinh lại Prisma Client sau khi sửa `prisma/schema.prisma` (tự chạy sau `npm install`).
 - `npm run db:migrate -- --name <tên>`: tạo migration từ thay đổi trong `prisma/schema.prisma`, áp dụng vào database trên máy rồi sinh lại Prisma Client (Prisma 7 không tự sinh sau `migrate dev`). Cần ràng buộc CHECK thì tạo bằng `npx prisma migrate dev --create-only`, thêm SQL vào migration rồi mới áp dụng.
-- `npm run db:seed`: nạp dữ liệu mẫu (danh mục địa điểm Đà Nẵng) cho database trên máy; không chạy ở production.
 - Script trong `docker/mysql-init/` tạo thêm `tripfair_shadow` (cho `migrate dev`, biến `SHADOW_DATABASE_URL`) và `tripfair_test` (cho e2e) khi volume được tạo lần đầu, user `tripfair` chỉ có quyền trên các database này. Volume có từ trước thì chạy một lần: `docker exec tripfair-mysql sh /docker-entrypoint-initdb.d/01-create-extra-databases.sh`.
 - `GET /health`: 200 khi backend kết nối được MySQL, 503 (`DATABASE_UNAVAILABLE`) khi không.
 
 ## Docker image (`Dockerfile`)
 - `docker build -t tripfair-api .`: image chạy API (`NODE_ENV=production`, chỉ `dist/` và dependency production, chạy bằng user `node`, healthcheck gọi `/health`).
-- `docker build --target migrate -t tripfair-migrate .`: image chạy `prisma migrate deploy` rồi thoát, cần `DATABASE_URL`. Không nạp danh mục mẫu ở production: `prisma/seed.ts` từ chối chạy khi `NODE_ENV=production`.
+- `docker build --target migrate -t tripfair-migrate .`: image chạy `prisma migrate deploy` rồi thoát, cần `DATABASE_URL`.
 - Chạy thử trên máy: `docker run --rm --env-file .env -e MYSQL_HOST=host.docker.internal -e NODE_ENV=development -p 127.0.0.1:3100:3000 tripfair-api`. Ở production, thiếu biến bắt buộc (vd. `MYSQL_SSL_CA`) thì server dừng ngay lúc khởi động.
 - Generator Prisma ghi rõ `moduleFormat` và `importFileExtension`; không bỏ đi, vì khi `npm ci` chạy trong Docker chưa có `tsconfig.json` và Prisma sẽ đoán sai đuôi import (`.ts`).
 - CI build cả hai image cho mọi PR chạm `backend/`.
@@ -44,12 +43,11 @@ NestJS 12 + TypeScript (ESM), chạy trên Node.js 24 LTS. Quy tắc chung của
 - `DELETE /me` (body `{ password }`, hoặc `{ googleIdToken }` của đúng tài khoản Google đã liên kết) xóa tài khoản (`AccountDeletionService`): nhóm còn người khác thì chuyển quyền chủ nhóm cho người vào sớm nhất và lập lại lộ trình; chuyến không còn ai thì xóa; phần còn lại xóa theo `ON DELETE CASCADE`. Google Play bắt buộc có chức năng này.
 
 ## Địa điểm, lịch sử tìm kiếm, yêu thích (`src/places/`, `src/search-history/`, `src/favorites/`)
-- Dữ liệu thật lấy từ Google Places (New) qua `GooglePlacesClient`: có `GOOGLE_MAPS_API_KEY` thì tìm kiếm (Text Search, phân trang bằng `nextPageToken`, ưu tiên quanh vị trí người dùng), gợi ý khi gõ (Autocomplete, gửi cùng `sessionToken` tới lúc mở chi tiết) và chi tiết đều lấy từ Google. Không có key (phát triển, test) thì dùng danh mục mẫu.
+- Dữ liệu thật lấy từ Google Places (New) qua `GooglePlacesClient`: có `GOOGLE_MAPS_API_KEY` thì tìm kiếm (Text Search, phân trang bằng `nextPageToken`, ưu tiên quanh vị trí người dùng), gợi ý khi gõ (Autocomplete, gửi cùng `sessionToken` tới lúc mở chi tiết), chi tiết và đánh giá (`GET /places/:id/reviews`, tối đa 5 đánh giá Google chọn, trường `reviews`) đều lấy từ Google. Không có key thì các route này trả 503 `GOOGLE_PLACES_UNAVAILABLE`; không có dữ liệu mẫu.
 - Chỉ lưu `place_id` của Google (`places.source = GOOGLE`), mọi dữ liệu khác lấy trực tiếp và trả kèm `attribution: "Google Maps"`. Field mask quyết định giá tiền mỗi lượt gọi: chỉ xin trường màn hình cần (`LIST_FIELDS`, `PLANNING_FIELDS`, `DETAIL_FIELDS` trong `http-google-places.client.ts`). Google lỗi thì trả 503 `GOOGLE_PLACES_UNAVAILABLE`.
 - Google Routes (`RoutesClient`, `computeRoutes`): một request mỗi ngày của lộ trình để lấy thời gian lái xe thật giữa các điểm; không có key hoặc Google lỗi thì giữ ước tính đường chim bay.
 - E2e test thay Google bằng `FakeGooglePlacesClient` và `FakeRoutesClient` (`test/utils/test-app.ts`), không gọi mạng.
-- `npm run db:seed`: nạp danh mục mẫu Đà Nẵng (`prisma/seed/catalog.ts`), cập nhật theo `slug`, chạy lại nhiều lần được. Thêm điểm thì sửa file này; điểm nào cũng phải có giá (hoặc nằm trong khu có giá) và sở thích (seed kiểm tra).
-- Tìm trong danh mục: không dấu qua `places.search_text` (`normalizeText` trong `src/places/text.ts`, đ → d); mỗi chữ gõ vào phải là đầu một từ. Xếp hạng trong `src/places/ranking.ts`.
+- Bảng `places` còn các cột của danh mục mẫu cũ (`slug`, `search_text`, giá, `parent_id`…, `source = CATALOG`); code không đọc nữa, giữ để không phải migration.
 - Danh sách (tìm kiếm, yêu thích) không trả giá; giá chỉ có ở `GET /places/:id` (quy tắc giá trong `src/places/pricing.ts`).
 - Lịch sử được lưu khi `GET /places` có `q`; cùng từ khóa (không phân biệt hoa thường, dấu) chỉ một mục; giữ 50 mục mỗi người.
 - Lưu/bỏ yêu thích (`PUT`/`DELETE /me/favorites/:placeId`) gọi lặp lại không lỗi. Dữ liệu của người khác luôn lọc theo `userId`, xóa mục không phải của mình trả 404.
@@ -57,11 +55,11 @@ NestJS 12 + TypeScript (ESM), chạy trên Node.js 24 LTS. Quy tắc chung của
 
 ## Chuyến đi, nhóm, lộ trình (`src/trips/`, `src/planner/`)
 - `src/planner/` là thuật toán thuần TypeScript (không NestJS, không database): Greedy theo tỉ lệ giá trị/chi phí (điểm miễn phí trước) → Local search (2-opt từng ngày, đổi điểm 1-swap, Greedy lấp chỗ trống) → Fairness check (đổi phần tham gia của từng người, thêm điểm cho người kém hài lòng). Ngân sách là giới hạn cứng. Chuyến một mình là nhóm một người. `exact.ts` là lời giải tối ưu bằng vét cạn (≤ 12 điểm) chỉ dùng để đánh giá. Mô tả đầy đủ: [docs/algorithm.md](../docs/algorithm.md). Test bằng `npm test`, dữ liệu mẫu trong `planner.fixtures.ts`.
-- `src/trips/` nối thuật toán với dữ liệu: `TripPlacesService` đọc điểm (danh mục hoặc Google, kèm giá, giờ mở cửa theo ngày), `LodgingService` gợi ý 3 khách sạn thật từ Google (loại `lodging`, giá ước tính theo price level tới khi có Agoda), `PlanningService` lập lộ trình rồi tính lại giờ bằng Google Routes, `ItineraryService` trả lộ trình kèm tổng dồn, số tiền còn lại và cảnh báo, `VotesService` lo bình chọn.
-- Ứng viên khi lập lộ trình: các điểm đã chọn hoặc bình chọn (`vote_options`); chưa có thì tìm điểm nổi tiếng và quán ăn của thành phố trên Google (2 lượt Text Search), không có key thì lấy danh mục mẫu cùng thành phố.
+- `src/trips/` nối thuật toán với dữ liệu: `TripPlacesService` đọc điểm từ Google (kèm giá, giờ mở cửa theo ngày), `LodgingService` gợi ý 3 khách sạn thật từ Google (loại `lodging`, giá ước tính theo price level tới khi có Agoda), `PlanningService` lập lộ trình rồi tính lại giờ bằng Google Routes, `ItineraryService` trả lộ trình kèm tổng dồn, số tiền còn lại và cảnh báo, `VotesService` lo bình chọn.
+- Ứng viên khi lập lộ trình: các điểm đã chọn hoặc bình chọn (`vote_options`); chưa có thì tìm điểm nổi tiếng và quán ăn của thành phố trên Google (2 lượt Text Search).
 - Mọi thay đổi đầu vào (thành viên, ngân sách, sở thích, phiếu, chỗ ở) gọi `resetPlan` (`trip-access.ts`): xóa lộ trình, trip về DRAFT, phải lập lại.
 - Chủ nhóm mời thành viên ra (`DELETE /trips/:id/members/:memberId`), chuyển quyền (`PUT /trips/:id/owner`), đổi mã mời (`POST /trips/:id/invite-code`, mã cũ hết hiệu lực).
-- Quán ăn (`meal`, nhà hàng theo loại Google; danh mục: nhóm FOOD) chỉ được thuật toán xếp vào giờ ăn trưa 11:00–13:30 hoặc tối 17:30–20:30, mỗi bữa một quán (`MEAL_WINDOWS` trong `schedule.ts`). Lộ trình tự thiết kế không áp quy tắc này. Thời gian ghé điểm Google lấy theo loại (`visitMinutesFor`).
+- Quán ăn (`meal`, nhà hàng theo loại Google) chỉ được thuật toán xếp vào giờ ăn trưa 11:00–13:30 hoặc tối 17:30–20:30, mỗi bữa một quán (`MEAL_WINDOWS` trong `schedule.ts`). Lộ trình tự thiết kế không áp quy tắc này. Thời gian ghé điểm Google lấy theo loại (`visitMinutesFor`).
 - Số người mỗi phòng 1–4 (mặc định 2): `?guestsPerRoom=` khi xem gợi ý và `guestsPerRoom` khi chọn khách sạn.
 - Route tốn nhiều lượt gọi Google bị giới hạn riêng: lập lộ trình, tự thiết kế lộ trình, gợi ý khách sạn 10 lần/phút; tìm kiếm 60 lần/phút; nhận diện ảnh 10 lần/phút.
 - Ngân sách của người khác không bao giờ trả về; cả nhóm chỉ thấy phần chi (`spent`). Cảnh báo `MEMBER_OVER_BUDGET` không nói là ai.

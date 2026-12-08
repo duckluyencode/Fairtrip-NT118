@@ -131,7 +131,6 @@ data class TripDetailDto(
     val isPlanned: Boolean get() = status == "PLANNED"
     val isOwner: Boolean get() = myRole == "OWNER"
     val me: TripMemberDto? get() = members.firstOrNull { it.isMe }
-    val votingClosed: Boolean get() = votingStatus == "CLOSED"
 }
 
 /** Someone a member brings along without an account (a child, a parent). */
@@ -180,7 +179,6 @@ data class VoteOptionDto(
     val attribution: String? = null,
     val votes: Int = 0,
     val votedByMe: Boolean = false,
-    val addedByMe: Boolean = false,
     val wants: Int = votes,
     val noes: Int = 0,
     /** wants − noes. */
@@ -437,9 +435,6 @@ interface TripsApi {
 
     @POST("trips/{id}/options")
     suspend fun addOption(@Path("id") id: Int, @Body body: AddOptionRequest): VoteOptionListDto
-
-    @DELETE("trips/{id}/options/{optionId}")
-    suspend fun removeOption(@Path("id") id: Int, @Path("optionId") optionId: Int)
 
     @PUT("trips/{id}/options/{optionId}/vote")
     suspend fun vote(
