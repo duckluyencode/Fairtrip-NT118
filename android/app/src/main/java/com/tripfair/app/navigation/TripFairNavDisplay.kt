@@ -289,6 +289,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
             entry<SearchResults> { route ->
                 SearchResultsRoute(
                     query = route.query,
+                    onBack = { backStack.goBack() },
                     onEditQuery = { backStack.add(Search) },
                     onPlace = { backStack.add(PlaceDetail(it.toString())) },
                 )

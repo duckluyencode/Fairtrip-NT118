@@ -78,6 +78,22 @@ fun RecognitionResultScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PhotoCard(image = image, best = best, onPlace = onPlace)
+            if (best?.place == null) {
+                PrimaryButton(text = stringResource(R.string.recognition_retake), onClick = onRetake, height = 52.dp)
+            }
+            best?.place?.let { place ->
+                PrimaryButton(
+                    text = stringResource(R.string.recognition_open_place, place.name),
+                    onClick = { onPlace(place.id) },
+                    trailingIcon = R.drawable.ic_arrow_right,
+                    height = 52.dp,
+                )
+            }
+            OutlineButton(
+                text = stringResource(R.string.recognition_search_by_name),
+                onClick = onSearchByName,
+                leadingIcon = R.drawable.ic_search,
+            )
             if (result.items.isNotEmpty()) {
                 Text(text = stringResource(R.string.recognition_matches), style = MaterialTheme.typography.titleMedium)
                 ListCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)) {
@@ -91,15 +107,7 @@ fun RecognitionResultScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            best?.place?.let { place ->
-                PrimaryButton(
-                    text = stringResource(R.string.recognition_open_place, place.name),
-                    onClick = { onPlace(place.id) },
-                    trailingIcon = R.drawable.ic_arrow_right,
-                    height = 52.dp,
-                )
-            }
-            OutlineButton(text = stringResource(R.string.recognition_search_by_name), onClick = onSearchByName, leadingIcon = R.drawable.ic_search)
+
         }
     }
 }

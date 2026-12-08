@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
@@ -42,10 +44,6 @@ import com.tripfair.app.ui.sample.SampleItinerary
 import com.tripfair.app.ui.theme.ThemePreviews
 import com.tripfair.app.ui.theme.TripFairTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import com.tripfair.app.ui.screens.expenses.ExpensesRoute
 
 @Composable
@@ -149,6 +147,7 @@ fun ItineraryScreen(
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val dayIndex = selected.coerceIn(0, days.lastIndex)
     val day = days[dayIndex]
+    var mapExpanded by rememberSaveable(day.number) { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -164,16 +163,36 @@ fun ItineraryScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (onOpenExpenses != null) {
-                TextButton(onClick = onOpenExpenses) {
-                    Text(stringResource(R.string.itinerary_open_expenses))
-                }
-            }
             DayChips(days = days, selected = dayIndex, onSelect = { selected = it })
-            if (day.markers.isNotEmpty()) RouteMap(day = day, onPlace = onPlace)
             DayHeader(day = day)
             TripBudgetCard(days = days, day = day, editing = false, budget = budget, nights = nights)
-            WarningsCard(warnings = warnings, day = day.number)
+            if (onOpenExpenses != null || day.markers.isNotEmpty()) {
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                    if (day.markers.isNotEmpty()) {
+                        TextButton(onClick = { mapExpanded = !mapExpanded }) {
+                            Text(
+                                stringResource(
+                                    if (mapExpanded) R.string.itinerary_hide_day_map else R.string.itinerary_show_day_map,
+                                    day.number,
+                                ),
+                            )
+                        }
+                        if (mapExpanded) RouteMap(day = day, onPlace = onPlace)
+                    }
+                    if (onOpenExpenses != null) {
+                        TextButton(onClick = onOpenExpenses) {
+                            Text(stringResource(R.string.itinerary_open_expenses))
+                        }
+                    }
+                }
+            }
+            WarningsCard(
+                warnings = warnings.filterNot { warning ->
+                    warning.code == "PLACE_CLOSED" && warning.placeId != null &&
+                        day.stops.any { it.placeId?.toIntOrNull() == warning.placeId }
+                },
+                day = day.number,
+            )
             error?.let {
                 Text(
                     text = stringResource(it),
@@ -190,24 +209,54 @@ fun ItineraryScreen(
                 var total = days.costBefore(dayIndex)
                 day.stops.forEach { stop ->
                     total += stop.cost
-                    TimelineRow(
-                        stop = stop,
-                        // The backend's total, which counts what you pay where; else added up here.
-                        runningTotal = stop.runningTotal ?: total,
-                        onClick = stop.placeId?.let { id -> { onPlace(id) } },
-                    )
+                    val colors = MaterialTheme.colorScheme
                     val stopId = stop.stopId
-                    if (stopId != null && onParticipationChange != null) {
-                        TextButton(
-                            enabled = !participationSaving,
-                            onClick = { onParticipationChange(stopId, stop.skipped) },
-                        ) {
+                    val placeId = stop.placeId?.toIntOrNull()
+                    val mayBeClosed = placeId != null && warnings.any {
+                        it.code == "PLACE_CLOSED" && (it.day == null || it.day == day.number) && it.placeId == placeId
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.surfaceContainerLow, MaterialTheme.shapes.medium)
+                            .padding(12.dp),
+                    ) {
+                        TimelineRow(
+                            stop = stop,
+                            runningTotal = stop.runningTotal ?: total,
+                            onClick = stop.placeId?.let { id -> { onPlace(id) } },
+                        )
+                        if (mayBeClosed) {
                             Text(
-                                stringResource(
-                                    if (stop.skipped) R.string.itinerary_join_stop
-                                    else R.string.itinerary_skip_stop,
-                                ),
+                                text = stringResource(R.string.itinerary_warning_stop_closed),
+                                color = colors.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(top = 6.dp),
                             )
+                        }
+                        if (stopId != null && onParticipationChange != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = stringResource(
+                                        if (stop.skipped) R.string.itinerary_participation_separate
+                                        else R.string.itinerary_participation_together,
+                                    ),
+                                    modifier = Modifier.weight(1f),
+                                    color = if (stop.skipped) colors.onSurfaceVariant else colors.primary,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                                TextButton(
+                                    enabled = !participationSaving,
+                                    onClick = { onParticipationChange(stopId, stop.skipped) },
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (stop.skipped) R.string.itinerary_join_stop
+                                            else R.string.itinerary_skip_stop,
+                                        ),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

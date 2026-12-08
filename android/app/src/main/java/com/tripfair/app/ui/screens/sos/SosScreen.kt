@@ -58,7 +58,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import androidx.compose.runtime.remember
 import com.tripfair.app.R
 import com.tripfair.app.data.location.LocationProvider
 import com.tripfair.app.data.sos.SosOutcome
@@ -186,8 +185,6 @@ fun SosScreen(
                 .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
-            SafetyNote()
-            if (hasLocationPermission) LocationCard(location) else LocationPermissionCard(onRequestLocation)
             PrimaryButton(
                 text = stringResource(R.string.sos_send_sms),
                 onClick = { state = SendState.Confirming },
@@ -196,6 +193,15 @@ fun SosScreen(
                 containerColor = colors.error,
                 contentColor = colors.onError,
                 enabled = hasLocationPermission,
+            )
+            Text(
+                text = if (recipients.isEmpty()) {
+                    stringResource(R.string.sos_no_recipients)
+                } else {
+                    stringResource(R.string.sos_preview_recipients, recipientNames)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(text = stringResource(R.string.sos_quick_call), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -230,6 +236,8 @@ fun SosScreen(
                     }
                 }
             }
+            if (hasLocationPermission) LocationCard(location) else LocationPermissionCard(onRequestLocation)
+            SafetyNote()
             when {
                 outcome != null -> SentCard(outcome = outcome, recipientNames = recipientNames, onClose = onCloseOutcome)
                 state == SendState.Confirming -> ConfirmCard(
