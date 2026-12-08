@@ -80,9 +80,6 @@ data object TermsPage : NavKey
 
 // 03 Groups & members
 
-@Serializable
-data object GroupChoice : NavKey
-
 /** Names the group of a trip drafted in "Tạo chuyến đi". */
 @Serializable
 data class CreateGroup(val draft: TripDraft) : NavKey

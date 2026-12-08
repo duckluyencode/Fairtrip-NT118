@@ -36,7 +36,6 @@ import com.tripfair.app.ui.screens.explore.SearchHistoryRoute
 import com.tripfair.app.ui.screens.explore.SearchResultsRoute
 import com.tripfair.app.ui.screens.explore.SearchRoute
 import com.tripfair.app.ui.screens.group.CreateGroupRoute
-import com.tripfair.app.ui.screens.group.CreateOrJoinGroupScreen
 import com.tripfair.app.ui.screens.group.EditBudgetRoute
 import com.tripfair.app.ui.screens.group.GroupPlanRoute
 import com.tripfair.app.ui.screens.trip.TripSettingsRoute
@@ -329,13 +328,6 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
             entry<TermsPage> { LegalDocumentScreen(document = TermsOfUse, onBack = { backStack.goBack() }) }
 
             // 03 Groups & members
-            entry<GroupChoice> {
-                CreateOrJoinGroupScreen(
-                    onBack = { backStack.goBack() },
-                    onCreate = { backStack.add(CreateTrip) },
-                    onJoin = { backStack.add(JoinGroup) },
-                )
-            }
             entry<CreateGroup> { route ->
                 CreateGroupRoute(
                     draft = route.draft,
@@ -343,7 +335,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onBack = { backStack.goBack() },
                     onCreated = { created ->
                         // The group exists now: Back from it skips the two forms that made it.
-                        backStack.removeAll { it is CreateTrip || it is CreateGroup || it is GroupChoice }
+                        backStack.removeAll { it is CreateTrip || it is CreateGroup }
                         backStack.add(GroupPlan(created.tripId))
                         if (created.invite) backStack.add(InviteFriends(created.tripId))
                     },
@@ -360,7 +352,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onBack = { backStack.goBack() },
                     onSaved = { tripId ->
                         // Joined: Back from the group skips the screens that led into it.
-                        backStack.removeAll { it is JoinGroup || it is JoinGroupBudget || it is GroupChoice }
+                        backStack.removeAll { it is JoinGroup || it is JoinGroupBudget }
                         backStack.add(GroupPlan(tripId))
                     },
                 )

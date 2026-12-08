@@ -300,14 +300,8 @@
     <string name="trip_status_solo_draft">Chưa lập lộ trình.</string>
 
     <!-- Create or join group -->
-    <string name="group_choice_title">Nhóm chuyến đi</string>
-    <string name="group_choice_heading">Đi cùng nhau, vui hơn</string>
-    <string name="group_choice_intro">Tạo nhóm mới hoặc tham gia cùng bạn bè để lên kế hoạch chuyến đi công bằng.</string>
     <string name="group_create">Tạo nhóm</string>
-    <string name="group_create_detail">Đặt tên nhóm và mời bạn đồng hành.</string>
     <string name="group_join">Tham gia nhóm</string>
-    <string name="group_join_detail">Bạn đã có mã nhóm? Nhập mã để tham gia.</string>
-    <string name="group_choice_hint">Cùng chia sẻ sở thích, bình chọn địa điểm và chọn lịch trình phù hợp với cả nhóm.</string>
 
     <!-- Create group -->
     <string name="create_group_heading">Cùng nhau lên kế hoạch</string>
