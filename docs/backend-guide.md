@@ -1,6 +1,6 @@
 # Xây dựng backend TripFair từng bước
 
-Tài liệu này kể lại backend được dựng như thế nào, theo đúng thứ tự các bước A1–A11 và B2 trong [roadmap](roadmap.md): mỗi bước làm gì, vì sao, lệnh nào, file nào. Đọc từ trên xuống là dựng lại được từ đầu. Quy ước chi tiết (lệnh thường dùng, cách viết code) nằm ở [backend/CLAUDE.md](../backend/CLAUDE.md); thiết kế bảng ở [database.md](database.md); thuật toán ở [algorithm.md](algorithm.md); key Google và Gmail ở [google-cloud.md](google-cloud.md).
+Tài liệu này kể lại backend được dựng như thế nào, theo đúng thứ tự các bước A1–A11 và B2 trong [roadmap](roadmap.md): mỗi bước làm gì, vì sao, lệnh nào, file nào. Đọc từ trên xuống là dựng lại được từ đầu. Lệnh thường dùng nằm ở [README](../README.md#backend-backend); thiết kế bảng ở [database.md](database.md); thuật toán ở [algorithm.md](algorithm.md); key Google và Gmail ở [google-cloud.md](google-cloud.md).
 
 ## Tổng quan
 
@@ -136,7 +136,7 @@ Ví dụ thêm tính năng "ghi chú chuyến đi":
 3. **Dịch vụ ngoài** (nếu có): khai báo lớp trừu tượng làm token (như `GooglePlacesClient`), bản thật gọi HTTP, bản giả trong `test/utils/test-app.ts`; key mới khai báo trong `env.validation.ts` và `.env.example`.
 4. **Test**: unit test cho logic thuần (`*.spec.ts` cạnh code), e2e test cho route (`test/*.e2e-spec.ts`, mỗi test bắt đầu bằng `resetDatabase`).
 5. **Kiểm tra trước khi commit**: `npm run lint`, `npm run build`, `npm test`, `npm run test:e2e`.
-6. **Tài liệu**: cập nhật `backend/CLAUDE.md` (cách module hoạt động), `database.md`, roadmap.
+6. **Tài liệu**: cập nhật `database.md`, roadmap và README nếu có lệnh mới.
 
 ## Danh sách API
 

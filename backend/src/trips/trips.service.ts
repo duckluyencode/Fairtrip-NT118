@@ -225,7 +225,7 @@ export class TripsService {
     for (const placeId of dto.placeIds ?? []) {
       await this.places.assertExists(placeId);
     }
-    // A 0 VND budget cannot pay for a room: "Tự lo chỗ ở" (rule in CLAUDE.md).
+    // A 0 VND budget cannot pay for a room: "Tự lo chỗ ở" (business rule).
     const lodgingMode = dto.budget === 0 ? 'SELF' : (dto.lodging ?? 'SELF');
 
     for (let attempt = 0; ; attempt++) {

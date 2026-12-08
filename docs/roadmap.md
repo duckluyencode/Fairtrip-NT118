@@ -39,7 +39,7 @@ Các câu hỏi mở dưới đây đang chặn việc làm backend, nên đư�
 | [Trip] Lộ trình cá nhân dùng chung pipeline với nhóm? | Dùng chung: chuyến một mình là nhóm có 1 người | `src/planner/` |
 | [Trip] "Thời gian giữa các lần đi chơi" là gì? | Khoảng nghỉ tối thiểu giữa hai điểm, mặc định 30 phút, mỗi chuyến tự chỉnh (`gapMinutes`) | Cột `trips.gap_minutes` |
 | [Trip] Thời gian, quãng đường giữa các điểm | Thuật toán dùng ước tính đường chim bay × 1,4 với 25 km/h (chạy nhanh, không tốn phí); lộ trình đã lập được tính lại giờ bằng Google Routes `computeRoutes`, một request mỗi ngày (~5 USD/1000 request), điểm cuối ngày bị bỏ nếu không còn kịp | `src/planner/travel.ts`, `PlanningService.fitDays` |
-| Tìm kiếm toàn cầu dùng API nào? | Google Places (New) là nguồn chính (dữ liệu thật, toàn thế giới); danh mục mẫu chỉ dùng khi không có key (phát triển, test). Thay quyết định 2026-11-04 "tìm kiếm bổ sung kết quả Google" trong CLAUDE.md | `PlacesService.search` |
+| Tìm kiếm toàn cầu dùng API nào? | Google Places (New) là nguồn chính (dữ liệu thật, toàn thế giới); danh mục mẫu chỉ dùng khi không có key (phát triển, test). Thay quyết định 2026-11-04 "tìm kiếm bổ sung kết quả Google" | `PlacesService.search` |
 | Lưu trú khi chưa có Agoda API | Khách sạn thật từ Google Places (loại `lodging`); giá một đêm ước tính theo `priceLevel` (lấy mức cao), nguồn ESTIMATED, hiện dấu ~ | `src/trips/lodging-shares.ts` |
 | Ứng viên khi chưa chọn điểm nào | Tìm "điểm tham quan nổi tiếng" và "quán ăn ngon nổi tiếng" của thành phố trên Google (2 lượt Text Search, đã gồm giá và giờ mở cửa) | `TripPlacesService.discover` |
 | Phòng khách sạn | Nhóm chọn 1–4 người một phòng (mặc định 2), xếp theo thứ tự vào nhóm; khách sạn chỉ được gợi ý khi phần tiền phòng của mọi người đều trong ngân sách | `GUESTS_PER_ROOM` |
@@ -55,7 +55,7 @@ Các câu hỏi mở dưới đây đang chặn việc làm backend, nên đư�
 | Google Cloud API key (`GOOGLE_MAPS_API_KEY`) | Dữ liệu thật: tìm kiếm, lộ trình, khách sạn, nhận diện ảnh | Hướng dẫn ở [google-cloud.md](google-cloud.md). Không có key thì trên máy chạy bằng danh mục mẫu, trên AWS tìm kiếm trả rỗng |
 | OAuth client ID của Google (`GOOGLE_CLIENT_ID` trong `backend/.env`, và client Android theo package + SHA-1) | Đăng nhập bằng Google (A13, AN7) | Hướng dẫn ở [google-cloud.md](google-cloud.md), mục 6. Chưa có thì `POST /auth/google` trả 503 `GOOGLE_SIGN_IN_UNAVAILABLE` |
 | Tài khoản AWS mới | B1–B4 | Bật MFA cho root, tạo IAM user, đặt cảnh báo chi phí, rồi dựng hạ tầng bằng các script trong `backend/deploy/` |
-| Review và merge PR #7 | Android AN3 | Khi merge sẽ phải gộp tay một dòng trong "Quyết định đã chốt" của CLAUDE.md |
+| Review và merge PR #7 | Android AN3 | Khi merge sẽ phải gộp tay một dòng trong "Quyết định đã chốt" |
 
 ## Thiết kế UI
 
@@ -128,7 +128,7 @@ Việc còn lại của W1: tạo tài khoản admin đầu tiên trên server; 
 
 ## Câu hỏi mở đang chặn
 
-Nội dung đầy đủ ở mục "Câu hỏi mở" của [CLAUDE.md](../CLAUDE.md).
+Nội dung đầy đủ được nhóm theo dõi riêng.
 
 | Câu hỏi | Chặn bước |
 | --- | --- |

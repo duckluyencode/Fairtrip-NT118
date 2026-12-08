@@ -1,1 +1,4 @@
 .idea/
+
+# Claude Code instructions stay on each developer's machine
+CLAUDE.md
