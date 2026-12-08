@@ -783,8 +783,8 @@
     <string name="time_error_order">Giờ kết thúc phải sau giờ bắt đầu</string>
     <string name="budget_suggested_levels">Mức ngân sách gợi ý</string>
     <string name="itinerary_open_expenses">Sổ chi tiêu</string>
-    <string name="itinerary_join_stop">Đi cùng</string>
-    <string name="itinerary_skip_stop">Đi riêng</string>
+    <string name="itinerary_join_stop">Tham gia</string>
+    <string name="itinerary_skip_stop">Bỏ qua điểm này</string>
     <string name="price_contribute">Góp giá</string>
     <string name="price_report">Báo giá sai</string>
     <string name="price_contribute_title">Góp giá địa điểm</string>
@@ -832,8 +832,8 @@
     <string name="expenses_estimated">Chi phí ước tính</string>
     <string name="itinerary_show_day_map">Xem bản đồ ngày %1$d</string>
     <string name="itinerary_hide_day_map">Thu gọn bản đồ ngày %1$d</string>
-    <string name="itinerary_participation_together">Đi cùng nhóm</string>
-    <string name="itinerary_participation_separate">Đi riêng</string>
+    <string name="itinerary_participation_together">Bạn tham gia</string>
+    <string name="itinerary_participation_separate">Bạn không tham gia</string>
     <string name="itinerary_warning_stop_closed">Điểm này có thể đóng cửa lúc đến.</string>
     <string name="result_my_estimated_cost">Chi phí dự kiến của bạn</string>
     <string name="result_show_breakdown">Xem phân bổ chi phí</string>
