@@ -61,7 +61,7 @@ fun SearchRoute(
     city: String? = null,
     onBack: () -> Unit,
     onSearch: (query: String) -> Unit,
-    onPlace: (placeId: Int, sessionToken: String) -> Unit,
+    onPlace: (placeId: Int, sessionToken: String, searchQuery: String) -> Unit,
     onHistory: () -> Unit,
     viewModel: SearchViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onPick: ((SuggestionDto) -> Unit)? = null,
@@ -73,7 +73,13 @@ fun SearchRoute(
         // When picking a place for an itinerary, a submitted or recent query only fills the
         // box: the choice is made from the suggestions under it.
         onSearch = if (onPick != null) viewModel::onQueryChange else onSearch,
-        onSuggestion = { if (onPick != null) onPick(it) else onPlace(it.id, viewModel.sessionToken) },
+        onSuggestion = { suggestion ->
+            if (onPick != null) {
+                onPick(suggestion)
+            } else {
+                onPlace(suggestion.id, viewModel.sessionToken, viewModel.state.query.trim())
+            }
+        },
         onHistory = onHistory,
     )
 }

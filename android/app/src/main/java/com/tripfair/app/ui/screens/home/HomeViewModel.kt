@@ -12,6 +12,7 @@ import com.tripfair.app.data.places.PlacesRepository
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.data.trips.TripsRepository
 import com.tripfair.app.ui.screens.trip.upcoming
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -20,6 +21,9 @@ import kotlinx.coroutines.launch
  */
 class HomeViewModel(private val places: PlacesRepository, private val trips: TripsRepository) : ViewModel() {
     var suggestions by mutableStateOf<List<PlaceSummaryDto>>(emptyList())
+        private set
+
+    var loadingSuggestions by mutableStateOf(true)
         private set
 
     var upcomingTrip by mutableStateOf<TripSummaryDto?>(null)
@@ -37,12 +41,22 @@ class HomeViewModel(private val places: PlacesRepository, private val trips: Tri
         }
     }
 
-    init {
-        viewModelScope.launch {
-            // Browsing without text: the catalog in development; Google needs the position.
-            val result = places.search(query = null, category = null)
-            if (result is ApiResult.Success) suggestions = result.value.items
+    private var suggestionLoad: Job? = null
+
+    fun loadSuggestions() {
+        suggestionLoad?.cancel()
+        suggestionLoad = viewModelScope.launch {
+            loadingSuggestions = true
+            try {
+                val result = places.search(query = null, category = null)
+                if (result is ApiResult.Success) suggestions = result.value.items
+            } finally {
+                loadingSuggestions = false
+            }
         }
+    }
+
+    init {
         viewModelScope.launch {
             val result = trips.list()
             if (result is ApiResult.Success) upcomingTrip = result.value.upcoming()

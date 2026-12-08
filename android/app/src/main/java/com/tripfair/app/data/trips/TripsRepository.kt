@@ -12,6 +12,10 @@ import kotlinx.serialization.json.JsonObject
  * appears the next time the screen is opened.
  */
 interface TripsRepository {
+    suspend fun settlements(tripId: Int): ApiResult<List<SettlementDto>>
+    suspend fun settle(tripId: Int, cutoffAt: String): ApiResult<SettlementDto>
+    suspend fun markTransferPaid(tripId: Int, settlementId: Int, transferId: Int): ApiResult<SettlementTransferDto>
+
     suspend fun list(): ApiResult<List<TripSummaryDto>>
 
     suspend fun create(request: CreateTripRequest): ApiResult<TripDetailDto>
@@ -66,6 +70,19 @@ interface TripsRepository {
     suspend fun plan(tripId: Int): ApiResult<ItineraryDto>
 
     suspend fun itinerary(tripId: Int): ApiResult<ItineraryDto>
+
+    suspend fun setStopParticipation(
+        tripId: Int,
+        stopId: Int,
+        participates: Boolean,
+    ): ApiResult<ItineraryDto>
+
+    suspend fun expenses(tripId: Int): ApiResult<List<ExpenseDto>>
+
+    suspend fun createExpense(
+        tripId: Int,
+        request: CreateExpenseRequest,
+    ): ApiResult<ExpenseDto>
 
     /** "Tự thiết kế lộ trình": the places of each day, in visiting order. */
     suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>): ApiResult<ItineraryDto>
@@ -165,6 +182,30 @@ class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
     override suspend fun plan(tripId: Int) = apiCall(json) { api.plan(tripId) }
 
     override suspend fun itinerary(tripId: Int) = apiCall(json) { api.itinerary(tripId) }
+
+    override suspend fun setStopParticipation(
+        tripId: Int,
+        stopId: Int,
+        participates: Boolean,
+    ) = apiCall(json) {
+        api.setStopParticipation(tripId, stopId, StopParticipationRequest(participates))
+    }
+
+    override suspend fun settlements(tripId: Int) = apiCall(json) { api.settlements(tripId) }
+
+    override suspend fun settle(tripId: Int, cutoffAt: String) =
+        apiCall(json) { api.settle(tripId, SettlementCutoffRequest(cutoffAt)) }
+
+    override suspend fun markTransferPaid(tripId: Int, settlementId: Int, transferId: Int) =
+        apiCall(json) { api.markTransferPaid(tripId, settlementId, transferId) }
+
+    override suspend fun expenses(tripId: Int) =
+        apiCall(json) { api.expenses(tripId) }
+
+    override suspend fun createExpense(
+        tripId: Int,
+        request: CreateExpenseRequest,
+    ) = apiCall(json) { api.createExpense(tripId, request) }
 
     override suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>) =
         apiCall(json) { api.designItinerary(tripId, DesignItineraryRequest(days)) }

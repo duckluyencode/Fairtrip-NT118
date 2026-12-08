@@ -65,6 +65,7 @@ private val Filters = listOf(
 @Composable
 fun SearchResultsRoute(
     query: String,
+    onBack: () -> Unit,
     onEditQuery: () -> Unit,
     onPlace: (placeId: Int) -> Unit,
     viewModel: SearchResultsViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -83,6 +84,7 @@ fun SearchResultsRoute(
             askedHere = true
             location.request()
         },
+        onBack = onBack,
         onEditQuery = onEditQuery,
         onCategoryChange = viewModel::onCategoryChange,
         onRetry = viewModel::reload,
@@ -101,6 +103,7 @@ fun SearchResultsScreen(
     state: SearchResultsUiState,
     hasLocation: Boolean,
     onUseMyLocation: () -> Unit,
+    onBack: () -> Unit,
     onEditQuery: () -> Unit,
     onCategoryChange: (String?) -> Unit,
     onRetry: () -> Unit,
@@ -109,7 +112,7 @@ fun SearchResultsScreen(
     onPlace: (Int) -> Unit,
 ) {
     Scaffold(
-        topBar = { TripFairTopBar(title = stringResource(R.string.results_title)) },
+        topBar = { TripFairTopBar(title = stringResource(R.string.results_title), onBack = onBack) },
     ) { innerPadding ->
         val pins = state.items.mapNotNull { place ->
             place.location?.let { MapPin(id = place.id.toString(), position = it, title = place.name, detail = place.area) }
@@ -174,7 +177,20 @@ fun SearchResultsScreen(
                 when {
                     state.loading -> item { LoadingState() }
                     state.error != null -> item { ErrorState(message = stringResource(state.error), onRetry = onRetry) }
-                    state.items.isEmpty() -> item { EmptyState(text = stringResource(R.string.results_empty)) }
+                    state.items.isEmpty() -> item {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            EmptyState(text = stringResource(R.string.results_empty))
+                            if (state.category != null) {
+                                TextButton(onClick = { onCategoryChange(null) }) {
+                                    Text(stringResource(R.string.results_clear_category))
+                                }
+                            } else if (state.query.isBlank() && !hasLocation) {
+                                TextButton(onClick = onUseMyLocation) {
+                                    Text(stringResource(R.string.results_use_my_location))
+                                }
+                            }
+                        }
+                    }
                     else -> {
                         items(state.items, key = { it.id }) { place ->
                             ResultRow(
@@ -232,7 +248,12 @@ private fun QueryBox(query: String, onClick: () -> Unit) {
             tint = colors.onSurface,
             modifier = Modifier.size(20.dp),
         )
-        Text(text = query, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text = query.ifBlank { stringResource(R.string.home_search_placeholder) },
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (query.isBlank()) colors.onSurfaceVariant else colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -304,6 +325,7 @@ private fun SearchResultsScreenPreview() {
             hasLocation = false,
             onUseMyLocation = {},
             state = SearchResultsUiState(query = "Đà Nẵng", items = PreviewPlaces),
+            onBack = {},
             onEditQuery = {},
             onCategoryChange = {},
             onRetry = {},

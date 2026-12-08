@@ -77,6 +77,13 @@ export class SuggestionsQuery extends OriginQuery {
 }
 
 export class PlaceDetailQuery extends OriginQuery {
+  /** Text entered by the user before choosing an autocomplete result. */
+  @IsOptional()
+  @TrimSpaces()
+  @IsString()
+  @MaxLength(100)
+  searchQuery?: string;
+
   /** The typing session's token when the place was chosen from suggestions. */
   @IsOptional()
   @IsUUID()

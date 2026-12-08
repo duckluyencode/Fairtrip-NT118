@@ -7,6 +7,10 @@ import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.trips.CompanionRequest
 import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.CreateTripRequest
+import com.tripfair.app.data.trips.CreateExpenseRequest
+import com.tripfair.app.data.trips.ExpenseDto
+import com.tripfair.app.data.trips.SettlementDto
+import com.tripfair.app.data.trips.SettlementTransferDto
 import com.tripfair.app.data.trips.DayPlacesDto
 import com.tripfair.app.data.trips.ItineraryDto
 import com.tripfair.app.data.trips.LodgingOptionDto
@@ -34,6 +38,13 @@ import org.junit.Test
 
 /** Creates trips with id 7 and remembers what was asked; the other calls are not used here. */
 open class FakeTrips : TripsRepository {
+    override suspend fun setStopParticipation(tripId: Int, stopId: Int, participates: Boolean): ApiResult<ItineraryDto> = TODO()
+    override suspend fun expenses(tripId: Int): ApiResult<List<ExpenseDto>> = TODO()
+    override suspend fun createExpense(tripId: Int, request: CreateExpenseRequest): ApiResult<ExpenseDto> = TODO()
+    override suspend fun settlements(tripId: Int): ApiResult<List<SettlementDto>> = TODO()
+    override suspend fun settle(tripId: Int, cutoffAt: String): ApiResult<SettlementDto> = TODO()
+    override suspend fun markTransferPaid(tripId: Int, settlementId: Int, transferId: Int): ApiResult<SettlementTransferDto> = TODO()
+
     val created = mutableListOf<CreateTripRequest>()
     var failure: String? = null
 

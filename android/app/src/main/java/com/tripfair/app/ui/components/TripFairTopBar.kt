@@ -20,10 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tripfair.app.R
@@ -38,10 +41,20 @@ fun TripFairTopBar(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    tinted: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val colors = MaterialTheme.colorScheme
+    val backdrop = if (tinted) {
+        Modifier.background(
+            Brush.horizontalGradient(
+                listOf(colors.background, lerp(colors.background, colors.primaryContainer, 0.54f)),
+            ),
+        )
+    } else Modifier
+
     Row(
-        modifier = modifier
+        modifier = modifier.then(backdrop)
             .statusBarsPadding()
             .fillMaxWidth()
             .height(56.dp)
@@ -49,18 +62,25 @@ fun TripFairTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(48.dp),
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_left),
                     contentDescription = stringResource(R.string.cd_back),
                     tint = contentColor,
-                    modifier = Modifier.size(20.dp),
+                    modifier = if (tinted) {
+                        Modifier.size(34.dp)
+                            .background(colors.primaryContainer, CircleShape)
+                            .padding(7.dp)
+                    } else Modifier.size(20.dp),
                 )
             }
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

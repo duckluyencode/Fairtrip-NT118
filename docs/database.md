@@ -280,3 +280,10 @@ Mỗi người tối đa 5 liên hệ (mỗi lần SOS gửi một SMS cho từn
 - **Ảnh và kết quả nhận diện**: ảnh chỉ được gửi tới Cloud Vision rồi bỏ, không lưu; địa điểm tìm được lưu như mọi điểm Google (chỉ place ID).
 - **Gợi ý khách sạn**: tìm trên Google Places lúc gọi API; chỉ khách sạn đã chọn mới được lưu (place ID và giá chụp lại).
 - **Tổng dồn, số tiền còn lại, cảnh báo của lộ trình**: tính khi trả lộ trình.
+
+### Sổ chi tiêu, tất toán và phản hồi giá
+
+- `trip_expenses` ghi khoản chi thực tế hoặc ước tính; địa điểm gắn kèm là tùy chọn. `trip_expense_shares` ghi số tiền từng thành viên phải chịu.
+- `trip_settlements` lưu mốc chốt; mỗi khoản chi có thể thuộc một đợt chốt. `trip_settlement_transfers` lưu số tiền chuyển và thời điểm người gửi đánh dấu đã chuyển. ID thành viên trong sổ là ID lịch sử, vì rời nhóm hoặc xóa tài khoản không được làm mất số dư đã ghi.
+- `place_price_feedback` lưu đề xuất giá theo người hoặc lý do báo giá sai. Gửi phản hồi không thay đổi nguồn giá hiện hành.
+- `stop_participation_preferences` giữ lựa chọn tham gia theo thành viên và địa điểm khi lập lại chuyến. Lựa chọn được áp dụng cho những điểm vẫn xuất hiện trong lộ trình mới.

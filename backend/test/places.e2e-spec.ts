@@ -175,6 +175,22 @@ describe('Places, search history and favorites (e2e)', () => {
       const history = await get('/me/search-history').expect(200);
       expect(history.body.items).toEqual([]);
     });
+
+    it('keeps submitted searches and selected suggestions in the same history', async () => {
+      await get('/places?q=cau').expect(200);
+      const { body: suggestions } = await get(
+        '/places/suggestions?q=ba+na',
+      ).expect(200);
+      const placeId = suggestions[0].id;
+
+      await get(`/places/${placeId}?searchQuery=ba+na`).expect(200);
+      await get(`/places/${placeId}`).expect(200);
+
+      const history = await get('/me/search-history').expect(200);
+      expect(
+        history.body.items.map((entry: { query: string }) => entry.query),
+      ).toEqual(['ba na', 'cau']);
+    });
   });
 
   describe('place detail', () => {

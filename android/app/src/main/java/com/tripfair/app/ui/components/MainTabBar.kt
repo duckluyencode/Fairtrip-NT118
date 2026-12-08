@@ -3,17 +3,19 @@ package com.tripfair.app.ui.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,11 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tripfair.app.R
 
 /** The four bottom tabs ("Điều hướng" in Figma); [selectedIcon] is the filled variant. */
@@ -45,43 +47,60 @@ enum class MainTab(
 @Composable
 fun MainTabBar(selected: MainTab, onSelect: (MainTab) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier = Modifier.background(colors.surfaceContainer)) {
-        HorizontalDivider(thickness = 1.dp, color = colors.outline)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        color = colors.surfaceContainer,
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp,
+    ) {
         Row(
             modifier = Modifier
                 .navigationBarsPadding()
                 .fillMaxWidth()
-                .height(71.dp)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
+                .selectableGroup()
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             MainTab.entries.forEach { tab ->
                 val isSelected = tab == selected
+                val tint = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
                 Column(
                     modifier = Modifier
-                        .clip(MaterialTheme.shapes.extraSmall)
-                        .clickable(role = Role.Tab, onClick = { onSelect(tab) })
-                        .padding(horizontal = 4.dp),
+                        .weight(1f)
+                        .heightIn(min = 54.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) })
+                        .padding(horizontal = 2.dp, vertical = 3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
                 ) {
-                    Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 48.dp, height = 28.dp)
+                            .then(
+                                if (isSelected) Modifier.background(
+                                    colors.primaryContainer,
+                                    RoundedCornerShape(percent = 50),
+                                ) else Modifier,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Icon(
                             painter = painterResource(if (isSelected) tab.selectedIcon else tab.icon),
                             contentDescription = null,
-                            tint = if (isSelected) colors.primary else colors.onSurfaceVariant,
+                            tint = tint,
                             modifier = Modifier.size(tab.iconSize.dp),
                         )
                     }
                     Text(
                         text = stringResource(tab.label),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
-                            lineHeight = 12.sp,
+                        style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         ),
-                        color = if (isSelected) colors.primary else colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        color = tint,
                     )
                 }
             }

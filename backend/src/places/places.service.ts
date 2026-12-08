@@ -11,7 +11,11 @@ import type {
   PlaceSuggestion,
   PlaceSummary,
 } from './dto/place.response.js';
-import type { SearchPlacesQuery, SuggestionsQuery } from './dto/place.query.js';
+import type {
+  PlaceDetailQuery,
+  SearchPlacesQuery,
+  SuggestionsQuery,
+} from './dto/place.query.js';
 import { distanceKm, type LatLng } from './geo.js';
 import { googleCategories } from './google/google-categories.js';
 import {
@@ -382,8 +386,7 @@ export class PlacesService {
   async detail(
     userId: number,
     id: number,
-    origin: { lat?: number; lng?: number },
-    sessionToken?: string,
+    query: PlaceDetailQuery,
   ): Promise<PlaceDetail> {
     const row = await this.prisma.place.findUnique({
       where: { id },
@@ -392,21 +395,24 @@ export class PlacesService {
     if (!row) {
       throw placeNotFound();
     }
+    if (query.searchQuery) {
+      await this.history.record(userId, query.searchQuery, null);
+    }
     const isFavorite =
       (await this.prisma.favorite.count({
         where: { userId, placeId: id },
       })) > 0;
     if (row.source === 'CATALOG') {
-      return catalogDetail(row, originOf(origin), isFavorite);
+      return catalogDetail(row, originOf(query), isFavorite);
     }
     const place = await this.google.getPlace(
       row.googlePlaceId ?? '',
-      sessionToken,
+      query.sessionToken,
     );
     if (!place) {
       throw placeNotFound();
     }
-    return googleDetail(row.id, place, originOf(origin), isFavorite, row);
+    return googleDetail(row.id, place, originOf(query), isFavorite, row);
   }
 
   /**
@@ -440,6 +446,20 @@ export class PlacesService {
   }
 
   /** Throws PLACE_NOT_FOUND unless the place exists. */
+  async submitPriceFeedback(
+    userId: number,
+    placeId: number,
+    feedback:
+      | { kind: 'UPDATE'; amountPerPerson: number }
+      | { kind: 'REPORT'; reason: string },
+  ) {
+    await this.assertExists(placeId);
+    return this.prisma.placePriceFeedback.create({
+      data: { userId, placeId, ...feedback },
+      select: { id: true },
+    });
+  }
+
   async assertExists(id: number): Promise<Place> {
     const place = await this.prisma.place.findUnique({ where: { id } });
     if (!place) {

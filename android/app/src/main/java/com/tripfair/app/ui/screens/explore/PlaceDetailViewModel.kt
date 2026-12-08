@@ -25,9 +25,10 @@ class PlaceDetailViewModel(private val places: PlacesRepository) : ViewModel() {
 
     private var id: Int? = null
     private var sessionToken: String? = null
+    private var searchQuery: String? = null
 
     /** [placeId] comes from the route; ids that are not numbers belong to sample screens. */
-    fun start(placeId: String, sessionToken: String?) {
+    fun start(placeId: String, sessionToken: String?, searchQuery: String?) {
         if (id != null || state.error != null) return
         val parsed = placeId.toIntOrNull()
         if (parsed == null) {
@@ -36,8 +37,15 @@ class PlaceDetailViewModel(private val places: PlacesRepository) : ViewModel() {
         }
         id = parsed
         this.sessionToken = sessionToken
+        this.searchQuery = searchQuery
         load()
     }
+
+    suspend fun contributePrice(id: Int, amount: Long): Boolean =
+        places.contributePrice(id, amount) is ApiResult.Success
+
+    suspend fun reportPrice(id: Int, reason: String): Boolean =
+        places.reportPrice(id, reason) is ApiResult.Success
 
     fun retry() {
         if (id != null) load()
@@ -47,8 +55,11 @@ class PlaceDetailViewModel(private val places: PlacesRepository) : ViewModel() {
         val placeId = id ?: return
         state = state.copy(loading = true, error = null)
         viewModelScope.launch {
-            state = when (val result = places.detail(placeId, sessionToken)) {
-                is ApiResult.Success -> PlaceDetailUiState(place = result.value, loading = false)
+            state = when (val result = places.detail(placeId, sessionToken, searchQuery)) {
+                is ApiResult.Success -> {
+                    searchQuery = null
+                    PlaceDetailUiState(place = result.value, loading = false)
+                }
                 is ApiResult.Failure -> state.copy(loading = false, error = loadErrorMessage(result.error))
             }
             // The Autocomplete session ends when a place is opened.
