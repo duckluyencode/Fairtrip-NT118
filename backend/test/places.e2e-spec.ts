@@ -416,6 +416,22 @@ describe('Places, search history and favorites (e2e)', () => {
       ]);
     });
 
+    it('keeps submitted searches and selected suggestions in the same history', async () => {
+      await get('/places?q=cau').expect(200);
+      const { body: suggestions } = await get(
+        `/places/suggestions?q=${encodeURIComponent('Phở')}`,
+      ).expect(200);
+      const placeId = suggestions[0].id;
+
+      await get(`/places/${placeId}?searchQuery=pho`).expect(200);
+      await get(`/places/${placeId}`).expect(200);
+
+      const history = await get('/me/search-history').expect(200);
+      expect(
+        history.body.items.map((entry: { query: string }) => entry.query),
+      ).toEqual(['pho', 'cau']);
+    });
+
     it('fetches details live and prices them with the estimate chain', async () => {
       const search = await get('/places?q=pho').expect(200);
       const pho = search.body.items.find((p: Summary) => p.name === 'Phở Hồng');

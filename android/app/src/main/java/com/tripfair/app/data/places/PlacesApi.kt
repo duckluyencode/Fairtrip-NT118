@@ -2,6 +2,8 @@ package com.tripfair.app.data.places
 
 import kotlinx.serialization.Serializable
 import retrofit2.http.DELETE
+import retrofit2.http.Body
+import retrofit2.http.POST
 import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -127,8 +129,23 @@ data class HistoryEntryDto(val id: Int, val query: String, val category: String?
 @Serializable
 data class HistoryListDto(val items: List<HistoryEntryDto>)
 
+@Serializable
+data class ContributePriceRequest(val amountPerPerson: Long)
+
+@Serializable
+data class ReportPriceRequest(val reason: String)
+
+@Serializable
+data class PriceFeedbackDto(val id: Int)
+
 /** Routes for places, search history and favorites; all need the access token. */
 interface PlacesApi {
+    @POST("places/{id}/price-contributions")
+    suspend fun contributePrice(@Path("id") id: Int, @Body request: ContributePriceRequest): PriceFeedbackDto
+
+    @POST("places/{id}/price-reports")
+    suspend fun reportPrice(@Path("id") id: Int, @Body request: ReportPriceRequest): PriceFeedbackDto
+
     /** Search (saved to the history when [q] is set), or browse around [lat]/[lng]. */
     @GET("places")
     suspend fun search(
@@ -156,6 +173,7 @@ interface PlacesApi {
         @Query("sessionToken") sessionToken: String? = null,
         @Query("lat") lat: Double? = null,
         @Query("lng") lng: Double? = null,
+        @Query("searchQuery") searchQuery: String? = null,
     ): PlaceDetailDto
 
     /** Up to five Google reviews with the overall rating. */

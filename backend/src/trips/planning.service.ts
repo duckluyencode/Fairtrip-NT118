@@ -443,6 +443,22 @@ export class PlanningService {
     scores: Map<number, number>,
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
+      const preferences = await tx.stopParticipationPreference.findMany({
+        where: { member: { tripId: trip.id } },
+      });
+      const draftByPlace = new Map(
+        drafts.map((draft) => [draft.place.id, draft]),
+      );
+      const changedMembers = new Set<number>();
+      for (const { memberId, placeId, participates } of preferences) {
+        const draft = draftByPlace.get(placeId);
+        if (!draft || draft.costByMember.has(memberId) === participates)
+          continue;
+        if (participates)
+          draft.costByMember.set(memberId, draft.place.price.max);
+        else draft.costByMember.delete(memberId);
+        changedMembers.add(memberId);
+      }
       await this.access.resetPlan(tx, trip.id);
       for (const draft of drafts) {
         await tx.tripStop.create({
@@ -471,7 +487,9 @@ export class PlanningService {
           where: { id: member.id },
           data: {
             lodgingShare: shares.get(member.id) ?? 0,
-            satisfaction: Math.round((scores.get(member.id) ?? 0) * 100),
+            satisfaction: changedMembers.has(member.id)
+              ? null
+              : Math.round((scores.get(member.id) ?? 0) * 100),
           },
         });
       }

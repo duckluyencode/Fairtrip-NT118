@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -160,6 +161,15 @@ fun GroupPlanScreen(
                     }
                 }
             }
+            val nextAction = when {
+                trip.isPlanned -> R.string.plan_view_result to onViewResult
+                trip.memberCount <= 1 -> R.string.plan_invite_members to onInvite
+                else -> R.string.plan_start_vote to onStartVote
+            }
+            PrimaryButton(text = stringResource(nextAction.first), onClick = nextAction.second, height = 52.dp)
+            if (!trip.isPlanned && trip.memberCount <= 1) {
+                TextButton(onClick = onStartVote) { Text(stringResource(R.string.plan_start_vote)) }
+            }
             Text(
                 text = stringResource(R.string.groups_budgets),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp, letterSpacing = 0.sp),
@@ -211,10 +221,6 @@ fun GroupPlanScreen(
             OutlineButton(text = stringResource(R.string.plan_edit_budget), onClick = onEditBudget, trailingIcon = R.drawable.ic_arrow_right)
             OutlineButton(text = stringResource(R.string.plan_needs), onClick = onNeeds, trailingIcon = R.drawable.ic_arrow_right)
             OutlineButton(text = stringResource(R.string.plan_settings), onClick = onSettings, trailingIcon = R.drawable.ic_arrow_right)
-            if (trip.isPlanned) {
-                OutlineButton(text = stringResource(R.string.plan_view_result), onClick = onViewResult, trailingIcon = R.drawable.ic_arrow_right)
-            }
-            PrimaryButton(text = stringResource(R.string.plan_start_vote), onClick = onStartVote, height = 52.dp)
             error?.let { Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = colors.error) }
             Text(
                 text = stringResource(if (trip.isOwner) R.string.group_delete else R.string.group_leave),

@@ -3,6 +3,7 @@ package com.tripfair.app.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,18 +36,21 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.tripfair.app.R
 
-/** White rounded card that stacks [ListRow]s with dividers between them. */
+/** Rounded surface for groups of rows and related information. */
 @Composable
 fun ListCard(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clip(shape)
+            .background(colors.surfaceContainerLow)
+            .border(1.dp, colors.outlineVariant, shape)
             .padding(contentPadding),
         content = content,
     )
@@ -69,7 +73,7 @@ fun ListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
-    minHeight: Dp = 44.dp,
+    minHeight: Dp = 48.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     iconTint: Color = MaterialTheme.colorScheme.primary,
     iconBackground: Color = MaterialTheme.colorScheme.primaryContainer,
@@ -88,7 +92,7 @@ fun ListRow(
         Box(
             modifier = Modifier
                 .size(32.dp)
-                .background(iconBackground, CircleShape),
+                .background(iconBackground, MaterialTheme.shapes.small),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painter = painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))

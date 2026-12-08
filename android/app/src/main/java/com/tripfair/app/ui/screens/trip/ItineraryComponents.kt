@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
@@ -114,8 +115,12 @@ internal fun TripBudgetCard(days: List<ItineraryDay>, day: ItineraryDay, editing
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .background(if (isOver) colors.tertiaryContainer else colors.surfaceContainerLow, shape)
-            .then(if (isOver) Modifier.border(1.dp, colors.error, shape) else Modifier)
+            .background(
+                if (isOver) colors.errorContainer
+                else lerp(colors.surfaceContainerLow, colors.primaryContainer, 0.36f),
+                shape,
+            )
+            .border(1.dp, if (isOver) colors.error else colors.outlineVariant, shape)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -145,7 +150,7 @@ internal fun TripBudgetCard(days: List<ItineraryDay>, day: ItineraryDay, editing
                     stringResource(R.string.itinerary_left, formatVnd(-over))
                 },
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                color = if (isOver) colors.error else colors.primary,
+                color = if (isOver) colors.onErrorContainer else colors.primary,
                 modifier = Modifier.weight(1f),
             )
             Text(
