@@ -166,21 +166,29 @@ fun EditBudgetScreen(
                     }
                     Text(text = stringResource(R.string.budget_preferences_intro), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
-                interestOptions.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { option ->
-                            PreferenceOption(
-                                option = option,
-                                selected = option.code in interests,
-                                onToggle = { onToggleInterest(option.code) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
+                InterestGrid(selected = interests, onToggle = onToggleInterest)
             }
             FairnessNote(text = stringResource(R.string.budget_fairness_note))
             Box(modifier = Modifier.height(4.dp))
+        }
+    }
+}
+
+/** The interest options two per row; also used by "Tạo chuyến đi". */
+@Composable
+internal fun InterestGrid(selected: Set<String>, onToggle: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        interestOptions.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { option ->
+                    PreferenceOption(
+                        option = option,
+                        selected = option.code in selected,
+                        onToggle = { onToggle(option.code) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

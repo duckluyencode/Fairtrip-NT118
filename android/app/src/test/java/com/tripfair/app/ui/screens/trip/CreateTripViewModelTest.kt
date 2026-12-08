@@ -181,6 +181,20 @@ class CreateTripViewModelTest {
     }
 
     @Test
+    fun `picked interests are sent with the trip, and picking one again removes it`() {
+        viewModel.onGroupChange(false)
+        viewModel.onCityChange("Đà Nẵng")
+        viewModel.onDatesChange(start, start)
+        viewModel.toggleInterest("FUN")
+        viewModel.toggleInterest("RELAX")
+        viewModel.toggleInterest("FUN")
+
+        viewModel.submit()
+
+        assertEquals(listOf("RELAX"), trips.created.single().interests)
+    }
+
+    @Test
     fun `a refused trip shows why and stays on the form`() {
         trips.failure = ApiError.NETWORK
         viewModel.onGroupChange(false)

@@ -338,7 +338,7 @@
     <string name="plan_budget_set">Đã đặt</string>
     <string name="plan_fairness_note">Tối ưu công bằng ưu tiên mức hài lòng chung và không để ai vượt ngân sách cá nhân. Ngân sách của mỗi người được giữ kín.</string>
     <string name="plan_vote_deadline">Hạn bình chọn</string>
-    <string name="plan_edit_budget">Chỉnh ngân sách của bạn</string>
+    <string name="plan_edit_budget">Ngân sách &amp; sở thích của bạn</string>
     <string name="plan_start_vote">Bắt đầu bình chọn</string>
 
     <!-- Edit budget & preferences -->
@@ -467,7 +467,7 @@
     <string name="settings_arrival_value">%1$s ngày đầu</string>
     <string name="settings_departure_value">%1$s ngày cuối · %2$s</string>
     <string name="settings_needs_value">Nơi bạn muốn đến, theo từng dòng</string>
-    <string name="settings_budget">Ngân sách của bạn</string>
+    <string name="settings_budget">Ngân sách &amp; sở thích</string>
     <string name="settings_audience">Đối tượng vé</string>
     <string name="settings_companions">Người đi cùng</string>
     <string name="settings_companions_note">Người đi cùng bạn nhưng không có tài khoản, như con nhỏ hay bố mẹ. Lộ trình chưa tính chi phí của họ.</string>

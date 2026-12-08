@@ -67,6 +67,7 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.screens.group.CapsLabel
 import com.tripfair.app.ui.screens.group.GroupHeading
+import com.tripfair.app.ui.screens.group.InterestGrid
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -99,12 +100,13 @@ fun CreateTripRoute(
         onArrivalChange = viewModel::onArrivalChange,
         onDepartureChange = viewModel::onDepartureChange,
         onDepartureHubChange = viewModel::onDepartureHubChange,
+        onToggleInterest = viewModel::toggleInterest,
         onContinue = viewModel::submit,
     )
 }
 
 /**
- * "Tạo chuyến đi": destination, dates, your budget and whether to suggest hotels.
+ * "Tạo chuyến đi": destination, dates, your budget and interests, and whether to suggest hotels.
  * "Cùng nhóm" continues to naming the group; "Một mình" creates the trip, then continues to
  * choosing a hotel, or straight to planning when hotel suggestions are off.
  */
@@ -122,6 +124,7 @@ fun CreateTripScreen(
     onArrivalChange: (String) -> Unit,
     onDepartureChange: (String) -> Unit,
     onDepartureHubChange: (String) -> Unit,
+    onToggleInterest: (String) -> Unit,
     onContinue: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -213,6 +216,15 @@ fun CreateTripScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant,
                     )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    CapsLabel(text = stringResource(R.string.budget_preferences))
+                    Text(
+                        text = stringResource(R.string.budget_preferences_intro),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                    InterestGrid(selected = state.interests, onToggle = onToggleInterest)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     CapsLabel(text = stringResource(R.string.trip_transport))

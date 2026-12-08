@@ -35,6 +35,8 @@ data class CreateTripUiState(
     val departureTime: String = "",
     /** AIRPORT, STATION or OTHER. */
     val departureHub: String = "AIRPORT",
+    /** Interest codes picked under "Sở thích du lịch"; none is fine. */
+    val interests: Set<String> = emptySet(),
     @param:StringRes val cityError: Int? = null,
     @param:StringRes val timeError: Int? = null,
     @param:StringRes val datesError: Int? = null,
@@ -108,6 +110,12 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
         state = state.copy(departureHub = hub)
     }
 
+    /** Adds or removes one interest. */
+    fun toggleInterest(code: String) {
+        val interests = state.interests
+        state = state.copy(interests = if (code in interests) interests - code else interests + code)
+    }
+
     /** Call after navigating so the event fires once. */
     fun onNavigated() {
         next = null
@@ -168,6 +176,7 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
             arrivalTime = arrival.ifEmpty { null },
             departureTime = departure.ifEmpty { null },
             departureHub = state.departureHub,
+            interests = state.interests.toList(),
         )
     }
 }
