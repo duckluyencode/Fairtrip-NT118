@@ -55,6 +55,7 @@ fun GroupPlanRoute(
     onEditBudget: () -> Unit,
     onStartVote: () -> Unit,
     onNeeds: () -> Unit,
+    onChecklist: () -> Unit,
     onViewResult: () -> Unit,
     onRemoved: () -> Unit,
     onSettings: () -> Unit,
@@ -84,6 +85,7 @@ fun GroupPlanRoute(
         onEditBudget = onEditBudget,
         onStartVote = onStartVote,
         onNeeds = onNeeds,
+        onChecklist = onChecklist,
         onViewResult = onViewResult,
         onSettings = onSettings,
     )
@@ -100,6 +102,7 @@ fun GroupPlanScreen(
     onEditBudget: () -> Unit,
     onStartVote: () -> Unit,
     onNeeds: () -> Unit,
+    onChecklist: () -> Unit,
     onViewResult: () -> Unit,
     onSettings: () -> Unit = {},
 ) {
@@ -220,6 +223,7 @@ fun GroupPlanScreen(
             }
             OutlineButton(text = stringResource(R.string.plan_edit_budget), onClick = onEditBudget, trailingIcon = R.drawable.ic_arrow_right)
             OutlineButton(text = stringResource(R.string.plan_needs), onClick = onNeeds, trailingIcon = R.drawable.ic_arrow_right)
+            OutlineButton(text = stringResource(R.string.trip_checklist_title), onClick = onChecklist, trailingIcon = R.drawable.ic_arrow_right)
             OutlineButton(text = stringResource(R.string.plan_settings), onClick = onSettings, trailingIcon = R.drawable.ic_arrow_right)
             error?.let { Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = colors.error) }
             Text(

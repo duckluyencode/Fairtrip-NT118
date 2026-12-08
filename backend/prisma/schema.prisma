@@ -325,6 +325,7 @@ model Trip {
   needs       TripNeed[]
   expenses TripExpense[]
   settlements TripSettlement[]
+  checklistItems TripChecklistItem[]
 
   @@index([ownerId])
   @@map("trips")
@@ -613,6 +614,18 @@ enum TripExpenseCategory {
 enum TripExpenseSource {
   MANUAL
   ESTIMATED
+}
+
+model TripChecklistItem {
+  id      Int     @id @default(autoincrement())
+  tripId  Int     @map("trip_id")
+  title   String  @db.VarChar(120)
+  checked Boolean @default(false)
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_checklist_items")
 }
 
 model TripExpense {

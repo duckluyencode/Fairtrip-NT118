@@ -172,6 +172,12 @@ data class OptimizationResult(val tripId: Int) : NavKey
 @Serializable
 data class DayItinerary(val tripId: Int) : NavKey
 
+@Serializable
+data class TravelMode(val tripId: Int) : NavKey
+
+@Serializable
+data class TripChecklist(val tripId: Int) : NavKey
+
 /** Owner edits the order of places (self-designed itinerary). */
 @Serializable
 data class ItineraryEditor(val tripId: Int) : NavKey

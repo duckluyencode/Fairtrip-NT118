@@ -41,7 +41,8 @@ import com.tripfair.app.ui.components.ConfirmDialog
 import com.tripfair.app.ui.components.EmptyState
 import com.tripfair.app.ui.components.TripFairTopBar
 import androidx.compose.material3.TextButton
-import com.tripfair.app.ui.screens.expenses.ExpensesRoute
+import com.tripfair.app.data.trips.TripVisits
+import com.tripfair.app.ui.components.PrimaryButton
 
 /** Connects [ItineraryViewModel] to the itinerary screen. */
 @Composable
@@ -51,6 +52,9 @@ fun ItineraryRoute(
     onEdit: () -> Unit,
     onPlace: (placeId: String) -> Unit,
     onPlan: (group: Boolean) -> Unit,
+    onChecklist: () -> Unit,
+    onTravelMode: (() -> Unit)? = null,
+    travelVisits: TripVisits? = null,
     onDeleted: () -> Unit,
     onSettings: () -> Unit,
     viewModel: ItineraryViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -74,16 +78,25 @@ fun ItineraryRoute(
         )
         return
     }
-    var showExpenses by rememberSaveable(tripId) { mutableStateOf(false) }
-
-    if (showExpenses) {
-        ExpensesRoute(
+    val memberId = trip.me?.memberId
+    if (travelVisits != null) {
+        if (memberId == null) {
+            TripLoadScaffold(
+                title = stringResource(R.string.travel_mode_title),
+                loading = false,
+                error = R.string.travel_progress_error,
+                onRetry = viewModel::load,
+                onBack = onBack,
+            )
+            return
+        }
+        TravelModeScreen(
             tripId = tripId,
-            members = trip.members,
-            places = itinerary.days.flatMap { it.stops }.associate {
-                it.placeId to (it.name ?: "Địa điểm #${it.placeId}")
-            },
-            onBack = { showExpenses = false },
+            memberId = memberId,
+            days = itinerary.days,
+            visits = travelVisits,
+            onBack = onBack,
+            onChecklist = onChecklist,
         )
         return
     }
@@ -96,7 +109,8 @@ fun ItineraryRoute(
         error = viewModel.saveError?.let { tripErrorMessage(it) },
         onBack = onBack,
         onEdit = onEdit,
-        onOpenExpenses = { showExpenses = true },
+        onTravelMode = onTravelMode.takeIf { memberId != null },
+        onChecklist = onChecklist,
         participationSaving = viewModel.saving,
         onParticipationChange = viewModel::setStopParticipation,
         onPlace = onPlace,
@@ -123,7 +137,8 @@ fun ItineraryScreen(
     @StringRes error: Int? = null,
     onDelete: (() -> Unit)? = null,
     onSettings: () -> Unit = {},
-    onOpenExpenses: (() -> Unit)? = null,
+    onTravelMode: (() -> Unit)? = null,
+    onChecklist: (() -> Unit)? = null,
     participationSaving: Boolean = false,
     onParticipationChange: ((Int, Boolean) -> Unit)? = null,
 ) {
@@ -161,10 +176,31 @@ fun ItineraryScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (onTravelMode != null || onChecklist != null) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (onTravelMode != null) {
+                        PrimaryButton(
+                            text = stringResource(R.string.travel_mode_title),
+                            onClick = onTravelMode,
+                            height = 48.dp,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (onChecklist != null) {
+                        TextButton(onClick = onChecklist) {
+                            Text(stringResource(R.string.trip_checklist_title))
+                        }
+                    }
+                }
+            }
             DayChips(days = days, selected = dayIndex, onSelect = { selected = it })
             DayHeader(day = day)
             TripBudgetCard(days = days, day = day, editing = false, budget = budget, nights = nights)
-            if (onOpenExpenses != null || day.markers.isNotEmpty()) {
+            if (day.markers.isNotEmpty()) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                     if (day.markers.isNotEmpty()) {
                         TextButton(onClick = { mapExpanded = !mapExpanded }) {
@@ -176,11 +212,6 @@ fun ItineraryScreen(
                             )
                         }
                         if (mapExpanded) RouteMap(day = day, onPlace = onPlace)
-                    }
-                    if (onOpenExpenses != null) {
-                        TextButton(onClick = onOpenExpenses) {
-                            Text(stringResource(R.string.itinerary_open_expenses))
-                        }
                     }
                 }
             }

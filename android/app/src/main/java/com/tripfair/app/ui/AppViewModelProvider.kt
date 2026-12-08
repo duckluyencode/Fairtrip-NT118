@@ -34,6 +34,7 @@ import com.tripfair.app.ui.screens.trip.CreateTripViewModel
 import com.tripfair.app.ui.screens.trip.ItineraryViewModel
 import com.tripfair.app.ui.screens.trip.LodgingViewModel
 import com.tripfair.app.ui.screens.trip.OptimizingViewModel
+import com.tripfair.app.ui.screens.trip.TripChecklistViewModel
 import com.tripfair.app.ui.screens.sos.EmergencyContactsViewModel
 import com.tripfair.app.ui.screens.expenses.ExpensesViewModel
 
@@ -69,6 +70,7 @@ object AppViewModelProvider {
         initializer { LodgingViewModel(container().tripsRepository) }
         initializer { OptimizingViewModel(container().tripsRepository) }
         initializer { ItineraryViewModel(container().tripsRepository) }
+        initializer { TripChecklistViewModel(container().tripChecklistRepository) }
         initializer { ExpensesViewModel(container().tripsRepository, container().placesRepository) }
     }
 }
