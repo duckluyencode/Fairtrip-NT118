@@ -37,13 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
-import com.tripfair.app.data.trips.Interest
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.BudgetField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import androidx.compose.material3.FilterChip
 import com.tripfair.app.ui.components.formatVnd
 
@@ -84,6 +81,7 @@ fun EditBudgetRoute(
     )
 }
 
+/** Your own budget and interests in a group, used both to join and to edit later. */
 @Composable
 fun EditBudgetScreen(
     memberName: String,
@@ -191,21 +189,29 @@ fun EditBudgetScreen(
                     }
                     Text(text = stringResource(R.string.budget_preferences_intro), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
-                interestOptions.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { option ->
-                            PreferenceOption(
-                                option = option,
-                                selected = option.code in interests,
-                                onToggle = { onToggleInterest(option.code) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
+                InterestGrid(selected = interests, onToggle = onToggleInterest)
             }
             FairnessNote(text = stringResource(R.string.budget_fairness_note))
             Box(modifier = Modifier.height(4.dp))
+        }
+    }
+}
+
+/** The interest options two per row; also used by "Tạo chuyến đi". */
+@Composable
+internal fun InterestGrid(selected: Set<String>, onToggle: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        interestOptions.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { option ->
+                    PreferenceOption(
+                        option = option,
+                        selected = option.code in selected,
+                        onToggle = { onToggle(option.code) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }
@@ -247,26 +253,6 @@ private fun PreferenceOption(
             contentDescription = null,
             tint = if (selected) colors.primary else colors.outline,
             modifier = Modifier.size(14.dp),
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun EditBudgetScreenPreview() {
-    TripFairTheme {
-        EditBudgetScreen(
-            memberName = "Duy Đức",
-            groupLine = "Nhóm Đà Nẵng",
-            joining = false,
-            budget = "2500000",
-            interests = setOf(Interest.FOOD, Interest.BEACH),
-            busy = false,
-            error = null,
-            onBudgetChange = {},
-            onToggleInterest = {},
-            onBack = {},
-            onSave = {},
         )
     }
 }

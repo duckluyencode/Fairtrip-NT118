@@ -24,16 +24,15 @@ Package `com.tripfair.app`, minSdk 26, compileSdk/targetSdk 37. Giao diện luô
 - `data/session/`: phiên đăng nhập. Token lưu trong DataStore, mã hóa bằng khóa Android Keystore; `AuthInterceptor` gắn access token, `TokenAuthenticator` tự làm mới token khi gặp 401 và đăng xuất khi refresh token bị từ chối.
 - `navigation/`: route của từng màn (`Routes.kt`, các màn của một chuyến đi mang `tripId`) và `TripFairNavDisplay.kt` nối nút với màn đích. Màn nào cần đăng nhập thì tự quay về Đăng nhập khi phiên kết thúc.
 - `ui/AppViewModelProvider.kt`: factory tạo mọi ViewModel kèm repository chúng cần.
-- `ui/theme/`: màu, chữ, bo góc, `@ThemePreviews` (Preview sáng + tối).
+- `ui/theme/`: màu, chữ, bo góc.
 - `ui/components/`: component dùng chung (nút chính, ô nhập, checkbox…). `PlacesMap.kt` là bản đồ Google dùng chung: ghim địa điểm, ghim đánh số nối thành đường cho lộ trình, chấm xanh vị trí của người dùng.
 - `ui/screens/<nhóm>/`: màn hình theo nhóm Figma: `auth`, `home`, `explore`, `profile`, `legal`, `group`, `vote`, `trip`, `camera`, `sos`.
-- `ui/sample/`: dữ liệu mẫu cho `@Preview` (và cho màn đánh giá địa điểm, hiện chưa có đường vào).
 
 ## Quy ước
-- Màn hình và component viết bằng Compose; mỗi màn hình có `@Preview` với dữ liệu mẫu.
+- Màn hình và component viết bằng Compose. Không dùng `@Preview` và không có dữ liệu mẫu: giao diện kiểm tra trên máy ảo hoặc điện thoại với dữ liệu thật từ server chung.
 - Màu, chữ, bo góc lấy từ `MaterialTheme` (`ui/theme/`); không viết mã màu trực tiếp trong màn hình. Màu ngoài vai trò M3 dùng `MaterialTheme.extendedColors`.
 - Chữ hiển thị đặt trong `res/values/strings.xml`. Icon là `res/drawable/ic_*.xml` chuyển từ SVG trong Figma.
 - Màn hình nhận dữ liệu và callback (`onBack`, `onLogin`…) qua tham số; việc chuyển màn chỉ nằm trong `TripFairNavDisplay.kt`.
-- Logic màn hình nằm trong `…ViewModel`, composable màn hình chỉ nhận trạng thái và callback để Preview chạy được. Màn tải dữ liệu có ba trạng thái: đang tải, lỗi kèm nút thử lại, và rỗng (`ui/components/LoadStates.kt`). Trạng thái màn hình giữ bằng `mutableStateOf` của Compose để ô nhập chữ cập nhật đồng bộ (theo khuyến nghị của Compose); repository vẫn dùng `StateFlow`. Hàm `…Route` nối ViewModel với màn hình; ViewModel thuộc về từng màn và bị xóa khi rời màn.
+- Logic màn hình nằm trong `…ViewModel`, composable màn hình chỉ nhận trạng thái và callback. Màn tải dữ liệu có ba trạng thái: đang tải, lỗi kèm nút thử lại, và rỗng (`ui/components/LoadStates.kt`). Trạng thái màn hình giữ bằng `mutableStateOf` của Compose để ô nhập chữ cập nhật đồng bộ (theo khuyến nghị của Compose); repository vẫn dùng `StateFlow`. Hàm `…Route` nối ViewModel với màn hình; ViewModel thuộc về từng màn và bị xóa khi rời màn.
 - Chỉ xin quyền hệ thống khi tính năng cần (hiện có: vị trí cho SOS và cho "Dùng vị trí của tôi" ở kết quả tìm kiếm). Việc khác đi qua ứng dụng của máy để không phải xin quyền: gọi điện dùng `ACTION_DIAL`, chọn liên hệ dùng bộ chọn danh bạ, gửi tin SOS mở ứng dụng tin nhắn (`ACTION_SENDTO`), chụp ảnh nhận diện mở ứng dụng camera (ảnh ghi vào cache qua `FileProvider`) hoặc bộ chọn ảnh.
 - API key đặt trong `local.properties`, không đưa vào source code.

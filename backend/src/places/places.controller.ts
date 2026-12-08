@@ -20,6 +20,7 @@ import {
 import {
   PlaceDetail,
   PlacePage,
+  PlaceReviews,
   PlaceSuggestion,
 } from './dto/place.response.js';
 import {
@@ -45,7 +46,7 @@ export class PlacesController {
     return this.places.search(me.id, query);
   }
 
-  /** Names while the user is typing (Google Autocomplete, or the sample catalog). */
+  /** Names while the user is typing (Google Autocomplete). */
   @Get('suggestions')
   suggestions(@Query() query: SuggestionsQuery): Promise<PlaceSuggestion[]> {
     return this.places.suggestions(query);
@@ -59,6 +60,13 @@ export class PlacesController {
   @Redirect()
   async photo(@Query() query: PlacePhotoQuery): Promise<{ url: string }> {
     return { url: await this.places.photoUri(query.name) };
+  }
+
+  /** Up to five Google reviews with the overall rating, credited to Google Maps. */
+  @Get(':id/reviews')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  reviews(@Param('id', ParseIntPipe) id: number): Promise<PlaceReviews> {
+    return this.places.reviews(id);
   }
 
   /** Details with price, opening hours and visit time. */

@@ -13,6 +13,7 @@ import com.tripfair.app.data.places.PlacesRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+/** What the search results screen shows, including the next page cursor. */
 data class SearchResultsUiState(
     val query: String = "",
     /** FOOD, FUN, SCENIC or null for all. */
@@ -40,12 +41,14 @@ class SearchResultsViewModel(private val places: PlacesRepository) : ViewModel()
         reload()
     }
 
+    /** Filters by a category (null for all) and reloads from the first page. */
     fun onCategoryChange(category: String?) {
         if (category == state.category) return
         state = state.copy(category = category)
         reload()
     }
 
+    /** Runs the search again from the first page. */
     fun reload() {
         loading?.cancel()
         state = state.copy(items = emptyList(), next = null, loading = true, error = null, loadingMore = false)
@@ -57,6 +60,7 @@ class SearchResultsViewModel(private val places: PlacesRepository) : ViewModel()
         }
     }
 
+    /** Appends the next page when there is one and no page is loading. */
     fun loadMore() {
         val next = state.next ?: return
         if (state.loadingMore || state.loading) return

@@ -97,7 +97,10 @@ describe('Auth (e2e)', () => {
     it('only signs up and resets passwords by email', async () => {
       const phone = '0905128846';
       for (const [path, body] of [
-        ['register', { fullName: 'Duy Đức', contact: phone, password: PASSWORD }],
+        [
+          'register',
+          { fullName: 'Duy Đức', contact: phone, password: PASSWORD },
+        ],
         ['password/forgot', { contact: phone }],
       ] as const) {
         const res = await api()

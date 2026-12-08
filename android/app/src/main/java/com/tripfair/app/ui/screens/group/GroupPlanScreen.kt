@@ -43,12 +43,10 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
-import com.tripfair.app.ui.sample.SampleTripPlan
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 import com.tripfair.app.ui.screens.trip.voteDeadlineText
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
+/** Connects [TripDetailViewModel] to the group plan screen. */
 @Composable
 fun GroupPlanRoute(
     tripId: Int,
@@ -235,13 +233,5 @@ fun GroupPlanScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun GroupPlanScreenPreview() {
-    TripFairTheme {
-        GroupPlanScreen(trip = SampleTripPlan.trip, error = null, onRemove = {}, onBack = {}, onInvite = {}, onEditBudget = {}, onStartVote = {}, onNeeds = {}, onViewResult = {})
     }
 }

@@ -37,16 +37,13 @@ import com.tripfair.app.ui.components.Chevron
 import com.tripfair.app.ui.components.ListCard
 import com.tripfair.app.ui.components.ListDivider
 import com.tripfair.app.ui.components.ListRow
-import com.tripfair.app.ui.components.TripFairSwitch
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.data.auth.Account
-import com.tripfair.app.ui.sample.SampleAccount
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Rows inside the settings cards sit in a padded card, unlike the "Tôi" list. */
 private val SettingsRowPadding = PaddingValues(vertical = 6.dp)
 
+/** Settings: edit profile, privacy policy, delete account, support, terms of use and logout. */
 @Composable
 fun SettingsScreen(
     account: Account?,
@@ -59,7 +56,6 @@ fun SettingsScreen(
     onLogout: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    var tripNotifications by rememberSaveable { mutableStateOf(true) }
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     val sectionStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 26.sp)
 
@@ -103,19 +99,6 @@ fun SettingsScreen(
                     Text(text = account?.contact.orEmpty(), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
                 Chevron()
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(text = stringResource(R.string.settings_preferences), style = sectionStyle)
-                ListCard(contentPadding = PaddingValues(14.dp)) {
-                    ListRow(
-                        icon = R.drawable.ic_bell,
-                        title = stringResource(R.string.settings_trip_notifications),
-                        subtitle = stringResource(R.string.settings_trip_notifications_detail),
-                        contentPadding = SettingsRowPadding,
-                        trailing = { TripFairSwitch(checked = tripNotifications, onCheckedChange = { tripNotifications = it }) },
-                    )
-                }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -190,22 +173,5 @@ fun SettingsScreen(
 
     if (confirmLogout) {
         LogoutDialog(onConfirm = onLogout, onDismiss = { confirmLogout = false })
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SettingsScreenPreview() {
-    TripFairTheme {
-        SettingsScreen(
-            account = SampleAccount,
-            onBack = {},
-            onEditProfile = {},
-            onPrivacy = {},
-            onSupport = {},
-            onTerms = {},
-            onDeleteAccount = {},
-            onLogout = {},
-        )
     }
 }

@@ -39,9 +39,6 @@ import com.tripfair.app.ui.components.ListRow
 import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
-import com.tripfair.app.ui.sample.SampleTripPlan
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 private val TRANSPORTS = listOf(
     "MOTORBIKE" to R.string.trip_transport_motorbike,
@@ -65,6 +62,7 @@ private val HHMM = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
 @StringRes
 private fun labelOf(options: List<Pair<String, Int>>, value: String?): Int? = options.firstOrNull { it.first == value }?.second
 
+/** Connects [TripSettingsViewModel] to the trip settings screen. */
 @Composable
 fun TripSettingsRoute(
     tripId: Int,
@@ -514,27 +512,5 @@ private fun CompanionDialog(
                 )
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun TripSettingsScreenPreview() {
-    TripFairTheme {
-        TripSettingsScreen(
-            trip = SampleTripPlan.trip.copy(
-                arrivalTime = "14:00",
-                arrivalPlace = "Sân bay Đà Nẵng",
-                departureTime = "18:30",
-                departureHub = "AIRPORT",
-                companions = listOf(TripCompanionDto(1, SampleTripPlan.trip.members.first().memberId, "Bé Na", "CHILD", 6)),
-            ),
-            saving = false,
-            error = null,
-            onBack = {},
-            onNeeds = {},
-            onEditBudget = {},
-            actions = SettingsActions(),
-        )
     }
 }

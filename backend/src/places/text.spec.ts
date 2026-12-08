@@ -1,4 +1,4 @@
-import { normalizeText, searchTextOf } from './text.js';
+import { normalizeText } from './text.js';
 
 describe('normalizeText', () => {
   it.each([
@@ -16,17 +16,5 @@ describe('normalizeText', () => {
     expect(normalizeText('Mỹ Khê'.normalize('NFD'))).toBe(
       normalizeText('Mỹ Khê'.normalize('NFC')),
     );
-  });
-});
-
-describe('searchTextOf', () => {
-  it('joins name, area and city', () => {
-    expect(
-      searchTextOf({
-        name: 'Cầu Vàng',
-        area: 'Bà Nà Hills · Hòa Vang',
-        city: 'Đà Nẵng',
-      }),
-    ).toBe('cau vang ba na hills hoa vang da nang');
   });
 });

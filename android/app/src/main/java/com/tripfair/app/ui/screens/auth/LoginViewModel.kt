@@ -10,6 +10,7 @@ import com.tripfair.app.R
 import com.tripfair.app.data.auth.AuthRepository
 import kotlinx.coroutines.launch
 
+/** What the login screen shows. */
 data class LoginUiState(
     val contact: String = "",
     val password: String = "",
@@ -31,21 +32,25 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private var showErrors = false
 
+    /** Updates the email or phone field. */
     fun onContactChange(value: String) = edit { it.copy(contact = value) }
 
+    /** Updates the password field. */
     fun onPasswordChange(value: String) = edit { it.copy(password = value) }
 
+    /** Ticks "Ghi nhớ đăng nhập"; unticked, the session ends when the app is closed. */
     fun onRememberMeChange(value: Boolean) {
         state = state.copy(rememberMe = value)
     }
 
+    /** Validates the form and signs in; a success ends in [LoginUiState.loggedIn]. */
     fun login() {
         if (state.loading) return
         showErrors = true
         if (!validate()) return
         viewModelScope.launch {
             state = state.copy(loading = true)
-            val error = auth.login(state.contact, state.password)
+            val error = auth.login(state.contact, state.password, state.rememberMe)
             state = if (error == null) state.copy(loading = false, loggedIn = true) else state.copy(loading = false, passwordError = error.message())
         }
     }

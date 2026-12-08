@@ -13,6 +13,7 @@ import com.tripfair.app.ui.screens.auth.NewPasswordViewModel
 import com.tripfair.app.ui.screens.auth.OtpViewModel
 import com.tripfair.app.ui.screens.auth.RegisterViewModel
 import com.tripfair.app.ui.screens.explore.PlaceDetailViewModel
+import com.tripfair.app.ui.screens.explore.PlaceReviewsViewModel
 import com.tripfair.app.ui.screens.explore.SearchHistoryViewModel
 import com.tripfair.app.ui.screens.explore.SearchResultsViewModel
 import com.tripfair.app.ui.screens.explore.SearchViewModel
@@ -50,6 +51,7 @@ object AppViewModelProvider {
         initializer { SearchViewModel(container().placesRepository) }
         initializer { SearchResultsViewModel(container().placesRepository) }
         initializer { PlaceDetailViewModel(container().placesRepository) }
+        initializer { PlaceReviewsViewModel(container().placesRepository) }
         initializer { SearchHistoryViewModel(container().placesRepository) }
         initializer { FavoritesViewModel(container().placesRepository) }
         initializer { EmergencyContactsViewModel(container().emergencyContactsRepository) }

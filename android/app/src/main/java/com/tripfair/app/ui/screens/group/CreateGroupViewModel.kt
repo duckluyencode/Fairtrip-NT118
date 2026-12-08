@@ -35,12 +35,17 @@ class CreateGroupViewModel(private val trips: TripsRepository) : ViewModel() {
     var created by mutableStateOf<CreatedGroup?>(null)
         private set
 
+    /** Updates the group name, at most 100 characters. */
     fun onNameChange(value: String) {
         name = value.take(100)
         nameError = null
         error = null
     }
 
+    /**
+     * Creates the group trip from [draft] with the typed name; [invite] says whether the invite screen
+     * opens next.
+     */
     fun create(draft: TripDraft, invite: Boolean) {
         if (loading) return
         if (name.isBlank()) {
@@ -58,6 +63,7 @@ class CreateGroupViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Call after navigating so the event fires once. */
     fun onNavigated() {
         created = null
     }

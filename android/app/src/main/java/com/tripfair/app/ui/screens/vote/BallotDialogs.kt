@@ -28,8 +28,6 @@ import com.tripfair.app.R
 import com.tripfair.app.data.trips.VoteCommentDto
 import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.screens.trip.voteDeadlineText
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -135,23 +133,4 @@ fun CommentsDialog(
         containerColor = colors.surfaceContainerLow,
         shape = MaterialTheme.shapes.large,
     )
-}
-
-@ThemePreviews
-@Composable
-private fun CommentsDialogPreview() {
-    TripFairTheme {
-        CommentsDialog(
-            placeName = "Cầu Vàng",
-            comments = listOf(
-                VoteCommentDto(1, "Minh", false, "Đi buổi sáng cho đỡ đông nhé", "2026-12-01T03:00:00.000Z"),
-                VoteCommentDto(2, "Duy Đức", true, "Ok, mình đặt vé trước", "2026-12-01T04:00:00.000Z"),
-            ),
-            draft = "",
-            busy = false,
-            onDraft = {},
-            onSend = {},
-            onDismiss = {},
-        )
-    }
 }

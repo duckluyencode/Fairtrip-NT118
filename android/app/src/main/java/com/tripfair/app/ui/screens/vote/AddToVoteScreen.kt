@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
 import com.tripfair.app.data.places.PlaceDetailDto
-import com.tripfair.app.data.places.PriceDto
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.LoadingState
@@ -47,16 +46,14 @@ import com.tripfair.app.ui.components.PlacePlaceholder
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.QuickFact
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleTrip
 import com.tripfair.app.ui.screens.explore.durationText
 import com.tripfair.app.ui.screens.explore.priceLabel
 import com.tripfair.app.ui.screens.explore.priceValue
 import com.tripfair.app.ui.screens.explore.ratingText
 import com.tripfair.app.ui.screens.trip.title
 import com.tripfair.app.ui.screens.trip.tripDatesLine
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
+/** Connects [AddToVoteViewModel] to the "Thêm vào bình chọn" screen. */
 @Composable
 fun AddToVoteRoute(
     placeId: String,
@@ -228,27 +225,6 @@ private fun GroupTripCard(trip: TripSummaryDto, selected: Boolean, onSelect: () 
             modifier = Modifier
                 .background(colors.primaryContainer, CircleShape)
                 .padding(horizontal = 9.dp, vertical = 5.dp),
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun AddToVoteScreenPreview() {
-    TripFairTheme {
-        AddToVoteScreen(
-            place = PlaceDetailDto(
-                id = 9, source = "CATALOG", name = "Cầu Vàng", area = "Bà Nà Hills, Hòa Vang", category = "SCENIC", rating = 4.6,
-                visitMinutes = 120, price = PriceDto(900_000, 900_000, source = "PARTNER_API", provider = "Klook", isEstimate = false),
-            ),
-            groups = SampleTrip.summaries.filter { it.isGroup },
-            selectedTripId = 1,
-            loading = false,
-            saving = false,
-            error = null,
-            onSelect = {},
-            onBack = {},
-            onAdd = {},
         )
     }
 }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 /** A new code can be requested this long after the last one was sent. */
 private const val RESEND_SECONDS = 60
 
+/** What the OTP screen shows, including the seconds left before a resend is allowed. */
 data class OtpUiState(
     /** Email or phone number the code was sent to. */
     val destination: String = "",
@@ -49,10 +50,12 @@ class OtpViewModel(
         }
     }
 
+    /** Keeps digits only, at most six. */
     fun onCodeChange(value: String) {
         state = state.copy(code = value.filter(Char::isDigit).take(AuthValidation.CODE_LENGTH), codeError = null)
     }
 
+    /** Sends the code; a success ends in [OtpUiState.verified]. */
     fun verify() {
         if (state.loading) return
         if (!AuthValidation.isCode(state.code)) {
@@ -66,6 +69,7 @@ class OtpViewModel(
         }
     }
 
+    /** Asks for a new code and restarts the countdown. */
     fun resend() {
         if (state.resendInSeconds > 0) return
         viewModelScope.launch {
@@ -74,6 +78,7 @@ class OtpViewModel(
         }
     }
 
+    /** Call after navigating away so the event fires once. */
     fun onVerifiedHandled() {
         state = state.copy(verified = false)
     }

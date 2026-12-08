@@ -22,8 +22,6 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.FillHeightScrollColumn
 import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Connects [NewPasswordScreen] to its [NewPasswordViewModel]; [onSaved] runs once the password is changed. */
 @Composable
@@ -47,6 +45,7 @@ fun NewPasswordRoute(
     )
 }
 
+/** Sets a new password after the reset code was verified. */
 @Composable
 fun NewPasswordScreen(
     state: NewPasswordUiState,
@@ -115,20 +114,5 @@ fun NewPasswordScreen(
                 SupportCard(onClick = onSupport)
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun NewPasswordScreenPreview() {
-    TripFairTheme {
-        NewPasswordScreen(
-            state = NewPasswordUiState(),
-            onPasswordChange = {},
-            onConfirmPasswordChange = {},
-            onBack = {},
-            onSave = {},
-            onSupport = {},
-        )
     }
 }

@@ -49,6 +49,7 @@ class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
         load()
     }
 
+    /** Fetches the vote list and the trip; what is on screen stays while it reloads. */
     fun load() {
         viewModelScope.launch {
             loading = votes == null
@@ -59,11 +60,13 @@ class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Sets your vote on [option]; [choice] is a backend vote value. */
     fun choose(option: VoteOptionDto, choice: String) {
         if (option.myChoice == choice) return
         change { trips.setVote(tripId, option.id, choice) }
     }
 
+    /** Sends your ballot so the owner sees you are done voting. */
     fun send() = change { trips.sendBallot(tripId) }
 
     /**
@@ -84,6 +87,7 @@ class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
         private set
     var commentDraft by mutableStateOf("")
 
+    /** Opens the comments of [option] and loads them. */
     fun openComments(option: VoteOptionDto) {
         commentsFor = option
         comments = null
@@ -99,6 +103,7 @@ class VotesViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Closes the comments sheet. */
     fun closeComments() {
         commentsFor = null
         comments = null
@@ -174,12 +179,14 @@ class AddToVoteViewModel(private val places: PlacesRepository, private val trips
 
     private var placeId: Int? = null
 
+    /** Remembers the place and loads it with the user's groups. */
     fun start(placeId: Int) {
         if (this.placeId == placeId) return
         this.placeId = placeId
         load()
     }
 
+    /** Fetches the place and the groups it can be added to. */
     fun load() {
         val id = placeId ?: return
         viewModelScope.launch {
@@ -201,11 +208,13 @@ class AddToVoteViewModel(private val places: PlacesRepository, private val trips
         }
     }
 
+    /** Picks the group the place goes to. */
     fun select(tripId: Int) {
         selectedTripId = tripId
         error = null
     }
 
+    /** Adds the place to the vote list of the selected group. */
     fun add() {
         val trip = selectedTripId ?: return
         val id = placeId ?: return
@@ -220,6 +229,7 @@ class AddToVoteViewModel(private val places: PlacesRepository, private val trips
         }
     }
 
+    /** Call after navigating so the event fires once. */
     fun onNavigated() {
         addedTo = null
     }

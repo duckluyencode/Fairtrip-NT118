@@ -35,8 +35,6 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TextWithLink
 import com.tripfair.app.ui.components.TripFairCheckbox
 import com.tripfair.app.ui.components.appendLink
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Connects [RegisterScreen] to its [RegisterViewModel]; [onCodeSent] opens the code screen. */
 @Composable
@@ -68,6 +66,7 @@ fun RegisterRoute(
     )
 }
 
+/** Sign-up form: name, contact, password, confirmation and the terms checkbox. */
 @Composable
 fun RegisterScreen(
     state: RegisterUiState,
@@ -223,23 +222,4 @@ private fun TermsText(onTermsClick: () -> Unit, onPrivacyClick: () -> Unit, modi
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
-}
-
-@ThemePreviews
-@Composable
-private fun RegisterScreenPreview() {
-    TripFairTheme {
-        RegisterScreen(
-            state = RegisterUiState(acceptedTerms = true),
-            onFullNameChange = {},
-            onContactChange = {},
-            onPasswordChange = {},
-            onConfirmPasswordChange = {},
-            onAcceptedTermsChange = {},
-            onCreateAccount = {},
-            onLogin = {},
-            onTermsClick = {},
-            onPrivacyClick = {},
-        )
-    }
 }

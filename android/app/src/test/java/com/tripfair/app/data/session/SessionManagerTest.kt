@@ -52,4 +52,19 @@ class SessionManagerTest {
         assertNull(store.saved)
         assertEquals(SessionState.SignedOut, manager.state.value)
     }
+
+    @Test
+    fun `without remember me nothing is saved, even after a refresh`() = runTest {
+        val store = InMemorySessionStore(saved = SessionTokens("old", "old"))
+        val manager = SessionManager(store)
+
+        manager.signIn(tokens, remember = false)
+        assertNull(store.saved)
+        assertEquals(tokens, manager.tokens)
+
+        val refreshed = SessionTokens("access2", "refresh2")
+        manager.signIn(refreshed)
+        assertNull(store.saved)
+        assertEquals(refreshed, manager.tokens)
+    }
 }

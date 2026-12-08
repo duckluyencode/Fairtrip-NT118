@@ -29,6 +29,7 @@ fun nearbyDistanceText(km: Double?): String? = km?.takeIf { it <= NEARBY_KM }?.l
 /** 12450 -> "12.450" */
 fun countText(count: Int): String = String.format(Vietnamese, "%,d", count)
 
+/** Vietnamese label for a backend category id. */
 @StringRes
 fun categoryLabel(category: String): Int = when (category) {
     "FOOD" -> R.string.filter_food
@@ -51,12 +52,12 @@ fun priceValue(price: PriceDto): String {
 /** Where the price comes from; always shown next to it. */
 @Composable
 fun priceLabel(price: PriceDto): String = when {
-    price.includedIn != null -> stringResource(R.string.price_label_included, price.includedIn.name)
     price.source == "PARTNER_API" -> stringResource(R.string.price_label_partner, price.provider)
     price.source == "GOOGLE_API" -> stringResource(R.string.price_label_google)
     else -> stringResource(R.string.price_label_estimated, price.provider)
 }
 
+/** Today's opening hours as one line, or a fallback when Google has none. */
 @Composable
 fun hoursText(hours: OpeningHoursDto?): String = when {
     hours == null -> stringResource(R.string.hours_unknown)
@@ -65,6 +66,7 @@ fun hoursText(hours: OpeningHoursDto?): String = when {
     else -> stringResource(R.string.hours_range, hours.opensAt.orEmpty(), hours.closesAt.orEmpty())
 }
 
+/** A visit length like "1 giờ 30 phút". */
 @Composable
 fun durationText(minutes: Int): String {
     val hours = minutes / 60
@@ -76,6 +78,7 @@ fun durationText(minutes: Int): String {
     }
 }
 
+/** String resource for a failed place request, chosen by the error code. */
 @StringRes
 fun loadErrorMessage(error: ApiError): Int = when (error.code) {
     ApiError.NETWORK -> R.string.error_network

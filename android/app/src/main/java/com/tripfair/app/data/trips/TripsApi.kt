@@ -28,6 +28,7 @@ object Interest {
     val all = listOf(FOOD, BEACH, SCENERY, RELAX, FUN, PHOTO, CULTURE, EXPLORE)
 }
 
+/** A trip in the "Chuyến đi" list (GET /trips). */
 @Serializable
 data class TripSummaryDto(
     val id: Int,
@@ -49,6 +50,7 @@ data class TripSummaryDto(
     val isPlanned: Boolean get() = status == "PLANNED"
 }
 
+/** One member of a trip, as the signed-in user may see them. */
 @Serializable
 data class TripMemberDto(
     val memberId: Int,
@@ -68,6 +70,7 @@ data class TripMemberDto(
     val isOwner: Boolean get() = role == "OWNER"
 }
 
+/** The hotel chosen for a trip, with the room cost and the user's share. */
 @Serializable
 data class LodgingDto(
     val placeId: Int,
@@ -89,6 +92,7 @@ data class LodgingDto(
     val attribution: String? = null,
 )
 
+/** A whole trip with its setup, members, lodging and fixed schedule items (GET /trips/:id). */
 @Serializable
 data class TripDetailDto(
     val id: Int,
@@ -131,7 +135,6 @@ data class TripDetailDto(
     val isPlanned: Boolean get() = status == "PLANNED"
     val isOwner: Boolean get() = myRole == "OWNER"
     val me: TripMemberDto? get() = members.firstOrNull { it.isMe }
-    val votingClosed: Boolean get() = votingStatus == "CLOSED"
 }
 
 /** Someone a member brings along without an account (a child, a parent). */
@@ -144,6 +147,7 @@ data class TripCompanionDto(
     val age: Int? = null,
 )
 
+/** One of the three suggested hotels; prices are per room and night, estimated until a partner API exists. */
 @Serializable
 data class LodgingOptionDto(
     /** CHEAPEST, BALANCED or NEAREST. */
@@ -168,6 +172,7 @@ data class LodgingOptionDto(
     val attribution: String = "",
 )
 
+/** A place on the group's ballot, with its votes and ranking. */
 @Serializable
 data class VoteOptionDto(
     val id: Int,
@@ -180,7 +185,6 @@ data class VoteOptionDto(
     val attribution: String? = null,
     val votes: Int = 0,
     val votedByMe: Boolean = false,
-    val addedByMe: Boolean = false,
     val wants: Int = votes,
     val noes: Int = 0,
     /** wants − noes. */
@@ -207,6 +211,7 @@ object VoteChoice {
     val all = listOf(WANT, NEUTRAL, NO)
 }
 
+/** The ballot of a trip: every option plus how many members have sent their ballot. */
 @Serializable
 data class VoteOptionListDto(
     /** OPEN or CLOSED. */
@@ -218,6 +223,7 @@ data class VoteOptionListDto(
     val mySentAt: String? = null,
 )
 
+/** Price of one itinerary stop for one person, with where the price comes from. */
 @Serializable
 data class StopPriceDto(
     val perPerson: Long,
@@ -226,9 +232,11 @@ data class StopPriceDto(
     val isEstimate: Boolean,
 )
 
+/** A member who goes to a stop. */
 @Serializable
 data class StopParticipantDto(val memberId: Int, val fullName: String)
 
+/** One place in the itinerary, with its time, cost and the user's running total. */
 @Serializable
 data class ItineraryStopDto(
     val stopId: Int,
@@ -244,7 +252,7 @@ data class ItineraryStopDto(
     val location: LocationDto? = null,
     val attribution: String? = null,
     val price: StopPriceDto,
-    /** What you pay here (0 when an area ticket covers it); null when you skip this stop. */
+    /** What you pay here; null when you skip this stop. */
     val myCost: Long? = null,
     val participants: List<StopParticipantDto> = emptyList(),
     /** Your spending so far, lodging included, after this stop. */
@@ -253,6 +261,7 @@ data class ItineraryStopDto(
     val remaining: Long,
 )
 
+/** The stops of one trip day. */
 @Serializable
 data class ItineraryDayDto(
     val day: Int,
@@ -261,6 +270,7 @@ data class ItineraryDayDto(
     val stops: List<ItineraryStopDto>,
 )
 
+/** The signed-in member's budget and spending on the itinerary. */
 @Serializable
 data class MyCostsDto(
     val budget: Long,
@@ -270,6 +280,7 @@ data class MyCostsDto(
     val remaining: Long,
 )
 
+/** What one member spends, visible to the whole group (never their budget). */
 @Serializable
 data class MemberCostDto(
     val memberId: Int,
@@ -278,6 +289,7 @@ data class MemberCostDto(
     val satisfaction: Int? = null,
 )
 
+/** A rule the itinerary breaks, e.g. a day that runs too long. */
 @Serializable
 data class ItineraryWarningDto(
     /** DAY_TOO_LONG, PLACE_CLOSED, OVER_BUDGET or MEMBER_OVER_BUDGET. */
@@ -286,6 +298,7 @@ data class ItineraryWarningDto(
     val placeId: Int? = null,
 )
 
+/** A planned itinerary as one member sees it (GET /trips/:id/itinerary). */
 @Serializable
 data class ItineraryDto(
     val tripId: Int,
@@ -299,6 +312,7 @@ data class ItineraryDto(
     val warnings: List<ItineraryWarningDto> = emptyList(),
 )
 
+/** Body of POST /trips ("Tạo chuyến đi"). */
 @Serializable
 data class CreateTripRequest(
     val type: String,
@@ -320,21 +334,27 @@ data class CreateTripRequest(
     val departureHub: String? = null,
 )
 
+/** Body of POST /trips/join: the invite code plus the joiner's own budget and interests. */
 @Serializable
 data class JoinTripRequest(val inviteCode: String, val budget: Long, val interests: List<String>)
 
+/** Body of PATCH /trips/:id/me; null fields stay as they are. */
 @Serializable
 data class MembershipPatch(val budget: Long? = null, val interests: List<String>? = null, val audience: String? = null)
 
+/** Body of PUT /trips/:id/lodging: HOTEL with a place, or SELF. */
 @Serializable
 data class ChooseLodgingRequest(val mode: String, val placeId: Int? = null, val guestsPerRoom: Int? = null)
 
+/** Body of POST /trips/:id/options: a place to put on the ballot. */
 @Serializable
 data class AddOptionRequest(val placeId: Int)
 
+/** Body of PUT .../vote: one of [VoteChoice]. */
 @Serializable
 data class VoteRequest(val choice: String)
 
+/** Body of POST /trips/:id/voting/open, with an optional new deadline (ISO 8601). */
 @Serializable
 data class OpenVotingRequest(val deadline: String? = null)
 
@@ -352,6 +372,7 @@ object NeedCategory {
     val all = listOf(SCENIC, FOOD, FUN, CULTURE, SHOPPING, RELAX, EXPERIENCE, OTHER)
 }
 
+/** One line of "Mô tả nhu cầu" written by a member. */
 @Serializable
 data class TripNeedDto(
     val id: Int,
@@ -363,9 +384,11 @@ data class TripNeedDto(
     val timeHint: String? = null,
 )
 
+/** Body for adding a need: a [NeedCategory], free text and an optional time hint. */
 @Serializable
 data class NeedRequest(val category: String, val text: String, val timeHint: String? = null)
 
+/** Body of POST .../picks: a suggested place the author confirms for their need. */
 @Serializable
 data class PickNeedPlaceRequest(
     val placeId: Int,
@@ -373,12 +396,15 @@ data class PickNeedPlaceRequest(
     val priority: String,
 )
 
+/** The places of one day of a self-designed itinerary, in visiting order. */
 @Serializable
 data class DayPlacesDto(val day: Int, val placeIds: List<Int>)
 
+/** Body of PUT /trips/:id/itinerary: the owner's own order of places. */
 @Serializable
 data class DesignItineraryRequest(val days: List<DayPlacesDto>)
 
+/** Body for adding or editing a companion without an account. */
 @Serializable
 data class CompanionRequest(
     val name: String,
@@ -388,6 +414,7 @@ data class CompanionRequest(
     val age: Int? = null,
 )
 
+/** A comment on a ballot option. */
 @Serializable
 data class VoteCommentDto(
     val id: Int,
@@ -398,6 +425,7 @@ data class VoteCommentDto(
     val createdAt: String,
 )
 
+/** Body of POST .../comments. */
 @Serializable
 data class VoteCommentRequest(val text: String)
 /** Routes under `trips`, all with the access token. */
@@ -473,45 +501,58 @@ interface TripsApi {
         @Path("transferId") transferId: Int,
     ): SettlementTransferDto
 
+    /** The user's trips, newest first. */
     @GET("trips")
     suspend fun list(): List<TripSummaryDto>
 
+    /** Creates a solo or group trip; the creator becomes its owner. */
     @POST("trips")
     suspend fun create(@Body body: CreateTripRequest): TripDetailDto
 
+    /** Joins a group trip by its invite code. */
     @POST("trips/join")
     suspend fun join(@Body body: JoinTripRequest): TripDetailDto
 
+    /** One trip the user belongs to. */
     @GET("trips/{id}")
     suspend fun detail(@Path("id") id: Int): TripDetailDto
 
+    /**
+     * Changes the user's own budget, interests or audience in a trip; the itinerary must be planned
+     * again.
+     */
     @PATCH("trips/{id}/me")
     suspend fun updateMe(@Path("id") id: Int, @Body body: MembershipPatch): TripDetailDto
 
+    /** Leaves a group trip. */
     @DELETE("trips/{id}/me")
     suspend fun leave(@Path("id") id: Int)
 
+    /** Owner: deletes the trip for everyone. */
     @DELETE("trips/{id}")
     suspend fun delete(@Path("id") id: Int)
 
+    /** Owner: replaces the invite code; the old one stops working. */
     @POST("trips/{id}/invite-code")
     suspend fun renewInviteCode(@Path("id") id: Int): TripDetailDto
 
+    /** Up to three hotels everyone can afford, for [guestsPerRoom] people per room. */
     @GET("trips/{id}/lodging/options")
     suspend fun lodgingOptions(@Path("id") id: Int, @Query("guestsPerRoom") guestsPerRoom: Int?): List<LodgingOptionDto>
 
+    /** Picks a hotel or "Tự lo chỗ ở". */
     @PUT("trips/{id}/lodging")
     suspend fun chooseLodging(@Path("id") id: Int, @Body body: ChooseLodgingRequest): TripDetailDto
 
+    /** The ballot. */
     @GET("trips/{id}/options")
     suspend fun options(@Path("id") id: Int): VoteOptionListDto
 
+    /** Proposes a place for the ballot; proposing it again adds the user as a proposer. */
     @POST("trips/{id}/options")
     suspend fun addOption(@Path("id") id: Int, @Body body: AddOptionRequest): VoteOptionListDto
 
-    @DELETE("trips/{id}/options/{optionId}")
-    suspend fun removeOption(@Path("id") id: Int, @Path("optionId") optionId: Int)
-
+    /** Sets the user's choice on one option. */
     @PUT("trips/{id}/options/{optionId}/vote")
     suspend fun vote(
         @Path("id") id: Int,
@@ -519,24 +560,31 @@ interface TripsApi {
         @Body body: VoteRequest,
     ): VoteOptionListDto
 
+    /** Owner: opens voting again after planning closed it. */
     @POST("trips/{id}/voting/open")
     suspend fun openVoting(@Path("id") id: Int, @Body body: OpenVotingRequest): VoteOptionListDto
 
+    /** Owner: lets the app add popular places of the city to the ballot. */
     @POST("trips/{id}/options/suggest")
     suspend fun suggestOptions(@Path("id") id: Int): VoteOptionListDto
 
+    /** Every member's needs for the trip. */
     @GET("trips/{id}/needs")
     suspend fun needs(@Path("id") id: Int): List<TripNeedDto>
 
+    /** Adds a need and returns the updated list. */
     @POST("trips/{id}/needs")
     suspend fun addNeed(@Path("id") id: Int, @Body body: NeedRequest): List<TripNeedDto>
 
+    /** Removes a need (its author or the owner). */
     @DELETE("trips/{id}/needs/{needId}")
     suspend fun deleteNeed(@Path("id") id: Int, @Path("needId") needId: Int)
 
+    /** Places that match a need, found on Google in the trip's city. */
     @GET("trips/{id}/needs/{needId}/suggestions")
     suspend fun needSuggestions(@Path("id") id: Int, @Path("needId") needId: Int): List<PlaceSummaryDto>
 
+    /** Adds a suggested place to the ballot for a need. */
     @POST("trips/{id}/needs/{needId}/picks")
     suspend fun pickNeedPlace(
         @Path("id") id: Int,
@@ -544,12 +592,15 @@ interface TripsApi {
         @Body body: PickNeedPlaceRequest,
     ): VoteOptionListDto
 
+    /** Sends the user's ballot; votes are locked afterwards. */
     @POST("trips/{id}/ballot")
     suspend fun sendBallot(@Path("id") id: Int): VoteOptionListDto
 
+    /** Owner: runs the planner and returns the new itinerary. */
     @POST("trips/{id}/plan")
     suspend fun plan(@Path("id") id: Int): ItineraryDto
 
+    /** The planned itinerary; 409 ITINERARY_NOT_READY before planning. */
     @GET("trips/{id}/itinerary")
     suspend fun itinerary(@Path("id") id: Int): ItineraryDto
 
@@ -569,12 +620,15 @@ interface TripsApi {
         @Body request: CreateExpenseRequest,
     ): ExpenseDto
 
+    /** Owner: saves an itinerary in the given order; broken rules come back as warnings. */
     @PUT("trips/{id}/itinerary")
     suspend fun designItinerary(@Path("id") id: Int, @Body body: DesignItineraryRequest): ItineraryDto
 
+    /** Owner: adds a fixed schedule item (e.g. a show at 19:00). */
     @POST("trips/{id}/constraints")
     suspend fun addConstraint(@Path("id") id: Int, @Body body: CreateTripConstraintRequest): TripDetailDto
 
+    /** Owner: changes a fixed schedule item. */
     @PATCH("trips/{id}/constraints/{constraintId}")
     suspend fun updateConstraint(
         @Path("id") id: Int,
@@ -586,9 +640,11 @@ interface TripsApi {
     @PATCH("trips/{id}")
     suspend fun updateTrip(@Path("id") id: Int, @Body body: JsonObject): TripDetailDto
 
+    /** Adds someone the user brings along. */
     @POST("trips/{id}/companions")
     suspend fun addCompanion(@Path("id") id: Int, @Body body: CompanionRequest): TripDetailDto
 
+    /** Edits a companion. */
     @PATCH("trips/{id}/companions/{companionId}")
     suspend fun updateCompanion(
         @Path("id") id: Int,
@@ -596,12 +652,15 @@ interface TripsApi {
         @Body body: CompanionRequest,
     ): TripDetailDto
 
+    /** Removes a companion. */
     @DELETE("trips/{id}/companions/{companionId}")
     suspend fun removeCompanion(@Path("id") id: Int, @Path("companionId") companionId: Int)
 
+    /** Comments on one ballot option, oldest first. */
     @GET("trips/{id}/options/{optionId}/comments")
     suspend fun comments(@Path("id") id: Int, @Path("optionId") optionId: Int): List<VoteCommentDto>
 
+    /** Comments on a ballot option and returns all its comments. */
     @POST("trips/{id}/options/{optionId}/comments")
     suspend fun addComment(
         @Path("id") id: Int,
@@ -609,6 +668,7 @@ interface TripsApi {
         @Body body: VoteCommentRequest,
     ): List<VoteCommentDto>
 
+    /** Owner: removes a fixed schedule item. */
     @DELETE("trips/{id}/constraints/{constraintId}")
     suspend fun deleteConstraint(
         @Path("id") id: Int,

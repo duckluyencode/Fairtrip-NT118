@@ -67,13 +67,13 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.screens.group.CapsLabel
 import com.tripfair.app.ui.screens.group.GroupHeading
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
+import com.tripfair.app.ui.screens.group.InterestGrid
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
+/** Connects [CreateTripViewModel] to the "Tạo chuyến đi" screen. */
 @Composable
 fun CreateTripRoute(
     onBack: () -> Unit,
@@ -100,12 +100,13 @@ fun CreateTripRoute(
         onArrivalChange = viewModel::onArrivalChange,
         onDepartureChange = viewModel::onDepartureChange,
         onDepartureHubChange = viewModel::onDepartureHubChange,
+        onToggleInterest = viewModel::toggleInterest,
         onContinue = viewModel::submit,
     )
 }
 
 /**
- * "Tạo chuyến đi": destination, dates, your budget and whether to suggest hotels.
+ * "Tạo chuyến đi": destination, dates, your budget and interests, and whether to suggest hotels.
  * "Cùng nhóm" continues to naming the group; "Một mình" creates the trip, then continues to
  * choosing a hotel, or straight to planning when hotel suggestions are off.
  */
@@ -123,6 +124,7 @@ fun CreateTripScreen(
     onArrivalChange: (String) -> Unit,
     onDepartureChange: (String) -> Unit,
     onDepartureHubChange: (String) -> Unit,
+    onToggleInterest: (String) -> Unit,
     onContinue: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -218,6 +220,15 @@ fun CreateTripScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant,
                     )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    CapsLabel(text = stringResource(R.string.budget_preferences))
+                    Text(
+                        text = stringResource(R.string.budget_preferences_intro),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                    InterestGrid(selected = state.interests, onToggle = onToggleInterest)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     CapsLabel(text = stringResource(R.string.trip_transport))
@@ -475,36 +486,5 @@ private fun FormField(
             value(MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, color = colors.onSurface))
         }
         error?.let { Text(text = it, style = MaterialTheme.typography.labelSmall, color = colors.error) }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CreateTripScreenPreview() {
-    TripFairTheme {
-        CreateTripScreen(
-            state = CreateTripUiState(
-                city = "Đà Nẵng",
-                startDate = LocalDate.of(2026, 12, 12),
-                endDate = LocalDate.of(2026, 12, 14),
-                budget = "2500000",
-            ),
-            onBack = {}, onProfile = {}, onGroupChange = {}, onCityChange = {}, onDatesChange = { _, _ -> },
-            onBudgetChange = {}, onLodgingChange = {}, onTransportChange = {}, onArrivalChange = {},
-            onDepartureChange = {}, onDepartureHubChange = {}, onContinue = {},
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CreateSoloTripPreview() {
-    TripFairTheme {
-        CreateTripScreen(
-            state = CreateTripUiState(group = false, datesError = R.string.trip_error_dates_missing),
-            onBack = {}, onProfile = {}, onGroupChange = {}, onCityChange = {}, onDatesChange = { _, _ -> },
-            onBudgetChange = {}, onLodgingChange = {}, onTransportChange = {}, onArrivalChange = {},
-            onDepartureChange = {}, onDepartureHubChange = {}, onContinue = {},
-        )
     }
 }

@@ -42,9 +42,8 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
+/** Vietnamese label for a need category. */
 @StringRes
 fun needCategoryLabel(category: String): Int = when (category) {
     NeedCategory.SCENIC -> R.string.need_category_scenic
@@ -57,6 +56,7 @@ fun needCategoryLabel(category: String): Int = when (category) {
     else -> R.string.need_category_other
 }
 
+/** Connects [NeedsViewModel] to the needs screen. */
 @Composable
 fun NeedsRoute(
     tripId: Int,
@@ -284,22 +284,5 @@ private fun SuggestionCard(place: PlaceSummaryDto, busy: Boolean, onPick: (Strin
             )
             TextButton(onClick = onSkip) { Text(stringResource(R.string.needs_skip)) }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun NeedsScreenPreview() {
-    val needs = listOf(
-        TripNeedDto(1, 1, "Duy Đức", isMine = true, category = NeedCategory.FOOD, text = "mì Quảng", timeHint = "buổi trưa"),
-        TripNeedDto(2, 2, "Minh", isMine = false, category = NeedCategory.CULTURE, text = "Bảo tàng Chăm"),
-    )
-    val places = listOf(PlaceSummaryDto(id = 9, source = "CATALOG", name = "Mì Quảng Bà Mua", area = "Hải Châu", category = "FOOD"))
-    TripFairTheme {
-        NeedsScreen(
-            needs = needs, category = NeedCategory.FOOD, text = "", timeHint = "", canAdd = false, busy = false,
-            error = null, openNeedId = 1, suggestions = places, onBack = {}, onCategory = {}, onText = {},
-            onTimeHint = {}, onAdd = {}, onDelete = {}, onOpen = {}, onPick = { _, _ -> }, onSkip = {},
-        )
     }
 }

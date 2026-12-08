@@ -18,6 +18,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/** Whether a stop is a place to visit or the night's lodging. */
 enum class StopKind { Place, Lodging }
 
 /** One row of the day timeline. Costs are per person, in dong. */
@@ -49,6 +50,7 @@ data class ItineraryStop(
 /** Numbered stop on the day's diagram; [x] and [y] are fractions of its size. */
 data class MapMarker(val number: Int, val x: Float, val y: Float)
 
+/** One day of the itinerary as the timeline and map draw it. */
 data class ItineraryDay(
     val number: Int,
     /** Short date on the selected day chip, e.g. "12/10". */

@@ -26,6 +26,7 @@ import com.tripfair.app.R
 
 // States every screen that loads from the backend shows: loading, failed, nothing found.
 
+/** A centered spinner while data loads. */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
@@ -33,6 +34,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
     }
 }
 
+/** Why loading failed, with a "Thử lại" button. */
 @Composable
 fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
@@ -58,6 +60,7 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
+/** A centered note when there is nothing to show. */
 @Composable
 fun EmptyState(text: String, modifier: Modifier = Modifier) {
     Text(

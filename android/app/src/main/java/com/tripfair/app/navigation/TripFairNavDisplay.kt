@@ -21,7 +21,6 @@ import androidx.navigation3.ui.NavDisplay
 import com.tripfair.app.data.AppContainer
 import com.tripfair.app.data.session.SessionState
 import com.tripfair.app.ui.components.MainTab
-import com.tripfair.app.ui.sample.SamplePlaces
 import com.tripfair.app.ui.screens.sos.rememberLocationPermission
 import com.tripfair.app.ui.screens.auth.ForgotPasswordRoute
 import com.tripfair.app.ui.screens.auth.LoginRoute
@@ -32,12 +31,11 @@ import com.tripfair.app.ui.screens.camera.CameraRoute
 import com.tripfair.app.ui.screens.camera.RecognizedPhoto
 import com.tripfair.app.ui.screens.camera.RecognitionResultScreen
 import com.tripfair.app.ui.screens.explore.PlaceDetailRoute
-import com.tripfair.app.ui.screens.explore.PlaceReviewsScreen
+import com.tripfair.app.ui.screens.explore.PlaceReviewsRoute
 import com.tripfair.app.ui.screens.explore.SearchHistoryRoute
 import com.tripfair.app.ui.screens.explore.SearchResultsRoute
 import com.tripfair.app.ui.screens.explore.SearchRoute
 import com.tripfair.app.ui.screens.group.CreateGroupRoute
-import com.tripfair.app.ui.screens.group.CreateOrJoinGroupScreen
 import com.tripfair.app.ui.screens.group.EditBudgetRoute
 import com.tripfair.app.ui.screens.group.GroupPlanRoute
 import com.tripfair.app.ui.screens.trip.TripSettingsRoute
@@ -308,15 +306,11 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onBack = { backStack.goBack() },
                     onProfile = { selectTab(MainTab.Profile) },
                     onAddToVote = { backStack.add(AddToGroupVote(route.placeId)) },
+                    onReviews = { backStack.add(PlaceReviews(route.placeId)) },
                 )
             }
             entry<PlaceReviews> { route ->
-                PlaceReviewsScreen(
-                    place = SamplePlaces.byId(route.placeId),
-                    onBack = { backStack.goBack() },
-                    // Writing a review is not designed yet.
-                    onWriteReview = {},
-                )
+                PlaceReviewsRoute(placeId = route.placeId, onBack = { backStack.goBack() })
             }
 
             // 08 Profile & favorites
@@ -343,13 +337,6 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
             entry<TermsPage> { LegalDocumentScreen(document = TermsOfUse, onBack = { backStack.goBack() }) }
 
             // 03 Groups & members
-            entry<GroupChoice> {
-                CreateOrJoinGroupScreen(
-                    onBack = { backStack.goBack() },
-                    onCreate = { backStack.add(CreateTrip) },
-                    onJoin = { backStack.add(JoinGroup) },
-                )
-            }
             entry<CreateGroup> { route ->
                 CreateGroupRoute(
                     draft = route.draft,
@@ -357,7 +344,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onBack = { backStack.goBack() },
                     onCreated = { created ->
                         // The group exists now: Back from it skips the two forms that made it.
-                        backStack.removeAll { it is CreateTrip || it is CreateGroup || it is GroupChoice }
+                        backStack.removeAll { it is CreateTrip || it is CreateGroup }
                         backStack.add(GroupPlan(created.tripId))
                         if (created.invite) backStack.add(InviteFriends(created.tripId))
                     },
@@ -374,7 +361,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onBack = { backStack.goBack() },
                     onSaved = { tripId ->
                         // Joined: Back from the group skips the screens that led into it.
-                        backStack.removeAll { it is JoinGroup || it is JoinGroupBudget || it is GroupChoice }
+                        backStack.removeAll { it is JoinGroup || it is JoinGroupBudget }
                         backStack.add(GroupPlan(tripId))
                     },
                 )

@@ -44,6 +44,7 @@ enum class MainTab(
     Profile(R.string.tab_profile, R.drawable.ic_user, R.drawable.ic_person_selected, 20),
 }
 
+/** Bottom bar of the four main tabs; the [selected] one shows its filled icon. */
 @Composable
 fun MainTabBar(selected: MainTab, onSelect: (MainTab) -> Unit) {
     val colors = MaterialTheme.colorScheme

@@ -1,5 +1,4 @@
 import request from 'supertest';
-import { seedCatalog } from '../prisma/seed/catalog.js';
 import type { GooglePlace } from '../src/places/google/google-places.client.js';
 import {
   createTestApp,
@@ -44,8 +43,14 @@ describe('Web-admin API (e2e)', () => {
       api().delete(`/api/v1${path}`).auth(token, { type: 'bearer' }),
   });
 
-  async function slugId(slug: string): Promise<number> {
-    return (await t.prisma.place.findUniqueOrThrow({ where: { slug } })).id;
+  /** A stored Google place; its name and details come from the fake Google client. */
+  async function museumId(): Promise<number> {
+    t.google.enabled = true;
+    t.google.places = [googleMuseum];
+    const place = await t.prisma.place.create({
+      data: { source: 'GOOGLE', googlePlaceId: googleMuseum.id },
+    });
+    return place.id;
   }
 
   beforeAll(async () => {
@@ -54,7 +59,6 @@ describe('Web-admin API (e2e)', () => {
 
   beforeEach(async () => {
     await resetDatabase(t.prisma);
-    await seedCatalog(t.prisma);
     t.otp.sent.length = 0;
     t.google.reset();
     adminToken = await signUp(t, 'admin@example.com');
@@ -98,9 +102,9 @@ describe('Web-admin API (e2e)', () => {
       },
       include: { members: true },
     });
-    const bridge = await slugId('golden-bridge');
+    const museum = await museumId();
     const option = await t.prisma.voteOption.create({
-      data: { tripId: trip.id, placeId: bridge },
+      data: { tripId: trip.id, placeId: museum },
     });
     await t.prisma.vote.create({
       data: { optionId: option.id, memberId: trip.members[0].id, value: 1 },
@@ -112,9 +116,11 @@ describe('Web-admin API (e2e)', () => {
       users: 2,
       trips: 1,
       plannedTrips: 1,
-      topWanted: [{ id: bridge, name: 'Cầu Vàng', wantCount: 1 }],
+      topWanted: [
+        { id: museum, name: 'Bảo tàng Điêu khắc Chăm', wantCount: 1 },
+      ],
     });
-    expect(res.body.places).toBeGreaterThan(0);
+    expect(res.body.places).toBe(1);
     expect(res.body.newUsers).toHaveLength(7);
     expect(res.body.newUsers[6].count).toBe(2);
   });
@@ -133,11 +139,7 @@ describe('Web-admin API (e2e)', () => {
   });
 
   it('publishes a price the app shows as official, then removes it', async () => {
-    t.google.enabled = true;
-    t.google.places = [googleMuseum];
-    const place = await t.prisma.place.create({
-      data: { source: 'GOOGLE', googlePlaceId: googleMuseum.id },
-    });
+    const place = { id: await museumId() };
 
     const before = await as(userToken).get(`/places/${place.id}`).expect(200);
     expect(before.body.price.isEstimate).toBe(true);
@@ -168,9 +170,9 @@ describe('Web-admin API (e2e)', () => {
   });
 
   it('rejects a price range upside down and an unknown place', async () => {
-    const bridge = await slugId('golden-bridge');
+    const museum = await museumId();
     await as(adminToken)
-      .patch(`/admin/places/${bridge}`)
+      .patch(`/admin/places/${museum}`)
       .send({ priceMin: 100, priceMax: 50, priceProvider: 'X' })
       .expect(400);
     await as(adminToken)

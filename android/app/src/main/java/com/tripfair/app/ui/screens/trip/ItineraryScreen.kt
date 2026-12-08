@@ -40,12 +40,10 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.ConfirmDialog
 import com.tripfair.app.ui.components.EmptyState
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleItinerary
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import androidx.compose.material3.TextButton
 import com.tripfair.app.ui.screens.expenses.ExpensesRoute
 
+/** Connects [ItineraryViewModel] to the itinerary screen. */
 @Composable
 fun ItineraryRoute(
     tripId: Int,
@@ -338,21 +336,5 @@ private fun ItineraryMenu(onEdit: () -> Unit, onSettings: () -> Unit, onDelete: 
                 )
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun ItineraryScreenPreview() {
-    TripFairTheme {
-        ItineraryScreen(
-            title = SampleItinerary.TITLE,
-            days = SampleItinerary.days,
-            budget = SampleItinerary.BUDGET,
-            nights = SampleItinerary.NIGHTS,
-            onBack = {},
-            onEdit = {},
-            onPlace = {},
-        )
     }
 }

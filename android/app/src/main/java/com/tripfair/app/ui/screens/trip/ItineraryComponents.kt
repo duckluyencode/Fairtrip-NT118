@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +37,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalInspectionMode
 import com.tripfair.app.BuildConfig
 import com.tripfair.app.R
 import com.tripfair.app.ui.components.PlacesMap
@@ -62,7 +63,11 @@ internal fun ItineraryStop.costLabel(): String = when {
 /** "Ngày 1 · 12/10", "Ngày 2", "Ngày 3": the selected day shows its date. */
 @Composable
 internal fun DayChips(days: List<ItineraryDay>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(modifier = Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Scrolls: a week-long trip has more chips than fit on a phone.
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         days.forEachIndexed { index, day ->
             TripFairChip(
                 text = if (index == selected) {
@@ -190,7 +195,7 @@ internal fun TripBudgetCard(days: List<ItineraryDay>, day: ItineraryDay, editing
 internal fun RouteMap(day: ItineraryDay, onPlace: ((placeId: String) -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     val description = stringResource(R.string.cd_itinerary_map, day.number)
-    if (day.pins.isNotEmpty() && BuildConfig.HAS_MAPS_KEY && !LocalInspectionMode.current) {
+    if (day.pins.isNotEmpty() && BuildConfig.HAS_MAPS_KEY) {
         // The real map: numbered stops joined in visiting order.
         PlacesMap(
             pins = day.pins,

@@ -42,9 +42,6 @@ import com.tripfair.app.data.auth.AuthValidation
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.FillHeightScrollColumn
 import com.tripfair.app.ui.components.PrimaryButton
-import com.tripfair.app.ui.sample.SampleData
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Connects [OtpVerificationScreen] to its [OtpViewModel]; [onVerified] runs once the code is accepted. */
 @Composable
@@ -75,6 +72,7 @@ fun OtpRoute(
     )
 }
 
+/** Six-digit code entry with a resend countdown, for sign-up and password reset. */
 @Composable
 fun OtpVerificationScreen(
     state: OtpUiState,
@@ -252,21 +250,4 @@ private fun OtpCodeField(code: String, onCodeChange: (String) -> Unit, error: St
             }
         },
     )
-}
-
-@ThemePreviews
-@Composable
-private fun OtpVerificationScreenPreview() {
-    TripFairTheme {
-        OtpVerificationScreen(
-            state = OtpUiState(destination = SampleData.USER_EMAIL, resendInSeconds = 45),
-            onCodeChange = {},
-            onVerify = {},
-            onResend = {},
-            onBack = {},
-            onChangeDestination = {},
-            onBackToLogin = {},
-            onSupport = {},
-        )
-    }
 }

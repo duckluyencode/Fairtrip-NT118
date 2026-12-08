@@ -11,6 +11,7 @@ import com.tripfair.app.data.places.HistoryEntryDto
 import com.tripfair.app.data.places.PlacesRepository
 import kotlinx.coroutines.launch
 
+/** What the search history screen shows. */
 data class SearchHistoryUiState(
     val entries: List<HistoryEntryDto> = emptyList(),
     val loading: Boolean = true,
@@ -26,6 +27,7 @@ class SearchHistoryViewModel(private val places: PlacesRepository) : ViewModel()
         load()
     }
 
+    /** Fetches the history from the backend. */
     fun load() {
         state = state.copy(loading = true, error = null)
         viewModelScope.launch {
@@ -36,6 +38,7 @@ class SearchHistoryViewModel(private val places: PlacesRepository) : ViewModel()
         }
     }
 
+    /** Deletes one search and drops it from the list. */
     fun delete(id: Int) {
         val before = state.entries
         state = state.copy(entries = before.filterNot { it.id == id })
@@ -44,6 +47,7 @@ class SearchHistoryViewModel(private val places: PlacesRepository) : ViewModel()
         }
     }
 
+    /** Deletes the whole history. */
     fun clear() {
         val before = state.entries
         state = state.copy(entries = emptyList())

@@ -10,6 +10,7 @@ import com.tripfair.app.data.trips.Interest
 /** A travel preference chip ("Sở thích du lịch") and the backend interest it stands for. */
 data class InterestOption(val code: String, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
 
+/** The interest chips in the order they are shown. */
 val interestOptions = listOf(
     InterestOption(Interest.FOOD, R.string.interest_food, R.drawable.ic_utensils),
     InterestOption(Interest.BEACH, R.string.interest_beach, R.drawable.ic_waves),

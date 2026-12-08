@@ -22,6 +22,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 
+/** One landmark Cloud Vision recognized, with the TripFair place it matches. */
 @Serializable
 data class RecognizedPlaceDto(
     /** What Cloud Vision saw, e.g. "Dragon Bridge". */
@@ -32,6 +33,7 @@ data class RecognizedPlaceDto(
     val place: PlaceSummaryDto? = null,
 )
 
+/** Answer of POST /places/recognize. */
 @Serializable
 data class RecognitionDto(
     /** Most likely first; empty when no landmark was recognized. */
@@ -39,7 +41,9 @@ data class RecognitionDto(
     val attribution: String? = null,
 )
 
+/** Upload route for landmark recognition. */
 interface RecognitionApi {
+    /** Sends the photo as the multipart field `image`. */
     @Multipart
     @POST("places/recognize")
     suspend fun recognize(@Part image: MultipartBody.Part): RecognitionDto
@@ -51,6 +55,7 @@ interface RecognitionRepository {
     suspend fun recognize(jpeg: ByteArray): ApiResult<RecognitionDto>
 }
 
+/** [RecognitionRepository] that uploads the JPEG to the backend. */
 class RemoteRecognitionRepository(private val api: RecognitionApi) : RecognitionRepository {
     override suspend fun recognize(jpeg: ByteArray): ApiResult<RecognitionDto> = apiCall(ApiClient.json) {
         val body = jpeg.toRequestBody("image/jpeg".toMediaType())
@@ -88,5 +93,6 @@ suspend fun loadPhoto(context: Context, uri: Uri): Bitmap? = withContext(Dispatc
     }
 }
 
+/** The bitmap as JPEG bytes for upload. */
 fun Bitmap.toJpeg(quality: Int = 85): ByteArray =
     ByteArrayOutputStream().also { compress(Bitmap.CompressFormat.JPEG, quality, it) }.toByteArray()

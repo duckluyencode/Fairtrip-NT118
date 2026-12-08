@@ -14,15 +14,19 @@ import kotlinx.serialization.json.put
  * of from a data class (whose nulls the app's Json leaves out).
  */
 object TripPatch {
+    /** The daily window, from minutes after midnight. */
     fun times(dayStartMinute: Int, dayEndMinute: Int): JsonObject = buildJsonObject {
         put("dayStart", hhmm(dayStartMinute))
         put("dayEnd", hhmm(dayEndMinute))
     }
 
+    /** MOTORBIKE, CAR or WALK. */
     fun transport(mode: String): JsonObject = buildJsonObject { put("transport", mode) }
 
+    /** Minimum pause between two places, in minutes. */
     fun gap(minutes: Int): JsonObject = buildJsonObject { put("gapMinutes", minutes) }
 
+    /** The trip's name. */
     fun name(name: String): JsonObject = buildJsonObject { put("name", name) }
 
     /** Null [time] clears the arrival; the place goes with it. */

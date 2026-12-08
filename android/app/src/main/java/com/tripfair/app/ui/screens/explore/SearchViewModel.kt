@@ -17,6 +17,7 @@
     private const val TYPING_PAUSE_MILLIS = 300L
     private const val RECENT_COUNT = 5
 
+    /** What the search screen shows. */
     data class SearchUiState(
         val query: String = "",
         val suggestions: List<SuggestionDto> = emptyList(),
@@ -31,12 +32,6 @@
     class SearchViewModel(private val places: PlacesRepository) : ViewModel() {
         var state by mutableStateOf(SearchUiState())
             private set
-
-        private var targetCity: String? = null
-
-        fun setCity(city: String?) {
-            targetCity = city
-        }
 
         val sessionToken: String = UUID.randomUUID().toString()
 
@@ -57,14 +52,7 @@
             if (value.isBlank()) return
             typing = viewModelScope.launch {
                 delay(TYPING_PAUSE_MILLIS)
-                // Tự động ghép thêm tên thành phố nếu chưa có trong từ khóa
-                val city = targetCity
-                val searchQuery = if (!city.isNullOrBlank() && !value.contains(city, ignoreCase = true)) {
-                    "${value.trim()} $city"
-                } else {
-                    value.trim()
-                }
-                val result = places.suggestions(searchQuery, sessionToken)
+                val result = places.suggestions(value.trim(), sessionToken)
                 if (result is ApiResult.Success) state = state.copy(suggestions = result.value)
             }
         }

@@ -47,11 +47,13 @@ class NeedsViewModel(private val trips: TripsRepository) : ViewModel() {
 
     private var tripId = 0
 
+    /** Remembers the trip and loads its needs. */
     fun start(tripId: Int) {
         this.tripId = tripId
         load()
     }
 
+    /** Fetches the needs; what is on screen stays while it reloads. */
     fun load() {
         viewModelScope.launch {
             loading = needs == null
@@ -62,6 +64,7 @@ class NeedsViewModel(private val trips: TripsRepository) : ViewModel() {
 
     val canAdd: Boolean get() = text.isNotBlank() && !busy
 
+    /** Saves the typed need and clears the form when it succeeds. */
     fun add() {
         if (!canAdd) return
         run {
@@ -74,6 +77,7 @@ class NeedsViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Deletes a need and drops it from the list. */
     fun delete(need: TripNeedDto) = run {
         when (val result = trips.deleteNeed(tripId, need.id)) {
             is ApiResult.Success -> {
@@ -84,6 +88,7 @@ class NeedsViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Shows places matching [need]; tapping the open need again closes it. */
     fun open(need: TripNeedDto) {
         if (openNeedId == need.id) return close()
         openNeedId = need.id
@@ -96,6 +101,7 @@ class NeedsViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Hides the places of the open need. */
     fun close() {
         openNeedId = null
         suggestions = null
@@ -115,6 +121,7 @@ class NeedsViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Hides a suggested place without adding it to the vote. */
     fun skip(place: PlaceSummaryDto) {
         handled = handled + place.id
     }

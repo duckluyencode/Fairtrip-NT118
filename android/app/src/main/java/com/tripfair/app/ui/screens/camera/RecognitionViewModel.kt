@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 /** A photo and what was recognized in it; kept in memory only, photos are not stored. */
 class RecognizedPhoto(val image: ImageBitmap, val result: RecognitionDto)
 
+/** String resource for a failed recognition, chosen by the error code. */
 @StringRes
 fun recognitionErrorMessage(error: ApiError): Int = when (error.code) {
     ApiError.NETWORK -> R.string.error_network
@@ -46,6 +47,7 @@ class RecognitionViewModel(private val recognition: RecognitionRepository) : Vie
 
     private var job: Job? = null
 
+    /** Reads the photo at [uri], shrinks it and sends it for landmark recognition. */
     fun analyze(context: Context, uri: Uri) {
         val appContext = context.applicationContext
         job?.cancel()
@@ -70,11 +72,13 @@ class RecognitionViewModel(private val recognition: RecognitionRepository) : Vie
         error = R.string.recognition_error_no_camera
     }
 
+    /** Stops the running request and clears the result. */
     fun cancel() {
         job?.cancel()
         analyzing = false
     }
 
+    /** Call after opening the result so the event fires once. */
     fun onNavigated() {
         result = null
     }

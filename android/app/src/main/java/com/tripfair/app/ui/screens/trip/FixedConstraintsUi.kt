@@ -1,5 +1,4 @@
 package com.tripfair.app.ui.screens.trip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tripfair.app.R
 import com.tripfair.app.data.trips.CreateTripConstraintRequest
@@ -37,20 +37,24 @@ import com.tripfair.app.data.trips.TripConstraintDto
 import com.tripfair.app.data.trips.UpdateTripConstraintRequest
 import com.tripfair.app.ui.components.LabeledTextField
 
+/** Minutes after midnight as "HH:mm". */
 fun Int.toHhmm(): String {
     val h = this / 60
     val m = this % 60
     return "%02d:%02d".format(h, m)
 }
 
-fun hhmmToMinutes(hhmm: String): Int {
-    val parts = hhmm.split(":")
-    if (parts.size != 2) return 0
-    val h = parts[0].toIntOrNull() ?: 0
-    val m = parts[1].toIntOrNull() ?: 0
+/** "HH:mm" as minutes after midnight, or null when it is not a valid time of day. */
+fun parseHhmm(input: String): Int? {
+    val parts = input.trim().split(":")
+    if (parts.size != 2) return null
+    val h = parts[0].toIntOrNull() ?: return null
+    val m = parts[1].toIntOrNull() ?: return null
+    if (h !in 0..23 || m !in 0..59) return null
     return h * 60 + m
 }
 
+/** The trip's fixed activities ("Hoạt động cố định"), with add, edit and delete for the owner. */
 @Composable
 fun FixedConstraintsSection(
     constraints: List<TripConstraintDto>,
@@ -74,7 +78,7 @@ fun FixedConstraintsSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Lịch cố định trong ngày",
+                text = stringResource(R.string.constraint_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -89,7 +93,7 @@ fun FixedConstraintsSection(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text("Thêm lịch cố định")
+                    Text(stringResource(R.string.constraint_add))
                 }
             }
         }
@@ -101,7 +105,7 @@ fun FixedConstraintsSection(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
             ) {
                 Text(
-                    text = "Chưa có sự kiện cố định nào (ví dụ: giờ hạ cánh, check-in khách sạn, đặt bàn).",
+                    text = stringResource(R.string.constraint_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -146,6 +150,7 @@ fun FixedConstraintsSection(
     }
 }
 
+/** One fixed activity: title, day and time; edit and delete only for the owner. */
 @Composable
 fun ConstraintCard(
     item: TripConstraintDto,
@@ -156,7 +161,7 @@ fun ConstraintCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(
@@ -174,7 +179,7 @@ fun ConstraintCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Ngày ${item.dayIndex} • ${item.startMinute.toHhmm()} - ${item.endMinute.toHhmm()}",
+                    text = stringResource(R.string.constraint_when, item.dayIndex, item.startMinute.toHhmm(), item.endMinute.toHhmm()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -184,7 +189,7 @@ fun ConstraintCard(
                     IconButton(onClick = onEdit) {
                         Icon(
                             painter = painterResource(R.drawable.ic_pencil),
-                            contentDescription = "Sửa",
+                            contentDescription = stringResource(R.string.constraint_edit),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -192,7 +197,7 @@ fun ConstraintCard(
                     IconButton(onClick = onDelete) {
                         Icon(
                             painter = painterResource(R.drawable.ic_x),
-                            contentDescription = "Xóa",
+                            contentDescription = stringResource(R.string.constraint_delete),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp),
                         )
@@ -203,6 +208,7 @@ fun ConstraintCard(
     }
 }
 
+/** Adds a fixed activity, or edits [initial]; checks the day and that the end is after the start. */
 @Composable
 fun ConstraintEditorDialog(
     initial: TripConstraintDto?,
@@ -215,10 +221,15 @@ fun ConstraintEditorDialog(
     var startTimeStr by remember { mutableStateOf(initial?.startMinute?.toHhmm() ?: "09:00") }
     var endTimeStr by remember { mutableStateOf(initial?.endMinute?.toHhmm() ?: "10:00") }
     var errorText by remember { mutableStateOf<String?>(null) }
+    // Resolved here because the button's onClick is not a composable.
+    val nameError = stringResource(R.string.constraint_error_name)
+    val dayError = stringResource(R.string.constraint_error_day, totalDays)
+    val formatError = stringResource(R.string.time_error_format)
+    val orderError = stringResource(R.string.time_error_order)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Thêm sự kiện cố định" else "Sửa sự kiện cố định") },
+        title = { Text(stringResource(if (initial == null) R.string.constraint_add_title else R.string.constraint_edit_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -229,14 +240,14 @@ fun ConstraintEditorDialog(
                 LabeledTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = "Tên sự kiện (VD: Check-in KS)",
+                    label = stringResource(R.string.constraint_name_label),
                     leadingIcon = R.drawable.ic_file_text,
-                    placeholder = "Nhập tên sự kiện",
+                    placeholder = stringResource(R.string.constraint_name_placeholder),
                 )
                 LabeledTextField(
                     value = dayIndexStr,
                     onValueChange = { dayIndexStr = it },
-                    label = "Ngày thứ mấy (1 đến $totalDays)",
+                    label = stringResource(R.string.constraint_day_label, totalDays),
                     leadingIcon = R.drawable.ic_calendar,
                     placeholder = "1",
                 )
@@ -248,7 +259,7 @@ fun ConstraintEditorDialog(
                         LabeledTextField(
                             value = startTimeStr,
                             onValueChange = { startTimeStr = it },
-                            label = "Bắt đầu (HH:mm)",
+                            label = stringResource(R.string.constraint_start_label),
                             leadingIcon = R.drawable.ic_clock,
                             placeholder = "09:00",
                         )
@@ -257,7 +268,7 @@ fun ConstraintEditorDialog(
                         LabeledTextField(
                             value = endTimeStr,
                             onValueChange = { endTimeStr = it },
-                            label = "Kết thúc (HH:mm)",
+                            label = stringResource(R.string.constraint_end_label),
                             leadingIcon = R.drawable.ic_clock,
                             placeholder = "10:00",
                         )
@@ -276,36 +287,41 @@ fun ConstraintEditorDialog(
             TextButton(
                 onClick = {
                     val day = dayIndexStr.toIntOrNull()
-                    val start = hhmmToMinutes(startTimeStr)
-                    val end = hhmmToMinutes(endTimeStr)
+                    val start = parseHhmm(startTimeStr)
+                    val end = parseHhmm(endTimeStr)
 
                     if (title.isBlank()) {
-                        errorText = "Vui lòng nhập tên sự kiện"
+                        errorText = nameError
                         return@TextButton
                     }
                     if (day == null || day < 1 || day > totalDays) {
-                        errorText = "Ngày không hợp lệ (1 - $totalDays)"
+                        errorText = dayError
+                        return@TextButton
+                    }
+                    if (start == null || end == null) {
+                        errorText = formatError
                         return@TextButton
                     }
                     if (end <= start) {
-                        errorText = "Giờ kết thúc phải sau giờ bắt đầu"
+                        errorText = orderError
                         return@TextButton
                     }
 
                     onConfirm(title.trim(), day, start, end)
                 },
             ) {
-                Text("Lưu")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Hủy")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
-
 }
+
+/** The daily start and end times; the owner can tap to change them. */
 @Composable
 fun DailyTimeWindowCard(
     dayStart: String,
@@ -339,7 +355,7 @@ fun DailyTimeWindowCard(
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    text = "Khung giờ ngày: $dayStart - $dayEnd",
+                    text = stringResource(R.string.day_window_text, dayStart, dayEnd),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -347,7 +363,7 @@ fun DailyTimeWindowCard(
 
             if (isOwner) {
                 TextButton(onClick = { showDialog = true }) {
-                    Text("Sửa")
+                    Text(stringResource(R.string.constraint_edit))
                 }
             }
         }
@@ -366,6 +382,7 @@ fun DailyTimeWindowCard(
     }
 }
 
+/** Edits the daily start and end times as "HH:mm". */
 @Composable
 fun TripTimesEditorDialog(
     initialStart: String,
@@ -376,32 +393,25 @@ fun TripTimesEditorDialog(
     var startText by remember { mutableStateOf(initialStart) }
     var endText by remember { mutableStateOf(initialEnd) }
     var errorText by remember { mutableStateOf<String?>(null) }
-
-    fun parseHhmm(input: String): Int? {
-        val parts = input.trim().split(":")
-        if (parts.size != 2) return null
-        val h = parts[0].toIntOrNull() ?: return null
-        val m = parts[1].toIntOrNull() ?: return null
-        if (h !in 0..23 || m !in 0..59) return null
-        return h * 60 + m
-    }
+    val formatError = stringResource(R.string.time_error_format)
+    val orderError = stringResource(R.string.time_error_order)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Chỉnh sửa khung giờ ngày") },
+        title = { Text(stringResource(R.string.day_window_edit_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = startText,
                     onValueChange = { startText = it; errorText = null },
-                    label = { Text("Giờ bắt đầu (HH:mm)") },
+                    label = { Text(stringResource(R.string.day_window_start_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = endText,
                     onValueChange = { endText = it; errorText = null },
-                    label = { Text("Giờ kết thúc (HH:mm)") },
+                    label = { Text(stringResource(R.string.day_window_end_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -421,19 +431,19 @@ fun TripTimesEditorDialog(
                     val endMin = parseHhmm(endText)
                     when {
                         startMin == null || endMin == null ->
-                            errorText = "Vui lòng nhập đúng định dạng HH:mm (VD: 08:00)"
+                            errorText = formatError
                         endMin <= startMin ->
-                            errorText = "Giờ kết thúc phải lớn hơn giờ bắt đầu"
+                            errorText = orderError
                         else -> onConfirm(startMin, endMin)
                     }
                 },
             ) {
-                Text("Lưu")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Hủy")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )

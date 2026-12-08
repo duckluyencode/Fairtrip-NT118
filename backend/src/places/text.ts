@@ -11,18 +11,3 @@ export function normalizeText(input: string): string {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }
-
-/** Text stored in places.search_text. */
-export function searchTextOf(place: {
-  name: string;
-  area?: string | null;
-  city?: string | null;
-}): string {
-  return normalizeText(
-    [place.name, place.area, place.city].filter(Boolean).join(' '),
-  );
-}
-
-export function words(normalized: string): string[] {
-  return normalized.split(' ').filter(Boolean);
-}

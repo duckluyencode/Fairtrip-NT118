@@ -1,4 +1,4 @@
-import { catalogPrice, googlePrice, isEstimate, ownPrice } from './pricing.js';
+import { googlePrice, isEstimate, ownPrice } from './pricing.js';
 
 const noPrice = {
   priceMin: null,
@@ -6,52 +6,6 @@ const noPrice = {
   priceSource: null,
   priceProvider: null,
 };
-
-const baNaHills = {
-  id: 1,
-  name: 'Bà Nà Hills',
-  priceMin: 900000,
-  priceMax: 900000,
-  priceSource: 'PARTNER_API' as const,
-  priceProvider: 'Klook',
-};
-
-describe('catalogPrice', () => {
-  it('uses the place’s own price', () => {
-    expect(
-      catalogPrice(
-        {
-          priceMin: 40000,
-          priceMax: 60000,
-          priceSource: 'GOOGLE_API',
-          priceProvider: 'Google',
-        },
-        null,
-      ),
-    ).toEqual({
-      min: 40000,
-      max: 60000,
-      currency: 'VND',
-      source: 'GOOGLE_API',
-      provider: 'Google',
-      isEstimate: true,
-      includedIn: null,
-    });
-  });
-
-  it('falls back to the ticket of the area the place is in', () => {
-    expect(catalogPrice(noPrice, baNaHills)).toMatchObject({
-      min: 900000,
-      isEstimate: false,
-      includedIn: { id: 1, name: 'Bà Nà Hills' },
-    });
-  });
-
-  it('has no price when neither the place nor its area has one', () => {
-    expect(catalogPrice(noPrice, null)).toBeNull();
-    expect(catalogPrice(noPrice, { ...baNaHills, ...noPrice })).toBeNull();
-  });
-});
 
 describe('googlePrice', () => {
   const restaurant = {

@@ -53,7 +53,6 @@ function plannerPlace(
   place: TripPlace & { location: LatLng },
   trip: LoadedTrip,
   days: number,
-  inPlan: Set<number>,
   votes: number[],
   meals: boolean,
 ): PlannerPlace {
@@ -64,10 +63,8 @@ function plannerPlace(
     visitMinutes: place.visitMinutes,
     // The top of the price range, so that nobody's budget can be overrun.
     cost: place.price.max,
-    coveredBy:
-      place.parentId !== null && inPlan.has(place.parentId)
-        ? place.parentId
-        : null,
+    // Google places carry no link to a ticketed area that would cover them.
+    coveredBy: null,
     interests: place.interests,
     rating: place.rating,
     ...hoursForTrip(place.weeklyHours, trip.startDate, days),
@@ -162,7 +159,6 @@ export class PlanningService {
         'No place could be found to plan this trip from',
       );
     }
-    const inPlan = new Set(located.map((p) => p.id));
     // A must-visit place counts as wanted by everyone.
     const votesFor = (placeId: number) => {
       const option = options.find((o) => o.placeId === placeId);
@@ -174,7 +170,7 @@ export class PlanningService {
         : option.votes.filter((v) => v.value > 0).map((v) => v.memberId);
     };
     const places = located.map((p) =>
-      plannerPlace(p, trip, days, inPlan, votesFor(p.id), true),
+      plannerPlace(p, trip, days, votesFor(p.id), true),
     );
     const rawConstraints = await this.prisma.tripConstraint.findMany({
       where: { tripId },
@@ -296,11 +292,10 @@ export class PlanningService {
     const { shares, base } = await this.lodgingFor(trip, {
       allowOverBudget: true,
     });
-    const inPlan = new Set(ids);
     const places = new Map(
       [...located.values()].map((p) => [
         p.id,
-        plannerPlace(p, trip, days, inPlan, [], false),
+        plannerPlace(p, trip, days, [], false),
       ]),
     );
     const settings: DaySettings = {
@@ -463,18 +458,6 @@ export class PlanningService {
           draft.costByMember.set(memberId, draft.place.price.max);
         else draft.costByMember.delete(memberId);
         changedMembers.add(memberId);
-      }
-      for (const draft of drafts) {
-        const parentId = draft.place.parentId;
-        const parent =
-          parentId === null ? undefined : draftByPlace.get(parentId);
-        for (const memberId of draft.costByMember.keys()) {
-          if (!changedMembers.has(memberId)) continue;
-          draft.costByMember.set(
-            memberId,
-            parent?.costByMember.has(memberId) ? 0 : draft.place.price.max,
-          );
-        }
       }
       await this.access.resetPlan(tx, trip.id);
       for (const draft of drafts) {

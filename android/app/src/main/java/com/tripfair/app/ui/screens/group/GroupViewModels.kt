@@ -34,6 +34,7 @@ class TripDetailViewModel(private val trips: TripsRepository) : ViewModel() {
 
     private var tripId = 0
 
+    /** Each time the screen shows: members may have joined or changed their part meanwhile. */
     fun start(tripId: Int) {
         this.tripId = tripId
         load()
@@ -53,6 +54,7 @@ class TripDetailViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Fetches the trip; what is on screen stays while it reloads. */
     fun load() {
         viewModelScope.launch {
             loading = trip == null
@@ -124,16 +126,19 @@ class EditBudgetViewModel(private val trips: TripsRepository) : ViewModel() {
         inviteCode = code
     }
 
+    /** Updates the budget digits. */
     fun onBudgetChange(digits: String) {
         budget = digits
         error = null
     }
 
+    /** Adds or removes one interest. */
     fun toggle(interest: String) {
         interests = if (interest in interests) interests - interest else interests + interest
         error = null
     }
 
+    /** Joins with the invite code, or saves your budget and interests for the trip. */
     fun save() {
         if (saving || loading) return
         val amount = budget.toLongOrNull() ?: 0L
@@ -157,6 +162,7 @@ class EditBudgetViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Call after navigating so the event fires once. */
     fun onNavigated() {
         savedTripId = null
     }

@@ -81,7 +81,7 @@ class EnvironmentVariables {
   @IsNotEmpty()
   SMTP_PASSWORD?: string;
 
-  /** Optional: without it, search uses the TripFair catalog only. */
+  /** Optional: without it, place routes answer GOOGLE_PLACES_UNAVAILABLE. */
   @IsOptional()
   @IsString()
   GOOGLE_MAPS_API_KEY?: string;

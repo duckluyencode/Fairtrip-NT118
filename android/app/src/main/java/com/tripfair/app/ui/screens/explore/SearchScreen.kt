@@ -53,9 +53,8 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.SectionHeader
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
+/** Connects [SearchViewModel] to the search screen. */
 @Composable
 fun SearchRoute(
     city: String? = null,
@@ -84,6 +83,7 @@ fun SearchRoute(
     )
 }
 
+/** Search box with autocomplete suggestions and recent searches. */
 @Composable
 fun SearchScreen(
     state: SearchUiState,
@@ -285,24 +285,5 @@ private fun SuggestionRow(title: String, subtitle: String, onClick: () -> Unit) 
             )
         }
         HorizontalDivider(thickness = 1.dp, color = colors.outline)
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SearchScreenPreview() {
-    TripFairTheme {
-        SearchScreen(
-            state = SearchUiState(
-                query = "cầu",
-                suggestions = listOf(SuggestionDto(1, "Cầu Vàng", "Hòa Vang, Đà Nẵng"), SuggestionDto(2, "Cầu Rồng", "Hải Châu, Đà Nẵng")),
-                recent = listOf("Bãi biển Mỹ Khê"),
-            ),
-            onQueryChange = {},
-            onBack = {},
-            onSearch = {},
-            onSuggestion = {},
-            onHistory = {},
-        )
     }
 }

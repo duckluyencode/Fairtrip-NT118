@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -79,9 +78,9 @@ fun PlacesMap(
     onPinClick: ((MapPin) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Previews cannot run Google Play services, and without a key the SDK draws nothing at
-    // all (not even markers): a box stands in for the map, saying why when the key is missing.
-    if (LocalInspectionMode.current || !BuildConfig.HAS_MAPS_KEY) {
+    // Without a key the SDK draws nothing at all (not even markers), so a box stands in
+    // for the map and says why, unless the caller has its own fallback.
+    if (!BuildConfig.HAS_MAPS_KEY) {
         if (fallback != null) {
             fallback()
             return
@@ -92,15 +91,13 @@ fun PlacesMap(
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
             Icon(painter = painterResource(R.drawable.ic_map_pin), contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
-            if (!BuildConfig.HAS_MAPS_KEY) {
-                Text(
-                    text = stringResource(R.string.map_no_key),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
+            Text(
+                text = stringResource(R.string.map_no_key),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
         }
         return
     }

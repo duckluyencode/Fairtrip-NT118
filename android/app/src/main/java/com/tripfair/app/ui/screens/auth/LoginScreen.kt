@@ -30,8 +30,6 @@ import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TextWithLink
 import com.tripfair.app.ui.components.TripFairCheckbox
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Connects [LoginScreen] to its [LoginViewModel]; [onLoggedIn] runs once the account is signed in. */
 @Composable
@@ -56,6 +54,7 @@ fun LoginRoute(
     )
 }
 
+/** Sign-in form: contact, password, remember me, and links to register and reset the password. */
 @Composable
 fun LoginScreen(
     state: LoginUiState,
@@ -150,21 +149,5 @@ fun LoginScreen(
                 )
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun LoginScreenPreview() {
-    TripFairTheme {
-        LoginScreen(
-            state = LoginUiState(),
-            onContactChange = {},
-            onPasswordChange = {},
-            onRememberMeChange = {},
-            onLogin = {},
-            onRegister = {},
-            onForgotPassword = {},
-        )
     }
 }

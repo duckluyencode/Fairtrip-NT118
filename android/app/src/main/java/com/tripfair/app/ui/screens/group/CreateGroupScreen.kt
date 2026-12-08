@@ -47,10 +47,9 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.screens.trip.tripDateRange
 import com.tripfair.app.ui.screens.trip.tripLength
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.time.LocalDate
 
+/** Connects [CreateGroupViewModel] to the "Đặt tên nhóm" screen. */
 @Composable
 fun CreateGroupRoute(
     draft: TripDraft,
@@ -208,24 +207,5 @@ fun CreateGroupScreen(
             }
             GroupHint(text = stringResource(R.string.create_group_hint_new))
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CreateGroupScreenPreview() {
-    TripFairTheme {
-        CreateGroupScreen(
-            draft = TripDraft("Đà Nẵng", "2026-12-12", "2026-12-14", days = 3, budget = 2_500_000, hotel = true),
-            ownerName = "Duy Đức",
-            name = "Nhóm Đà Nẵng",
-            onNameChange = {},
-            nameError = null,
-            error = null,
-            loading = false,
-            onBack = {},
-            onInvite = {},
-            onContinue = {},
-        )
     }
 }

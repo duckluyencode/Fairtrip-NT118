@@ -28,12 +28,9 @@ import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.ProgressBar
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleTripPlan
-import com.tripfair.app.ui.sample.SampleVote
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
+/** Connects [VotesViewModel] to the vote list screen. */
 @Composable
 fun VoteListRoute(
     tripId: Int,
@@ -126,13 +123,5 @@ fun VoteListScreen(
                 }
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun VoteListScreenPreview() {
-    TripFairTheme {
-        VoteListScreen(trip = SampleTripPlan.trip, votes = SampleVote.votes, error = null, onBack = {}, onBallot = {}, onFinish = {})
     }
 }

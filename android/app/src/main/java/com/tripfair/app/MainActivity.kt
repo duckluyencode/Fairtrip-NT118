@@ -10,6 +10,7 @@ import com.tripfair.app.navigation.TripFairNavDisplay
 import com.tripfair.app.ui.theme.TripFairTheme
 import java.util.Locale
 
+/** The app's only activity: hosts the Compose navigation. */
 class MainActivity : ComponentActivity() {
     /**
      * The app is in Vietnamese whatever the phone's language is, so system-provided texts

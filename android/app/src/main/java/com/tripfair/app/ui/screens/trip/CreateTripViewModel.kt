@@ -19,6 +19,7 @@ const val MAX_TRIP_DAYS = 15
 
 private val HHMM = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
 
+/** What the "Tạo chuyến đi" form holds. */
 data class CreateTripUiState(
     val group: Boolean = true,
     val city: String = "",
@@ -34,6 +35,8 @@ data class CreateTripUiState(
     val departureTime: String = "",
     /** AIRPORT, STATION or OTHER. */
     val departureHub: String = "AIRPORT",
+    /** Interest codes picked under "Sở thích du lịch"; none is fine. */
+    val interests: Set<String> = emptySet(),
     @param:StringRes val cityError: Int? = null,
     @param:StringRes val timeError: Int? = null,
     @param:StringRes val datesError: Int? = null,
@@ -53,6 +56,7 @@ sealed interface CreateTripNext {
     data class Plan(val tripId: Int) : CreateTripNext
 }
 
+/** "Tạo chuyến đi": checks the form, then names the group or creates a solo trip. */
 class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
     var state by mutableStateOf(CreateTripUiState())
         private set
@@ -61,46 +65,63 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
     var next by mutableStateOf<CreateTripNext?>(null)
         private set
 
+    /** Switches between a solo and a group trip. */
     fun onGroupChange(group: Boolean) {
         state = state.copy(group = group, error = null)
     }
 
+    /** Updates the destination city. */
     fun onCityChange(city: String) {
         state = state.copy(city = city, cityError = null, error = null)
     }
 
+    /** Sets the first and last day of the trip. */
     fun onDatesChange(start: LocalDate, end: LocalDate) {
         state = state.copy(startDate = start, endDate = end, datesError = null, error = null)
     }
 
+    /** Updates the budget digits. */
     fun onBudgetChange(digits: String) {
         state = state.copy(budget = digits, error = null)
     }
 
+    /** True to get hotel suggestions, false for "Tự lo chỗ ở". */
     fun onLodgingChange(suggest: Boolean) {
         state = state.copy(suggestLodging = suggest)
     }
 
+    /** Sets the transport mode (MOTORBIKE, CAR or WALK). */
     fun onTransportChange(transport: String) {
         state = state.copy(transport = transport)
     }
 
+    /** Updates the arrival time on the first day (HH:mm as typed). */
     fun onArrivalChange(time: String) {
         state = state.copy(arrivalTime = time, timeError = null)
     }
 
+    /** Updates the departure time on the last day (HH:mm as typed). */
     fun onDepartureChange(time: String) {
         state = state.copy(departureTime = time, timeError = null)
     }
 
+    /** Sets where the user leaves from (AIRPORT, STATION or OTHER). */
     fun onDepartureHubChange(hub: String) {
         state = state.copy(departureHub = hub)
     }
 
+    /** Adds or removes one interest. */
+    fun toggleInterest(code: String) {
+        val interests = state.interests
+        state = state.copy(interests = if (code in interests) interests - code else interests + code)
+    }
+
+    /** Call after navigating so the event fires once. */
     fun onNavigated() {
         next = null
     }
 
+    /** Validates the form. A group trip goes on to naming the group; a solo trip is created now. */
     fun submit() {
         if (state.loading) return
         val draft = validDraft() ?: return
@@ -155,6 +176,7 @@ class CreateTripViewModel(private val trips: TripsRepository) : ViewModel() {
             arrivalTime = arrival.ifEmpty { null },
             departureTime = departure.ifEmpty { null },
             departureHub = state.departureHub,
+            interests = state.interests.toList(),
         )
     }
 }

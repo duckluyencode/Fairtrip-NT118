@@ -49,8 +49,6 @@ export class PriceResponse {
   provider: string;
   /** Show "~" before the price when true. */
   isEstimate: boolean;
-  /** The ticketed area whose ticket covers this place. */
-  includedIn: { id: number; name: string } | null;
 }
 
 export class PlaceDetail extends PlaceSummary {
@@ -60,6 +58,29 @@ export class PlaceDetail extends PlaceSummary {
   price: PriceResponse;
   /** Link to the place on Google Maps, required when showing Google data. */
   mapsUri: string | null;
+}
+
+/** One Google review, credited to its author as Google's terms require. */
+export class PlaceReview {
+  authorName: string;
+  /** The author's Google Maps profile, to link the name. */
+  authorUri: string | null;
+  authorPhotoUri: string | null;
+  /** 1–5 stars. */
+  rating: number | null;
+  text: string | null;
+  /** e.g. "2 tuần trước", worded by Google. */
+  relativeTime: string | null;
+  publishTime: string | null;
+}
+
+/** Up to five reviews Google picks as most relevant, with the overall rating. */
+export class PlaceReviews {
+  rating: number | null;
+  ratingCount: number | null;
+  items: PlaceReview[];
+  /** Always "Google Maps": reviews come only from Google. */
+  attribution: string;
 }
 
 export class PlacePage {

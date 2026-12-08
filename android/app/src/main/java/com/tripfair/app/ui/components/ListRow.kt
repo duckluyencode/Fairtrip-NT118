@@ -56,6 +56,7 @@ fun ListCard(
     )
 }
 
+/** Thin line between the rows of a [ListCard]. */
 @Composable
 fun ListDivider() {
     HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
@@ -106,6 +107,7 @@ fun ListRow(
     }
 }
 
+/** The ">" at the end of a row that opens another screen. */
 @Composable
 fun Chevron(tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Icon(

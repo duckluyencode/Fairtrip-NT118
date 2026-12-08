@@ -5,16 +5,13 @@ import com.tripfair.app.data.network.ApiClient
 import com.tripfair.app.data.network.ApiResult
 import com.tripfair.app.data.network.apiCall
 
-/**
- * Where the next page of results starts. The sample catalog pages by number; Google
- * results page with a token. Callers only pass back what they got.
- */
+/** Where the next page of results starts: Google's page token. Callers pass back what they got. */
 sealed interface PageCursor {
-    data class Number(val page: Int) : PageCursor
-
+    /** Google's nextPageToken, valid only with the search that produced it. */
     data class Token(val token: String) : PageCursor
 }
 
+/** One page of places and where the next one starts (null on the last page). */
 data class PlacePage(val items: List<PlaceSummaryDto>, val next: PageCursor?)
 
 /** Places, search history and favorites on the TripFair backend. */
@@ -28,14 +25,25 @@ interface PlacesRepository {
     /** Pass the same [sessionToken] until a place is opened, then pass it to [detail]. */
     suspend fun suggestions(text: String, sessionToken: String?): ApiResult<List<SuggestionDto>>
 
+    /**
+     * One place with its price; [sessionToken] closes the Autocomplete session that found it, and
+     * [searchQuery] (the text typed before picking it) is saved to the search history.
+     */
     suspend fun detail(id: Int, sessionToken: String? = null, searchQuery: String? = null): ApiResult<PlaceDetailDto>
 
+    /** Google reviews of a stored place (empty for a place that is not from Google). */
+    suspend fun reviews(id: Int): ApiResult<PlaceReviewsDto>
+
+    /** The latest 50 searches. */
     suspend fun history(): ApiResult<List<HistoryEntryDto>>
 
+    /** Deletes one saved search. */
     suspend fun deleteHistoryEntry(id: Int): ApiResult<Unit>
 
+    /** Deletes every saved search. */
     suspend fun clearHistory(): ApiResult<Unit>
 
+    /** Saved places, optionally of one [category]. */
     suspend fun favorites(category: String? = null): ApiResult<List<PlaceSummaryDto>>
 
     /** Saving twice or removing twice is fine (the backend ignores repeats). */
@@ -60,7 +68,6 @@ class RemotePlacesRepository(
                 category = category,
                 lat = near?.lat,
                 lng = near?.lng,
-                page = (cursor as? PageCursor.Number)?.page,
                 pageToken = (cursor as? PageCursor.Token)?.token,
             )
         }
@@ -70,11 +77,7 @@ class RemotePlacesRepository(
         }
     }
 
-    private fun nextCursor(page: PlacePageDto): PageCursor? = when {
-        page.nextPageToken != null -> PageCursor.Token(page.nextPageToken)
-        page.total != null && page.page * page.limit < page.total -> PageCursor.Number(page.page + 1)
-        else -> null
-    }
+    private fun nextCursor(page: PlacePageDto): PageCursor? = page.nextPageToken?.let(PageCursor::Token)
 
     override suspend fun suggestions(text: String, sessionToken: String?) =
         apiCall(json) {
@@ -96,6 +99,8 @@ class RemotePlacesRepository(
         }
         return result
     }
+
+    override suspend fun reviews(id: Int) = apiCall(json) { api.reviews(id) }
 
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> =
         when (val result = apiCall(json) { api.history(limit = 50) }) {

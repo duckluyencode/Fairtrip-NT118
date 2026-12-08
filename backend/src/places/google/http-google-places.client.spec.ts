@@ -4,6 +4,7 @@ import {
   HttpGooglePlacesClient,
   todayHours,
   toGooglePlace,
+  toGoogleReviews,
 } from './http-google-places.client.js';
 
 // Wednesday 2026-11-04 10:00 in Vietnam (03:00 UTC).
@@ -266,6 +267,46 @@ describe('HttpGooglePlacesClient', () => {
     await expect(google.getPlace('gone')).resolves.toBeNull();
     await expect(google.getPlace('x')).rejects.toMatchObject({
       code: 'GOOGLE_PLACES_UNAVAILABLE',
+    });
+  });
+});
+
+describe('toGoogleReviews', () => {
+  it('keeps credited reviews and falls back to the original text', () => {
+    expect(
+      toGoogleReviews({
+        rating: 4.5,
+        userRatingCount: 12,
+        reviews: [
+          {
+            rating: 4,
+            originalText: { text: 'Great' },
+            relativePublishTimeDescription: 'a week ago',
+            publishTime: '2026-11-01T00:00:00Z',
+            authorAttribution: { displayName: 'An', uri: 'u', photoUri: 'p' },
+          },
+          { rating: 1, text: { text: 'no author' } },
+        ],
+      }),
+    ).toEqual({
+      rating: 4.5,
+      ratingCount: 12,
+      reviews: [
+        {
+          authorName: 'An',
+          authorUri: 'u',
+          authorPhotoUri: 'p',
+          rating: 4,
+          text: 'Great',
+          relativeTime: 'a week ago',
+          publishTime: '2026-11-01T00:00:00Z',
+        },
+      ],
+    });
+    expect(toGoogleReviews({})).toEqual({
+      rating: null,
+      ratingCount: null,
+      reviews: [],
     });
   });
 });

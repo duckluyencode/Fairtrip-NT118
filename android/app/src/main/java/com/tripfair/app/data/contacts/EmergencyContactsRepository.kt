@@ -19,10 +19,13 @@ interface EmergencyContactsRepository {
     /** After sign-in and at app start: the copy first, then the server's list. */
     suspend fun sync(): ApiResult<Unit>
 
+    /** Loads the list from the server and updates the copy on the phone. */
     suspend fun refresh(): ApiResult<Unit>
 
+    /** Adds a contact. */
     suspend fun add(input: ContactInput): ApiResult<EmergencyContact>
 
+    /** Saves an edited contact. */
     suspend fun update(id: Int, input: ContactInput): ApiResult<EmergencyContact>
 
     /**
@@ -31,12 +34,14 @@ interface EmergencyContactsRepository {
      */
     suspend fun setReceivers(receivesSos: Map<Int, Boolean>): ApiResult<Unit>
 
+    /** Removes a contact. */
     suspend fun delete(id: Int): ApiResult<Unit>
 
     /** On sign-out: the next account on this phone must not see these contacts. */
     suspend fun clearLocal()
 }
 
+/** [EmergencyContactsRepository] backed by the server and a [ContactsCache] copy. */
 class RemoteEmergencyContactsRepository(
     private val api: EmergencyContactsApi,
     private val cache: ContactsCache,

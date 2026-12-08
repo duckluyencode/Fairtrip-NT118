@@ -56,21 +56,17 @@ import com.tripfair.app.ui.components.MainTabBar
 import com.tripfair.app.ui.components.PlaceCard
 import com.tripfair.app.ui.components.SectionHeader
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleData
 import com.tripfair.app.data.places.HistoryEntryDto
 import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.ui.screens.explore.searchedAtLabel
-import java.time.Instant
 import com.tripfair.app.data.trips.TripSummaryDto
 import com.tripfair.app.ui.screens.trip.title
 import com.tripfair.app.ui.screens.trip.tripDatesLine
 import com.tripfair.app.ui.screens.explore.categoryLabel
 import com.tripfair.app.ui.screens.explore.ratingText
-import com.tripfair.app.ui.sample.SampleTrip
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import com.tripfair.app.ui.theme.extendedColors
 
+/** Home tab: search box, SOS and camera shortcuts, upcoming trip, suggested places and recent searches. */
 @Composable
 fun HomeScreen(
     userName: String,
@@ -537,31 +533,6 @@ private fun UpcomingTripCard(trip: TripSummaryDto, onClick: () -> Unit) {
             contentDescription = null,
             modifier = Modifier.size(18.dp),
             tint = colors.onPrimaryContainer,
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun HomeScreenPreview() {
-    TripFairTheme {
-        HomeScreen(
-            userName = SampleData.USER_NAME,
-            suggestions = emptyList(),
-            upcomingTrip = SampleTrip.summaries.first(),
-            recentSearches = listOf(
-                HistoryEntryDto(1, "Cầu Vàng", null, Instant.now().toString()),
-                HistoryEntryDto(2, "Mì Quảng", "FOOD", Instant.now().minusSeconds(86_400).toString()),
-            ),
-            onSearch = {},
-            onRecentSearch = {},
-            onSos = {},
-            onCamera = {},
-            onTrip = {},
-            onSeeAllSuggestions = {},
-            onPlace = {},
-            onHistory = {},
-            onTabSelect = {},
         )
     }
 }

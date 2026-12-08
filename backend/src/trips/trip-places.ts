@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { addDays } from '../common/time.js';
-import type { Prisma } from '../generated/prisma/client.js';
 import type {
   Interest,
   PlaceCategory,
@@ -8,7 +7,6 @@ import type {
 } from '../generated/prisma/enums.js';
 import type { LatLng } from '../places/geo.js';
 import {
-  DEFAULT_VISIT_MINUTES,
   googleCategories,
   googleInterests,
   isMealPlace,
@@ -16,21 +14,20 @@ import {
 } from '../places/google/google-categories.js';
 import {
   GooglePlacesClient,
+  googlePlacesUnavailable,
   type DayHours,
   type GooglePlace,
 } from '../places/google/google-places.client.js';
 import { PlacesService } from '../places/places.service.js';
 import {
-  catalogPrice,
   googlePrice,
   ownPrice,
   type OwnPrice,
   type PriceInfo,
 } from '../places/pricing.js';
-import { normalizeText } from '../places/text.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-/** A stored place with everything trips need, whether it is from the catalog or Google. */
+/** A stored Google place with everything trips need, read live from Google. */
 export interface TripPlace {
   id: number;
   source: PlaceSource;
@@ -45,8 +42,6 @@ export interface TripPlace {
   interests: Interest[];
   /** Restaurants: planned at lunch or dinner time only. */
   meal: boolean;
-  /** Catalog places inside a ticketed area (Cầu Vàng in Bà Nà Hills). */
-  parentId: number | null;
   /** Hours for each weekday, 0 = Sunday; null when unknown (treated as always open). */
   weeklyHours: (DayHours | null)[] | null;
   types: string[];
@@ -55,20 +50,17 @@ export interface TripPlace {
 }
 
 const GOOGLE_ATTRIBUTION = 'Google Maps';
-// Two Text Search calls per planning: sights and places to eat. Results are read with
-// prices and opening hours (PLANNING field mask), so no detail call per place is needed.
-const SIGHTS_QUERY = 'điểm tham quan nổi tiếng';
-const FOOD_QUERY = 'quán ăn ngon nổi tiếng';
-const SIGHTS_COUNT = 20;
-const FOOD_COUNT = 10;
+// Four Text Search calls per planning, up to 40 places: sights, restaurants (enough for
+// two meals a day over a week), cafés and places young people go out to. Results are read
+// with prices and opening hours (PLANNING field mask), so no detail call per place is needed.
+const DISCOVER_SEARCHES: { query: string; count: number; type?: string }[] = [
+  { query: 'điểm tham quan nổi tiếng', count: 15 },
+  { query: 'quán ăn ngon nổi tiếng', count: 15, type: 'restaurant' },
+  { query: 'quán cà phê đẹp', count: 5 },
+  { query: 'khu vui chơi giải trí giới trẻ', count: 5 },
+];
 // Hotels and the like are planned as lodging, not as places to visit.
 const NOT_A_SIGHT = new Set(['lodging', 'hotel', 'motel', 'hostel']);
-
-const catalogInclude = {
-  categories: true,
-  interests: true,
-  parent: true,
-} satisfies Prisma.PlaceInclude;
 
 /** Opening hours the planner understands, for a trip starting on `startDate`. */
 export function hoursForTrip(
@@ -138,55 +130,14 @@ export function fromGoogle(
     price: (stored && ownPrice(stored)) ?? googlePrice(place, category),
     interests: googleInterests(place.types),
     meal: isMealPlace(place.types),
-    parentId: null,
     weeklyHours: place.weeklyHours,
     types: place.types,
     attribution: GOOGLE_ATTRIBUTION,
   };
 }
 
-type CatalogTripRow = Prisma.PlaceGetPayload<{
-  include: typeof catalogInclude;
-}>;
-
-function fromCatalog(row: CatalogTripRow): TripPlace {
-  const price = catalogPrice(row, row.parent);
-  if (!price) {
-    // The seed script refuses such data, so this is a bug, not a user error.
-    throw new Error(`Catalog place ${row.id} has no price`);
-  }
-  const category = row.category ?? 'FUN';
-  const hours: DayHours =
-    row.openMinute === null || row.closeMinute === null
-      ? { allDay: true }
-      : { allDay: false, open: row.openMinute, close: row.closeMinute };
-  return {
-    id: row.id,
-    source: 'CATALOG',
-    name: row.name ?? '',
-    area: row.area,
-    category,
-    imageUrl: row.imageUrl,
-    location:
-      row.lat !== null && row.lng !== null
-        ? { lat: row.lat, lng: row.lng }
-        : null,
-    rating: row.rating,
-    visitMinutes: row.visitMinutes ?? DEFAULT_VISIT_MINUTES[category],
-    price,
-    interests: row.interests.map((i) => i.interest),
-    // Catalog food places are restaurants and markets: both make a meal.
-    meal: category === 'FOOD',
-    parentId: row.parentId,
-    weeklyHours: Array.from({ length: 7 }, () => hours),
-    types: [],
-    attribution: null,
-  };
-}
-
 /**
- * Reads places for trips. Catalog places come from the database; Google places are
- * stored as a place ID only, so their name, location, price and hours are fetched live
+ * Reads places for trips. Places are stored as a Google place ID only, so their name, location, price and hours are fetched live
  * every time (Google Maps terms), and a place Google cannot return is left out.
  */
 @Injectable()
@@ -211,13 +162,9 @@ export class TripPlacesService {
     const unique = [...new Set(ids)];
     const rows = await this.prisma.place.findMany({
       where: { id: { in: unique } },
-      include: catalogInclude,
     });
     const resolved = await Promise.all(
       rows.map(async (row): Promise<TripPlace | null> => {
-        if (row.source === 'CATALOG') {
-          return fromCatalog(row);
-        }
         if (!row.googlePlaceId || !this.google.enabled) {
           return null;
         }
@@ -241,31 +188,30 @@ export class TripPlacesService {
   }
 
   /**
-   * Places to plan a trip from when nobody picked any: popular sights and places to eat
-   * in the city from Google, or the city's sample catalog in development.
+   * Places to plan a trip from when nobody picked any: popular sights, places to eat,
+   * cafés and places to go out in the city from Google.
    */
   async discover(city: string): Promise<TripPlace[]> {
     if (!this.google.enabled) {
-      return this.catalogOf(city);
+      throw googlePlacesUnavailable();
     }
-    const [sights, food] = await Promise.all([
-      this.google.search({
-        query: `${SIGHTS_QUERY} ${city}`,
-        pageSize: SIGHTS_COUNT,
-        withDetails: true,
-      }),
-      this.google.search({
-        query: `${FOOD_QUERY} ${city}`,
-        pageSize: FOOD_COUNT,
-        includedType: 'restaurant',
-        withDetails: true,
-      }),
-    ]);
-    const found = [...sights.places, ...food.places].filter(
-      (place, index, all) =>
-        !place.types.some((t) => NOT_A_SIGHT.has(t)) &&
-        all.findIndex((p) => p.id === place.id) === index,
+    const results = await Promise.all(
+      DISCOVER_SEARCHES.map(({ query, count, type }) =>
+        this.google.search({
+          query: `${query} ${city}`,
+          pageSize: count,
+          includedType: type,
+          withDetails: true,
+        }),
+      ),
     );
+    const found = results
+      .flatMap((r) => r.places)
+      .filter(
+        (place, index, all) =>
+          !place.types.some((t) => NOT_A_SIGHT.has(t)) &&
+          all.findIndex((p) => p.id === place.id) === index,
+      );
     const ids = await this.places.storeGoogleIds(found.map((p) => p.id));
     const published = await this.prisma.place.findMany({
       where: { id: { in: [...ids.values()] }, priceSource: { not: null } },
@@ -282,16 +228,5 @@ export class TripPlacesService {
       const id = ids.get(place.id);
       return id ? [fromGoogle(id, place, storedById.get(id))] : [];
     });
-  }
-
-  private async catalogOf(city: string): Promise<TripPlace[]> {
-    const wanted = normalizeText(city);
-    const rows = await this.prisma.place.findMany({
-      where: { source: 'CATALOG' },
-      include: catalogInclude,
-    });
-    return rows
-      .filter((row) => row.city && normalizeText(row.city) === wanted)
-      .map(fromCatalog);
   }
 }

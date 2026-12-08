@@ -55,13 +55,9 @@ import com.tripfair.app.ui.screens.trip.title
 import com.tripfair.app.ui.screens.trip.tripDateRange
 import com.tripfair.app.ui.screens.trip.tripLength
 import java.time.LocalDate
-import com.tripfair.app.ui.sample.SampleAccount
-import com.tripfair.app.ui.sample.SampleSos
-import com.tripfair.app.ui.sample.SampleTrip
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import com.tripfair.app.ui.theme.extendedColors
 
+/** Profile tab: account, trip history, emergency contacts, favorites, settings, help and logout. */
 @Composable
 fun ProfileScreen(
     account: Account?,
@@ -167,6 +163,7 @@ fun ProfileScreen(
     }
 }
 
+/** Asks the user to confirm logging out. */
 @Composable
 internal fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(
@@ -308,24 +305,4 @@ private fun SosCard(contacts: List<EmergencyContact>, onClick: () -> Unit) {
             .background(extended.errorSurface)
             .border(BorderStroke(1.dp, extended.errorBorder), MaterialTheme.shapes.small),
     )
-}
-
-@ThemePreviews
-@Composable
-private fun ProfileScreenPreview() {
-    TripFairTheme {
-        ProfileScreen(
-            account = SampleAccount,
-            emergencyContacts = SampleSos.contacts,
-            latestTrip = SampleTrip.summaries.first(),
-            onEditProfile = {},
-            onTrip = {},
-            onFavorites = {},
-            onEmergencyContacts = {},
-            onSettings = {},
-            onHelp = {},
-            onLogout = {},
-            onTabSelect = {},
-        )
-    }
 }

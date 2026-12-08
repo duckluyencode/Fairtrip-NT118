@@ -70,9 +70,6 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.data.contacts.EmergencyContact
-import com.tripfair.app.ui.sample.SampleSos
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.util.Locale
 import kotlin.math.abs
 import com.tripfair.app.ui.theme.extendedColors
@@ -208,7 +205,7 @@ fun SosScreen(
                 Text(text = stringResource(R.string.sos_tap_to_choose), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SampleSos.hotlines.forEach { hotline ->
+                EmergencyHotlines.forEach { hotline ->
                     QuickCallTile(
                         title = hotline.number,
                         subtitle = stringResource(hotline.label),
@@ -560,42 +557,5 @@ private fun AlertCard(
             action()
         }
         content()
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SosScreenPreview() {
-    TripFairTheme {
-        SosScreen(
-            contacts = SampleSos.contacts,
-            hasLocationPermission = true,
-            location = LocationDto(16.0544, 108.2469),
-            outcome = null,
-            onRequestLocation = {},
-            onSend = {},
-            onCloseOutcome = {},
-            onBack = {},
-            onContacts = {},
-            initiallyConfirming = true,
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SosNoLocationPreview() {
-    TripFairTheme {
-        SosScreen(
-            contacts = SampleSos.contacts,
-            hasLocationPermission = false,
-            location = null,
-            outcome = null,
-            onRequestLocation = {},
-            onSend = {},
-            onCloseOutcome = {},
-            onBack = {},
-            onContacts = {},
-        )
     }
 }

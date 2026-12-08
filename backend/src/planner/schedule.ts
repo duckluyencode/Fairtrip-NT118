@@ -107,8 +107,8 @@ export function simulateDay(
   const mealsTaken = new Set<string>();
   let endsLate = false;
   const dayConstraints = (settings.constraints ?? [])
-      .filter((c) => c.day === settings.day)
-      .sort((a, b) => a.startMinute - b.startMinute);
+    .filter((c) => c.day === settings.day)
+    .sort((a, b) => a.startMinute - b.startMinute);
   for (const [index, place] of order.entries()) {
     const travel =
       legs?.[index] ?? (previous ? travelMinutes(previous, place) : 0);
@@ -133,17 +133,17 @@ export function simulateDay(
       clock = window.open;
     }
     if (window && clock < window.open) {
-          clock = window.open;
-        }
-        if (dayConstraints.length > 0) {
-          clock = skipConstraints(
-            clock,
-            place.visitMinutes,
-            dayConstraints,
-            settings.gapMinutes,
-          );
-        }
-        const end = clock + place.visitMinutes;
+      clock = window.open;
+    }
+    if (dayConstraints.length > 0) {
+      clock = skipConstraints(
+        clock,
+        place.visitMinutes,
+        dayConstraints,
+        settings.gapMinutes,
+      );
+    }
+    const end = clock + place.visitMinutes;
     if (window && end > window.close) {
       closedPlaceIds.push(place.id);
     }

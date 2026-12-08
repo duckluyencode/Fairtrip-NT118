@@ -22,6 +22,8 @@ data class TripDraft(
     val arrivalTime: String? = null,
     val departureTime: String? = null,
     val departureHub: String? = null,
+    /** Your interests (FOOD, BEACH…); places that match them are preferred when planning. */
+    val interests: List<String> = emptyList(),
 ) {
     /**
      * A one-day trip has no night to book, and a 0đ solo budget cannot pay for a room,
@@ -29,6 +31,7 @@ data class TripDraft(
      */
     fun wantsHotel(group: Boolean): Boolean = hotel && days > 1 && (group || budget > 0)
 
+    /** The POST /trips body for this draft; [name] is the group's name. */
     fun request(group: Boolean, name: String? = null) = CreateTripRequest(
         type = if (group) "GROUP" else "SOLO",
         name = name,
@@ -36,8 +39,8 @@ data class TripDraft(
         startDate = startDate,
         endDate = endDate,
         budget = budget,
-        // Not asked when creating; group members set theirs with their budget.
-        interests = emptyList(),
+        // Yours; in a group the other members set theirs when they join.
+        interests = interests,
         lodging = if (wantsHotel(group)) "HOTEL" else "SELF",
         transport = transport,
         arrivalTime = arrivalTime,

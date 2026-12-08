@@ -38,6 +38,7 @@ enum class AuthError {
     Unexpected,
 }
 
+/** What a 6-digit code was sent for. */
 enum class CodePurpose { Register, ResetPassword }
 
 /** A 6-digit code sent to [contact] that has not been used yet. */
@@ -51,7 +52,8 @@ interface AuthRepository {
     val currentAccount: StateFlow<Account?>
     val pendingCode: StateFlow<PendingCode?>
 
-    suspend fun login(contact: String, password: String): AuthError?
+    /** Signs in with an email or phone number and a password; [remember] keeps the session after the app closes. */
+    suspend fun login(contact: String, password: String, remember: Boolean = true): AuthError?
 
     /** Checks the contact is free and sends a code; the account is created once the code is verified. */
     suspend fun startRegistration(fullName: String, contact: String, password: String): AuthError?
@@ -65,15 +67,18 @@ interface AuthRepository {
     /** Registration: creates the account and signs in. Reset: allows [setNewPassword]. */
     suspend fun verifyCode(code: String): AuthError?
 
+    /** Sets the new password after a reset code was verified. */
     suspend fun setNewPassword(password: String): AuthError?
 
     /** Loads the signed-in account again (e.g. at app start, from a saved session). */
     suspend fun refreshAccount(): AuthError?
 
+    /** Changes the account's display name. */
     suspend fun updateName(fullName: String): AuthError?
 
     /** Deletes the account after checking [password]; the session ends on success. */
     suspend fun deleteAccount(password: String): AuthError?
 
+    /** Ends the session on this phone and revokes its refresh token on the server. */
     fun logout()
 }

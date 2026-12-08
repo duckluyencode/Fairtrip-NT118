@@ -51,8 +51,6 @@ import com.tripfair.app.ui.components.PlacePlaceholder
 import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.sos.rememberLocationPermission
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Category filter chips: null is "Tất cả". */
 private val Filters = listOf(
@@ -62,6 +60,7 @@ private val Filters = listOf(
     "SCENIC" to R.string.filter_scenic,
 )
 
+/** Connects [SearchResultsViewModel] to the results screen. */
 @Composable
 fun SearchResultsRoute(
     query: String,
@@ -308,30 +307,6 @@ private fun ResultRow(
                 .clip(CircleShape)
                 .clickable(role = Role.Checkbox, onClickLabel = stringResource(R.string.cd_favorite), onClick = onToggleFavorite)
                 .padding(8.dp),
-        )
-    }
-}
-
-private val PreviewPlaces = listOf(
-    PlaceSummaryDto(1, "GOOGLE", "Cầu Rồng", "Nguyễn Văn Linh, Đà Nẵng", category = "SCENIC", rating = 4.7, attribution = "Google Maps"),
-    PlaceSummaryDto(2, "GOOGLE", "Mì Quảng Bà Mua", "19 Trần Bình Trọng, Đà Nẵng", category = "FOOD", rating = 4.4, isFavorite = true),
-)
-
-@ThemePreviews
-@Composable
-private fun SearchResultsScreenPreview() {
-    TripFairTheme {
-        SearchResultsScreen(
-            hasLocation = false,
-            onUseMyLocation = {},
-            state = SearchResultsUiState(query = "Đà Nẵng", items = PreviewPlaces),
-            onBack = {},
-            onEditQuery = {},
-            onCategoryChange = {},
-            onRetry = {},
-            onLoadMore = {},
-            onToggleFavorite = {},
-            onPlace = {},
         )
     }
 }

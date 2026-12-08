@@ -41,13 +41,10 @@ import com.tripfair.app.ui.components.EmptyState
 import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleTripPlan
-import com.tripfair.app.ui.sample.SampleVote
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 import com.tripfair.app.ui.screens.trip.voteDeadlineText
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
+/** Connects [VotesViewModel] to the ballot screen. */
 @Composable
 fun BallotRoute(
     tripId: Int,
@@ -257,27 +254,5 @@ private fun ChoiceRow(option: VoteOptionDto, enabled: Boolean, onChoose: (String
                 label = { Text(text = label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             )
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun BallotScreenPreview() {
-    TripFairTheme {
-        BallotScreen(
-            trip = SampleTripPlan.trip, votes = SampleVote.votes, busy = false, error = null,
-            onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {}, onComments = {},
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun BallotClosedPreview() {
-    TripFairTheme {
-        BallotScreen(
-            trip = SampleTripPlan.trip, votes = SampleVote.votes.copy(votingStatus = "CLOSED", ballotsSent = 3),
-            busy = false, error = null, onBack = {}, onAddPlace = {}, onChoose = { _, _ -> }, onSend = {}, onReopen = {}, onSuggest = {}, onComments = {},
-        )
     }
 }

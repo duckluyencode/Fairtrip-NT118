@@ -40,8 +40,6 @@ import androidx.compose.ui.unit.sp
 import com.tripfair.app.R
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import kotlinx.coroutines.launch
 
 private const val GROUP_CODE_LENGTH = 6
@@ -134,13 +132,5 @@ fun JoinGroupScreen(onBack: () -> Unit, onJoin: (code: String) -> Unit) {
                 Text(text = stringResource(R.string.join_group_no_code_text), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun JoinGroupScreenPreview() {
-    TripFairTheme {
-        JoinGroupScreen(onBack = {}, onJoin = {})
     }
 }

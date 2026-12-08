@@ -42,12 +42,10 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.ProgressBar
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
-import com.tripfair.app.ui.sample.SampleTripPlan
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import com.tripfair.app.ui.theme.extendedColors
 import java.util.Locale
 
+/** Connects [ItineraryViewModel] to the optimization result screen. */
 @Composable
 fun OptimizationResultRoute(
     tripId: Int,
@@ -312,13 +310,5 @@ private fun CostRow(name: String, detail: String, price: String) {
             Text(text = detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(text = price, style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun OptimizationResultScreenPreview() {
-    TripFairTheme {
-        OptimizationResultScreen(trip = SampleTripPlan.trip, itinerary = SampleTripPlan.itinerary, onBack = {}, onProfile = {}, onViewItinerary = {})
     }
 }

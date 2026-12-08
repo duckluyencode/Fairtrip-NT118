@@ -82,8 +82,8 @@ class RemoteAuthRepository(
             is ApiResult.Failure -> authErrorOf(result.error)
         }
 
-    private suspend fun signIn(response: SessionResponse) {
-        session.signIn(SessionTokens(response.accessToken, response.refreshToken))
+    private suspend fun signIn(response: SessionResponse, remember: Boolean = true) {
+        session.signIn(SessionTokens(response.accessToken, response.refreshToken), remember)
         _currentAccount.value = response.user.toAccount()
     }
 
@@ -91,8 +91,8 @@ class RemoteAuthRepository(
         _pendingCode.value = PendingCode(purpose, response.sentTo, sentAtMillis = clock())
     }
 
-    override suspend fun login(contact: String, password: String): AuthError? =
-        call({ auth.login(LoginRequest(contact.trim(), password)) }) { signIn(it) }
+    override suspend fun login(contact: String, password: String, remember: Boolean): AuthError? =
+        call({ auth.login(LoginRequest(contact.trim(), password)) }) { signIn(it, remember) }
 
     override suspend fun startRegistration(fullName: String, contact: String, password: String): AuthError? =
         call({ auth.register(RegisterRequest(fullName.trim(), contact.trim(), password)) }) {
