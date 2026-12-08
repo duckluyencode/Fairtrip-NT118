@@ -40,7 +40,7 @@ export class PlacesController {
     return this.places.search(me.id, query);
   }
 
-  /** Names while the user is typing (Google Autocomplete, or the sample catalog). */
+  /** Names while the user is typing (Google Autocomplete). */
   @Get('suggestions')
   suggestions(@Query() query: SuggestionsQuery): Promise<PlaceSuggestion[]> {
     return this.places.suggestions(query);

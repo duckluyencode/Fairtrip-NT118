@@ -15,6 +15,7 @@ import {
 import type { LatLng } from '../../src/places/geo.js';
 import {
   GooglePlacesClient,
+  googlePlacesUnavailable,
   type AutocompleteSuggestion,
   type GooglePlace,
   type GoogleReviews,
@@ -58,7 +59,8 @@ export class FakeGoogleIdTokenVerifier extends GoogleIdTokenVerifier {
 }
 
 /**
- * Google Places stand-in; disabled until a test turns it on and adds places. Text Search
+ * Google Places stand-in; disabled (503 like a server without a key) until a test turns
+ * it on and adds places. Text Search
  * returns every place (of the included type) in the order given, so tests decide what
  * Google "found".
  */
@@ -72,7 +74,7 @@ export class FakeGooglePlacesClient extends GooglePlacesClient {
 
   search(request: TextSearchRequest): Promise<TextSearchResult> {
     if (!this.enabled) {
-      return Promise.reject(new Error('Google is disabled in this test'));
+      return Promise.reject(googlePlacesUnavailable());
     }
     this.searches.push(request);
     const found = (
@@ -104,7 +106,7 @@ export class FakeGooglePlacesClient extends GooglePlacesClient {
 
   photoUri(name: string): Promise<string> {
     if (!this.enabled) {
-      return Promise.reject(new Error('Google is disabled in this test'));
+      return Promise.reject(googlePlacesUnavailable());
     }
     this.photos.push(name);
     return Promise.resolve(`https://photos.example/${name}`);
@@ -115,7 +117,7 @@ export class FakeGooglePlacesClient extends GooglePlacesClient {
 
   getReviews(placeId: string): Promise<GoogleReviews | null> {
     if (!this.enabled) {
-      return Promise.reject(new Error('Google is disabled in this test'));
+      return Promise.reject(googlePlacesUnavailable());
     }
     if (!this.places.some((p) => p.id === placeId)) {
       return Promise.resolve(null);
@@ -131,7 +133,7 @@ export class FakeGooglePlacesClient extends GooglePlacesClient {
 
   getPlace(placeId: string): Promise<GooglePlace | null> {
     if (!this.enabled) {
-      return Promise.reject(new Error('Google is disabled in this test'));
+      return Promise.reject(googlePlacesUnavailable());
     }
     return Promise.resolve(this.places.find((p) => p.id === placeId) ?? null);
   }

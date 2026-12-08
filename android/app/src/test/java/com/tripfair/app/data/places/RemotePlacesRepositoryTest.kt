@@ -117,7 +117,7 @@ class RemotePlacesRepositoryTest {
         respond(
             200,
             """{"id":3,"source":"GOOGLE","name":"Mì Quảng","category":"FOOD","visitMinutes":60,
-               "price":{"min":50000,"max":150000,"currency":"VND","source":"ESTIMATED","provider":"TripFair","isEstimate":true,"includedIn":null},
+               "price":{"min":50000,"max":150000,"currency":"VND","source":"ESTIMATED","provider":"TripFair","isEstimate":true},
                "openingHours":{"allDay":false,"opensAt":"06:00","closesAt":"21:00","closedToday":false},"attribution":"Google Maps"}""",
         )
 

@@ -149,7 +149,7 @@ export class CreateTripDto extends TripSetupDto {
   @IsIn(Object.values(LodgingMode))
   lodging?: LodgingMode;
 
-  /** Places to plan from (search results, favorites). Without them the city's catalog is used. */
+  /** Places to plan from (search results, favorites). Without them, popular places of the city are searched. */
   @IsOptional()
   @IsArray()
   @ArrayUnique()

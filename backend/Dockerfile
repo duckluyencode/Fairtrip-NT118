@@ -21,7 +21,6 @@ RUN npm run build
 # Only what `prisma migrate deploy` needs: the Prisma CLI and dotenv (loaded by
 # prisma.config.ts) at the versions in package-lock.json, the schema and the migrations.
 # This keeps the image small enough to push reliably (the full dev install is ~1 GB).
-# The sample catalog is for development only: prisma/seed.ts refuses to run in production.
 FROM ${NODE_IMAGE} AS migrate
 ENV NODE_ENV=production
 WORKDIR /app

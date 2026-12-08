@@ -9,15 +9,6 @@ export interface PriceInfo {
   provider: string;
   /** True unless this is an official ticket price; the app shows "~" before estimates. */
   isEstimate: boolean;
-  /** The ticketed area whose ticket covers this place, e.g. Bà Nà Hills for Cầu Vàng. */
-  includedIn: { id: number; name: string } | null;
-}
-
-interface OwnPrice {
-  priceMin: number | null;
-  priceMax: number | null;
-  priceSource: PriceSource | null;
-  priceProvider: string | null;
 }
 
 /** Estimates made by TripFair itself, as opposed to a partner or Google. */
@@ -28,7 +19,6 @@ function info(
   max: number,
   source: PriceSource,
   provider: string,
-  includedIn: PriceInfo['includedIn'] = null,
 ): PriceInfo {
   return {
     min,
@@ -37,45 +27,6 @@ function info(
     source,
     provider,
     isEstimate: source !== 'PARTNER_API',
-    includedIn,
-  };
-}
-
-function ownPrice(place: OwnPrice): PriceInfo | null {
-  if (
-    place.priceMin === null ||
-    place.priceMax === null ||
-    place.priceSource === null
-  ) {
-    return null;
-  }
-  return info(
-    place.priceMin,
-    place.priceMax,
-    place.priceSource,
-    place.priceProvider ?? ESTIMATE_PROVIDER,
-  );
-}
-
-/**
- * Price of a catalog place: its own price, or else the ticket of the area it is in.
- * Whether the area's ticket is already paid for in a trip is decided by the trip planner.
- */
-export function catalogPrice(
-  place: OwnPrice,
-  parent: (OwnPrice & { id: number; name: string | null }) | null,
-): PriceInfo | null {
-  const own = ownPrice(place);
-  if (own) {
-    return own;
-  }
-  const parentPrice = parent ? ownPrice(parent) : null;
-  if (!parent || !parentPrice) {
-    return null;
-  }
-  return {
-    ...parentPrice,
-    includedIn: { id: parent.id, name: parent.name ?? '' },
   };
 }
 

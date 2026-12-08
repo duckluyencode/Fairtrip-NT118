@@ -51,7 +51,6 @@ fun priceValue(price: PriceDto): String {
 /** Where the price comes from; always shown next to it. */
 @Composable
 fun priceLabel(price: PriceDto): String = when {
-    price.includedIn != null -> stringResource(R.string.price_label_included, price.includedIn.name)
     price.source == "PARTNER_API" -> stringResource(R.string.price_label_partner, price.provider)
     price.source == "GOOGLE_API" -> stringResource(R.string.price_label_google)
     else -> stringResource(R.string.price_label_estimated, price.provider)

@@ -1,5 +1,4 @@
 import request from 'supertest';
-import { seedCatalog } from '../prisma/seed/catalog.js';
 import type {
   DayHours,
   GooglePlace,
@@ -129,6 +128,48 @@ const RESTAURANT = googlePlace(
   },
 );
 
+const MI_QUANG = googlePlace(
+  'g-mi-quang',
+  'Mì Quảng Bà Mua',
+  ['vietnamese_restaurant', 'restaurant'],
+  {
+    priceLevel: 'PRICE_LEVEL_INEXPENSIVE',
+    lat: 16.065,
+    lng: 108.21,
+    weeklyHours: everyDay({ allDay: false, open: 390, close: 1260 }),
+  },
+);
+// Google's own price range: 900.000đ, over the friend's 600.000đ budget.
+const THEME_PARK = googlePlace(
+  'g-theme-park',
+  'Sun World Bà Nà Hills',
+  ['amusement_park', 'tourist_attraction'],
+  {
+    priceRange: { currencyCode: 'VND', start: 900_000, end: null },
+    lat: 15.995,
+    lng: 107.996,
+  },
+);
+const WATER_PARK = googlePlace(
+  'g-water-park',
+  'Công viên nước Mikazuki',
+  ['water_park'],
+  {
+    priceRange: { currencyCode: 'VND', start: 300_000, end: null },
+    lat: 16.09,
+    lng: 108.15,
+  },
+);
+// What Google "finds" in the city unless a test says otherwise.
+const CITY_PLACES = [
+  BEACH,
+  MUSEUM,
+  RESTAURANT,
+  MI_QUANG,
+  THEME_PARK,
+  WATER_PARK,
+];
+
 describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
   let t: TestApp;
   let owner: string;
@@ -147,8 +188,14 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
       api().delete(`/api/v1${path}`).auth(token, { type: 'bearer' }),
   });
 
-  async function idOf(slug: string): Promise<number> {
-    return (await t.prisma.place.findUniqueOrThrow({ where: { slug } })).id;
+  /** The TripFair id of a Google place, stored the way a search stores it. */
+  async function idOf(place: GooglePlace): Promise<number> {
+    const row = await t.prisma.place.upsert({
+      where: { googlePlaceId: place.id },
+      create: { source: 'GOOGLE', googlePlaceId: place.id },
+      update: {},
+    });
+    return row.id;
   }
 
   async function createTrip(token: string, body: object = {}) {
@@ -211,9 +258,10 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
 
   beforeEach(async () => {
     await resetDatabase(t.prisma);
-    await seedCatalog(t.prisma);
     t.otp.sent.length = 0;
     t.google.reset();
+    t.google.enabled = true;
+    t.google.places = CITY_PLACES;
     t.routes.reset();
     owner = await signUp(t, 'duc@example.com');
     friend = await signUp(t, 'an@example.com');
@@ -544,8 +592,8 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
   describe('voting', () => {
     it('proposes places, counts votes and locks a sent ballot', async () => {
       const group = await createGroup();
-      const museum = await idOf('cham-museum');
-      const beach = await idOf('my-khe-beach');
+      const museum = await idOf(MUSEUM);
+      const beach = await idOf(BEACH);
       const base = `/trips/${group.id}/options`;
 
       await as(friend).post(base, { placeId: museum }).expect(201);
@@ -557,11 +605,11 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         (o: { placeId: number }) => o.placeId === museum,
       );
       expect(museumOption).toMatchObject({
-        name: 'Bảo tàng Điêu khắc Chăm',
+        name: 'Bảo tàng Đà Nẵng',
         votes: 1,
         votedByMe: false,
         addedByMe: false,
-        price: { max: 60000, source: 'ESTIMATED', isEstimate: true },
+        price: { max: 50000, source: 'ESTIMATED', isEstimate: true },
       });
 
       const voted = await as(owner)
@@ -603,7 +651,7 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
       const group = await createGroup({ voteDeadline: '2026-01-01T00:00:00Z' });
       await as(friend)
         .post(`/trips/${group.id}/options`, {
-          placeId: await idOf('my-khe-beach'),
+          placeId: await idOf(BEACH),
         })
         .expect(409)
         .expect((res) => expect(res.body.code).toBe('VOTING_CLOSED'));
@@ -611,8 +659,8 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
 
     it('ranks three-level votes and keeps who chose what private', async () => {
       const group = await createGroup();
-      const museum = await idOf('cham-museum');
-      const beach = await idOf('my-khe-beach');
+      const museum = await idOf(MUSEUM);
+      const beach = await idOf(BEACH);
       const base = `/trips/${group.id}/options`;
       await as(friend).post(base, { placeId: museum }).expect(201);
       const added = await as(owner).post(base, { placeId: beach }).expect(201);
@@ -673,7 +721,7 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
       const group = await createGroup();
       const base = `/trips/${group.id}/options`;
       const added = await as(friend)
-        .post(base, { placeId: await idOf('my-khe-beach') })
+        .post(base, { placeId: await idOf(BEACH) })
         .expect(201);
       const optionId = added.body.items[0].id as number;
 
@@ -739,12 +787,12 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
 
     it('leaves out places that were only rejected', async () => {
       const trip = await createTrip(owner, {
-        placeIds: [await idOf('cham-museum'), await idOf('my-khe-beach')],
+        placeIds: [await idOf(MUSEUM), await idOf(BEACH)],
       });
       const base = `/trips/${trip.id}/options`;
       const list = await as(owner).get(base).expect(200);
       const museum = list.body.items.find(
-        (o: { name: string }) => o.name === 'Bảo tàng Điêu khắc Chăm',
+        (o: { name: string }) => o.name === 'Bảo tàng Đà Nẵng',
       );
       await as(owner)
         .put(`${base}/${museum.id}/vote`, { choice: 'NO' })
@@ -759,6 +807,7 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
 
   describe('needs', () => {
     it('finds places for a need and adds only confirmed ones to voting', async () => {
+      t.google.placesForQuery.set('mì quảng Đà Nẵng', [MI_QUANG]);
       const group = await createGroup();
       const base = `/trips/${group.id}/needs`;
 
@@ -849,7 +898,7 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
           })
           .expect(201)
       ).body[0];
-      const museum = await idOf('cham-museum');
+      const museum = await idOf(MUSEUM);
       const list = await as(friend)
         .post(`/trips/${trip.id}/needs/${need.id}/picks`, {
           placeId: museum,
@@ -868,7 +917,7 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     });
   });
 
-  describe('planning (sample catalog)', () => {
+  describe('planning', () => {
     it('plans a solo trip with prices, running totals and what is left', async () => {
       const trip = await createTrip(owner);
       await as(owner)
@@ -912,15 +961,9 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     });
 
     it('plans from the picked places and keeps every member within budget', async () => {
-      const group = await createGroup();
+      const group = await createGroup({ interests: ['BEACH', 'FOOD', 'FUN'] });
       const picks = await Promise.all(
-        [
-          'ba-na-hills',
-          'golden-bridge',
-          'cham-museum',
-          'my-khe-beach',
-          'mi-quang-ba-mua',
-        ].map(idOf),
+        [THEME_PARK, MUSEUM, BEACH, MI_QUANG].map(idOf),
       );
       for (const placeId of picks) {
         await as(owner)
@@ -944,19 +987,14 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
       ).body as Itinerary;
       expectConsistent(friendView);
       expect(friendView.me.total).toBeLessThanOrEqual(600_000);
-      // 900.000đ Bà Nà Hills is over the friend's budget: the owner goes alone.
-      const baNa = stops.find((s) => s.placeId === picks[0]);
-      expect(baNa).toBeDefined();
-      if (baNa) {
-        expect(baNa.participants).toHaveLength(1);
-        const friendBaNa = stopsOf(friendView).find(
-          (s) => s.placeId === picks[0],
-        );
-        expect(friendBaNa?.myCost).toBeNull();
-      }
-      // Cầu Vàng is inside Bà Nà Hills: free for whoever has the Bà Nà ticket.
-      const goldenBridge = stops.find((s) => s.placeId === picks[1]);
-      expect(goldenBridge?.myCost).toBe(0);
+      // The 900.000đ theme park is over the friend's budget: the owner goes alone.
+      const themePark = stops.find((s) => s.placeId === picks[0]);
+      expect(themePark).toBeDefined();
+      expect(themePark?.participants).toHaveLength(1);
+      const friendThemePark = stopsOf(friendView).find(
+        (s) => s.placeId === picks[0],
+      );
+      expect(friendThemePark?.myCost).toBeNull();
       expect(planned.members.map((m) => m.spent)).toEqual([
         planned.me.total,
         friendView.me.total,
@@ -978,22 +1016,18 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         budget: 100_000,
         dayEnd: '18:00',
       });
-      const baNa = await idOf('ba-na-hills');
-      const golden = await idOf('golden-bridge');
-      const asiaPark = await idOf('asia-park');
+      // 240 + 240 + 120 minutes of visits do not fit 08:00–18:00 with the pauses.
+      const placeIds = await Promise.all(
+        [THEME_PARK, WATER_PARK, BEACH].map(idOf),
+      );
       const res = await as(owner)
         .put(`/trips/${trip.id}/itinerary`, {
-          days: [{ day: 1, placeIds: [baNa, golden, asiaPark] }],
+          days: [{ day: 1, placeIds }],
         })
         .expect(200);
       const itinerary = res.body as Itinerary;
 
-      expect(stopsOf(itinerary).map((s) => s.placeId)).toEqual([
-        baNa,
-        golden,
-        asiaPark,
-      ]);
-      expect(stopsOf(itinerary)[1].myCost).toBe(0); // covered by the Bà Nà ticket
+      expect(stopsOf(itinerary).map((s) => s.placeId)).toEqual(placeIds);
       expectConsistent(itinerary);
       expect(itinerary.warnings.map((w) => w.code).sort()).toEqual([
         'DAY_TOO_LONG',
@@ -1003,7 +1037,7 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
 
     it('rejects days outside the trip and repeated places', async () => {
       const trip = await createTrip(owner);
-      const beach = await idOf('my-khe-beach');
+      const beach = await idOf(BEACH);
       for (const days of [
         [{ day: 3, placeIds: [beach] }],
         [

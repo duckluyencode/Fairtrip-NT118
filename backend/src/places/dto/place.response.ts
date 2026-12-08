@@ -49,8 +49,6 @@ export class PriceResponse {
   provider: string;
   /** Show "~" before the price when true. */
   isEstimate: boolean;
-  /** The ticketed area whose ticket covers this place. */
-  includedIn: { id: number; name: string } | null;
 }
 
 export class PlaceDetail extends PlaceSummary {

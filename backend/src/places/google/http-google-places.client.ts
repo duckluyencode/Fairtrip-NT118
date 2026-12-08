@@ -1,9 +1,8 @@
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AppError } from '../../common/errors/app-error.js';
-import { ErrorCode } from '../../common/errors/error-code.js';
 import {
   GooglePlacesClient,
+  googlePlacesUnavailable as unavailable,
   type AutocompleteSuggestion,
   type DayHours,
   type GooglePlace,
@@ -438,12 +437,4 @@ export function toGoogleReviews(api: ApiReviews): GoogleReviews {
       ];
     }),
   };
-}
-
-function unavailable(): AppError {
-  return new AppError(
-    HttpStatus.SERVICE_UNAVAILABLE,
-    ErrorCode.GooglePlacesUnavailable,
-    'Google Places is not available right now',
-  );
 }

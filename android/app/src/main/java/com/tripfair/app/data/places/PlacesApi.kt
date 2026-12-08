@@ -42,9 +42,6 @@ data class OpeningHoursDto(
 )
 
 @Serializable
-data class IncludedInDto(val id: Int, val name: String)
-
-@Serializable
 data class PriceDto(
     val min: Int,
     val max: Int,
@@ -53,7 +50,6 @@ data class PriceDto(
     val source: String,
     val provider: String,
     val isEstimate: Boolean,
-    val includedIn: IncludedInDto? = null,
 )
 
 @Serializable

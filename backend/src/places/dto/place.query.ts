@@ -31,7 +31,7 @@ export class OriginQuery {
 }
 
 export class SearchPlacesQuery extends OriginQuery {
-  /** Search text; without it the catalog is listed (nearest first when lat/lng are sent). */
+  /** Search text; without it, places around lat/lng are listed. */
   @IsOptional()
   @TrimSpaces()
   @IsString()
@@ -42,7 +42,7 @@ export class SearchPlacesQuery extends OriginQuery {
   @IsIn(Object.values(PlaceCategory))
   category?: PlaceCategory;
 
-  /** Catalog search only; Google results page with pageToken instead. */
+  /** Always 1 in answers: Google results page with pageToken instead. */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

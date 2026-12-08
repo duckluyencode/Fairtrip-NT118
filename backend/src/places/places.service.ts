@@ -13,26 +13,16 @@ import type {
   PlaceSummary,
 } from './dto/place.response.js';
 import type { SearchPlacesQuery, SuggestionsQuery } from './dto/place.query.js';
-import { distanceKm, type LatLng } from './geo.js';
+import type { LatLng } from './geo.js';
 import { googleCategories } from './google/google-categories.js';
 import {
   GooglePlacesClient,
+  googlePlacesUnavailable,
   type GooglePlace,
   type TextSearchRequest,
 } from './google/google-places.client.js';
-import {
-  catalogDetail,
-  catalogSummary,
-  googleDetail,
-  googleSummary,
-  type CatalogRow,
-} from './places.mapper.js';
-import { rankByQuery } from './ranking.js';
-import { normalizeText, words } from './text.js';
+import { googleDetail, googleSummary } from './places.mapper.js';
 
-// The catalog is per city and small; matches are ranked in memory.
-const CANDIDATE_LIMIT = 500;
-const SUGGESTION_LIMIT = 5;
 // Text used to browse places around the user when there is no search text.
 const DISCOVER_QUERY = 'điểm tham quan';
 const NEAR_RADIUS_METERS = 30_000;
@@ -76,19 +66,6 @@ export function placeNotFound(): AppError {
   );
 }
 
-/**
- * Every query word must start a word of the place's search text, so "cau v" finds
- * "cầu vàng" while "ang" does not.
- */
-function everyWordStartsAWord(text: string) {
-  return words(text).map((word) => ({
-    OR: [
-      { searchText: { startsWith: word } },
-      { searchText: { contains: ` ${word}` } },
-    ],
-  }));
-}
-
 function originOf(query: { lat?: number; lng?: number }): LatLng | null {
   return query.lat !== undefined && query.lng !== undefined
     ? { lat: query.lat, lng: query.lng }
@@ -106,15 +83,11 @@ export class PlacesService {
   ) {}
 
   /**
-   * With Google Places configured (production), results come from Google Text Search:
-   * places anywhere in the world, near the user's position when it is sent, paged with
-   * nextPageToken. Without it (development and tests), the sample catalog is searched.
-   * A search with text is saved to the user's history either way.
+   * Google Text Search: places anywhere in the world, near the user's position when it is
+   * sent, paged with nextPageToken. A search with text is saved to the user's history.
    */
   async search(userId: number, query: SearchPlacesQuery): Promise<PlacePage> {
-    const page = this.google.enabled
-      ? await this.searchGoogle(query)
-      : await this.searchCatalog(query);
+    const page = await this.searchGoogle(query);
     const text = query.q?.trim();
     if (text) {
       await this.history.record(userId, text, query.category ?? null);
@@ -133,28 +106,19 @@ export class PlacesService {
     category: PlaceCategory | undefined,
     limit: number,
   ): Promise<PlaceSummary[]> {
-    if (this.google.enabled) {
-      const page = await this.searchGoogle({
-        q: `${text} ${city}`,
-        category,
-        page: 1,
-        limit,
-      });
-      return page.items;
-    }
-    const wanted = normalizeText(city);
-    const page = await this.searchCatalog({
-      q: text,
+    const page = await this.searchGoogle({
+      q: `${text} ${city}`,
       category,
       page: 1,
-      limit: 50,
+      limit,
     });
-    return page.items
-      .filter((p) => p.city !== null && normalizeText(p.city) === wanted)
-      .slice(0, limit);
+    return page.items;
   }
 
   private async searchGoogle(query: SearchPlacesQuery): Promise<PlacePage> {
+    if (!this.google.enabled) {
+      throw googlePlacesUnavailable();
+    }
     const origin = originOf(query);
     const text = query.q?.trim();
     if (!text && !origin) {
@@ -284,76 +248,24 @@ export class PlacesService {
   }
 
   /**
-   * Sample catalog places matching every word of `q` (ignoring diacritics), best match
-   * first. Without `q`: the whole catalog, nearest first when the user's position is
-   * sent, otherwise best rated.
-   */
-  private async searchCatalog(query: SearchPlacesQuery): Promise<PlacePage> {
-    const text = normalizeText(query.q ?? '');
-    const origin = originOf(query);
-    const rows = await this.prisma.place.findMany({
-      where: {
-        source: 'CATALOG',
-        ...(query.category && {
-          categories: { some: { category: query.category } },
-        }),
-        ...(text && { AND: everyWordStartsAWord(text) }),
-      },
-      include: { categories: true },
-      take: CANDIDATE_LIMIT,
-    });
-    const ordered = this.order(rows, text, origin);
-    const start = (query.page - 1) * query.limit;
-    return {
-      items: ordered
-        .slice(start, start + query.limit)
-        .map((row) => catalogSummary(row, origin, false)),
-      page: query.page,
-      limit: query.limit,
-      total: ordered.length,
-      nextPageToken: null,
-    };
-  }
-
-  /**
-   * Names to show while typing; not saved to history. With Google: Place Autocomplete,
+   * Names to show while typing; not saved to history. Google Place Autocomplete,
    * billed per typing session when the app sends the same sessionToken until it opens a
    * place (and sends that token with the detail request too).
    */
   async suggestions(query: SuggestionsQuery): Promise<PlaceSuggestion[]> {
-    if (this.google.enabled) {
-      const found = await this.google.autocomplete(
-        query.q,
-        query.sessionToken,
-        originOf(query),
-      );
-      const ids = await this.storeGoogleIds(found.map((s) => s.placeId));
-      return found.flatMap((s) => {
-        const id = ids.get(s.placeId);
-        return id ? [{ id, name: s.mainText, area: s.secondaryText }] : [];
-      });
+    if (!this.google.enabled) {
+      throw googlePlacesUnavailable();
     }
-    const text = normalizeText(query.q);
-    if (!text) {
-      return [];
-    }
-    const rows = await this.prisma.place.findMany({
-      where: { source: 'CATALOG', AND: everyWordStartsAWord(text) },
-      select: {
-        id: true,
-        name: true,
-        area: true,
-        rating: true,
-        ratingCount: true,
-      },
-      take: CANDIDATE_LIMIT,
+    const found = await this.google.autocomplete(
+      query.q,
+      query.sessionToken,
+      originOf(query),
+    );
+    const ids = await this.storeGoogleIds(found.map((s) => s.placeId));
+    return found.flatMap((s) => {
+      const id = ids.get(s.placeId);
+      return id ? [{ id, name: s.mainText, area: s.secondaryText }] : [];
     });
-    return rankByQuery(
-      text,
-      rows.map((row) => ({ ...row, name: row.name ?? '' })),
-    )
-      .slice(0, SUGGESTION_LIMIT)
-      .map(({ id, name, area }) => ({ id, name, area }));
   }
 
   /**
@@ -386,20 +298,11 @@ export class PlacesService {
     origin: { lat?: number; lng?: number },
     sessionToken?: string,
   ): Promise<PlaceDetail> {
-    const row = await this.prisma.place.findUnique({
-      where: { id },
-      include: { categories: true, parent: true },
-    });
-    if (!row) {
-      throw placeNotFound();
-    }
+    const row = await this.assertExists(id);
     const isFavorite =
       (await this.prisma.favorite.count({
         where: { userId, placeId: id },
       })) > 0;
-    if (row.source === 'CATALOG') {
-      return catalogDetail(row, originOf(origin), isFavorite);
-    }
     const place = await this.google.getPlace(
       row.googlePlaceId ?? '',
       sessionToken,
@@ -411,18 +314,15 @@ export class PlacesService {
   }
 
   /**
-   * Summaries for stored places, in the same order. Google places are fetched live;
-   * any that Google cannot return right now are left out.
+   * Summaries for stored places, in the same order, fetched live from Google; any that
+   * Google cannot return right now are left out.
    */
   async summaries(
-    rows: CatalogRow[],
+    rows: Place[],
     isFavorite: (id: number) => boolean,
   ): Promise<PlaceSummary[]> {
     const results = await Promise.all(
       rows.map(async (row) => {
-        if (row.source === 'CATALOG') {
-          return catalogSummary(row, null, isFavorite(row.id));
-        }
         if (!this.google.enabled || !row.googlePlaceId) {
           return null;
         }
@@ -468,38 +368,6 @@ export class PlacesService {
       throw placeNotFound();
     }
     return place;
-  }
-
-  private order(
-    rows: CatalogRow[],
-    text: string,
-    origin: LatLng | null,
-  ): CatalogRow[] {
-    if (text) {
-      return rankByQuery(
-        text,
-        rows.map((row) => ({
-          row,
-          name: row.name ?? '',
-          area: row.area,
-          rating: row.rating,
-          ratingCount: row.ratingCount,
-        })),
-      ).map(({ row }) => row);
-    }
-    if (origin) {
-      const distance = (row: CatalogRow) =>
-        row.lat !== null && row.lng !== null
-          ? distanceKm(origin, { lat: row.lat, lng: row.lng })
-          : Number.POSITIVE_INFINITY;
-      return [...rows].sort((a, b) => distance(a) - distance(b) || a.id - b.id);
-    }
-    return [...rows].sort(
-      (a, b) =>
-        (b.rating ?? 0) - (a.rating ?? 0) ||
-        (b.ratingCount ?? 0) - (a.ratingCount ?? 0) ||
-        a.id - b.id,
-    );
   }
 
   private async markFavorites(

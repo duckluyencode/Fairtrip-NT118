@@ -113,7 +113,6 @@
     <string name="price_label_partner">Vé · %1$s</string>
     <string name="price_label_google">Giá · Google</string>
     <string name="price_label_estimated">Ước tính · %1$s</string>
-    <string name="price_label_included">Đã gồm trong vé %1$s</string>
     <string name="hours_unknown">Chưa có giờ mở cửa</string>
     <string name="hours_closed_today">Hôm nay đóng cửa</string>
     <string name="hours_all_day">Mở cả ngày</string>
