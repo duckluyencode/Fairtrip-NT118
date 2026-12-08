@@ -3,6 +3,7 @@ package com.tripfair.app.ui.screens.group
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +25,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -197,7 +199,8 @@ private fun TripCard(trip: TripSummaryDto, onOpen: () -> Unit, onSchedule: () ->
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surfaceContainerLow, MaterialTheme.shapes.small)
+            .background(colors.surfaceContainerLow, MaterialTheme.shapes.large)
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -286,14 +289,21 @@ private fun EmptyTrips(onCreateTrip: () -> Unit, onJoinGroup: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 8.dp, top = 56.dp),
+            .background(
+                Brush.verticalGradient(
+                    listOf(lerp(colors.surfaceContainerLow, colors.primaryContainer, 0.55f), colors.surfaceContainerLow),
+                ),
+                MaterialTheme.shapes.large,
+            )
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
+            .padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(88.dp)
-                .background(colors.primaryContainer, CircleShape),
+                .size(68.dp)
+                .background(colors.primaryContainer, MaterialTheme.shapes.large),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painter = painterResource(R.drawable.ic_calendar_large), contentDescription = null, tint = colors.primary, modifier = Modifier.size(40.dp))

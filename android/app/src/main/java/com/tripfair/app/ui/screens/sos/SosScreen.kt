@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -258,21 +260,30 @@ private fun SafetyNote() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(extended.errorSurface, MaterialTheme.shapes.small)
-            .border(1.dp, extended.errorBorder, MaterialTheme.shapes.small)
-            .padding(12.dp),
+            .background(
+                Brush.horizontalGradient(
+                    listOf(lerp(extended.errorSurface, colors.errorContainer, 0.55f), extended.errorSurface),
+                ),
+                MaterialTheme.shapes.large,
+            )
+            .border(1.dp, extended.errorBorder, MaterialTheme.shapes.large)
+            .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .background(colors.errorContainer, CircleShape),
+                .size(40.dp)
+                .background(colors.errorContainer, MaterialTheme.shapes.small),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painter = painterResource(R.drawable.ic_shield_alert), contentDescription = null, tint = colors.error, modifier = Modifier.size(18.dp))
+            Icon(painter = painterResource(R.drawable.ic_shield_alert), contentDescription = null, tint = colors.onErrorContainer, modifier = Modifier.size(20.dp))
         }
-        Text(text = stringResource(R.string.sos_warning), style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp))
+        Text(
+            text = stringResource(R.string.sos_warning),
+            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
+            color = colors.onSurface,
+        )
     }
 }
 

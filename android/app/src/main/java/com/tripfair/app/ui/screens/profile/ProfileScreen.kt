@@ -29,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -184,23 +186,28 @@ private fun ProfileCard(account: Account?, onEdit: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(colors.surfaceContainerLow)
+            .clip(MaterialTheme.shapes.large)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(colors.primaryContainer, lerp(colors.surfaceContainerLow, colors.primaryContainer, 0.4f)),
+                ),
+            )
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onEdit)
-            .padding(14.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(58.dp)
-                .background(colors.tertiaryContainer, CircleShape),
+                .background(colors.surfaceContainerLow, MaterialTheme.shapes.medium),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_user_filled),
                 contentDescription = null,
-                tint = colors.tertiary,
+                tint = colors.primary,
                 modifier = Modifier.size(30.dp),
             )
         }
