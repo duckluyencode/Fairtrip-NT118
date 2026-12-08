@@ -198,7 +198,7 @@
     <string name="profile_account">Quản lý tài khoản</string>
     <string name="profile_account_detail">%1$s · Số điện thoại và email</string>
     <string name="profile_security">Bảo mật</string>
-    <string name="profile_security_detail">Mật khẩu và bảo vệ tài khoản</string>
+    <string name="profile_security_detail">Quyền riêng tư và cài đặt tài khoản</string>
     <string name="profile_trip_history">Lịch sử chuyến đi</string>
     <plurals name="profile_trip_members">
         <item quantity="other">%1$s · %2$d người</item>
