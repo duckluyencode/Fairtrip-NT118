@@ -1017,6 +1017,40 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
       ).toHaveLength(1);
     });
 
+    it('supplements needs with recommendations when replanning after a settings change', async () => {
+      t.google.places = [MUSEUM, BEACH, WATER_PARK];
+      const trip = await createGroup();
+      const path = `/trips/${trip.id}`;
+      const need = await as(friend)
+        .post(`${path}/needs`, { category: 'CULTURE', text: 'bảo tàng' })
+        .expect(201);
+      const museum = await idOf(MUSEUM);
+      const beach = await idOf(BEACH);
+      const waterPark = await idOf(WATER_PARK);
+      await as(friend)
+        .post(`${path}/needs/${need.body[0].id}/picks`, {
+          placeId: museum,
+          priority: 'MUST',
+        })
+        .expect(201);
+      const options = await as(owner)
+        .post(`${path}/options`, { placeId: waterPark })
+        .expect(201);
+      const rejected = options.body.items.find(
+        (item: { placeId: number }) => item.placeId === waterPark,
+      );
+      await as(owner)
+        .put(`${path}/options/${rejected.id}/vote`, { choice: 'NO' })
+        .expect(200);
+
+      await as(owner).post(`${path}/plan`).expect(200);
+      await as(owner).patch(path, { dayStart: '09:00' }).expect(200);
+      const replanned = await as(owner).post(`${path}/plan`).expect(200);
+      const ids = stopsOf(replanned.body as Itinerary).map((stop) => stop.placeId);
+      expect(ids).toEqual(expect.arrayContaining([museum, beach]));
+      expect(ids).not.toContain(waterPark);
+    });
+
     it('plans a must-visit place even when another member rejects it', async () => {
       const trip = await createGroup();
       const need = (

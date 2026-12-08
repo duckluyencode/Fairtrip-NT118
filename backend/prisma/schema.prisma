@@ -468,8 +468,7 @@ model StopParticipant {
   @@map("stop_participants")
 }
 
-/// A place proposed for the trip. Group members vote on it; a solo trip's picks are
-/// options too, so the planner always plans from options when there are any.
+/// A place proposed for the trip. Group members vote on it; a solo trip's picks are options too.
 model VoteOption {
   id        Int      @id @default(autoincrement())
   tripId    Int      @map("trip_id")
