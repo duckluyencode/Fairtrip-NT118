@@ -758,4 +758,25 @@
     <string name="camera_title">Nhận diện địa điểm</string>
     <string name="emergency_contacts_title">Liên hệ khẩn cấp</string>
     <string name="vote_list_title">Danh sách bình chọn</string>
+    <string name="constraint_title">Lịch cố định trong ngày</string>
+    <string name="constraint_add">Thêm lịch cố định</string>
+    <string name="constraint_empty">Chưa có sự kiện cố định nào (ví dụ: giờ hạ cánh, check-in khách sạn, đặt bàn).</string>
+    <string name="constraint_when">Ngày %1$d • %2$s - %3$s</string>
+    <string name="constraint_edit">Sửa</string>
+    <string name="constraint_delete">Xóa</string>
+    <string name="constraint_add_title">Thêm sự kiện cố định</string>
+    <string name="constraint_edit_title">Sửa sự kiện cố định</string>
+    <string name="constraint_name_label">Tên sự kiện (VD: Check-in KS)</string>
+    <string name="constraint_name_placeholder">Nhập tên sự kiện</string>
+    <string name="constraint_day_label">Ngày thứ mấy (1 đến %1$d)</string>
+    <string name="constraint_start_label">Bắt đầu (HH:mm)</string>
+    <string name="constraint_end_label">Kết thúc (HH:mm)</string>
+    <string name="constraint_error_name">Vui lòng nhập tên sự kiện</string>
+    <string name="constraint_error_day">Ngày không hợp lệ (1 - %1$d)</string>
+    <string name="day_window_text">Khung giờ ngày: %1$s - %2$s</string>
+    <string name="day_window_edit_title">Chỉnh sửa khung giờ ngày</string>
+    <string name="day_window_start_label">Giờ bắt đầu (HH:mm)</string>
+    <string name="day_window_end_label">Giờ kết thúc (HH:mm)</string>
+    <string name="time_error_format">Vui lòng nhập đúng định dạng HH:mm (VD: 08:00)</string>
+    <string name="time_error_order">Giờ kết thúc phải sau giờ bắt đầu</string>
 </resources>
