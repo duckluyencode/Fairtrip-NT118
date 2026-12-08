@@ -42,10 +42,7 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.screens.explore.distanceText
 import com.tripfair.app.ui.screens.explore.ratingText
-import com.tripfair.app.ui.sample.SampleLodging
 import com.tripfair.app.ui.screens.group.IconTile
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.time.LocalDate
 
 @Composable
@@ -263,24 +260,5 @@ private fun RadioDot(selected: Boolean) {
                     .background(colors.primary, CircleShape),
             )
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun LodgingScreenPreview() {
-    TripFairTheme {
-        LodgingScreen(
-            trip = null,
-            options = SampleLodging.options,
-            fetchedAt = "09:35",
-            selected = SampleLodging.options.first().placeId,
-            loading = false,
-            saving = false,
-            error = null,
-            onSelect = {},
-            onBack = {},
-            onConfirm = {},
-        )
     }
 }

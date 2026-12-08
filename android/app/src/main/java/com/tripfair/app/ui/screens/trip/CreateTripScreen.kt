@@ -67,8 +67,6 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.screens.group.CapsLabel
 import com.tripfair.app.ui.screens.group.GroupHeading
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -453,36 +451,5 @@ private fun FormField(
             value(MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, color = colors.onSurface))
         }
         error?.let { Text(text = it, style = MaterialTheme.typography.labelSmall, color = colors.error) }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CreateTripScreenPreview() {
-    TripFairTheme {
-        CreateTripScreen(
-            state = CreateTripUiState(
-                city = "Đà Nẵng",
-                startDate = LocalDate.of(2026, 12, 12),
-                endDate = LocalDate.of(2026, 12, 14),
-                budget = "2500000",
-            ),
-            onBack = {}, onProfile = {}, onGroupChange = {}, onCityChange = {}, onDatesChange = { _, _ -> },
-            onBudgetChange = {}, onLodgingChange = {}, onTransportChange = {}, onArrivalChange = {},
-            onDepartureChange = {}, onDepartureHubChange = {}, onContinue = {},
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CreateSoloTripPreview() {
-    TripFairTheme {
-        CreateTripScreen(
-            state = CreateTripUiState(group = false, datesError = R.string.trip_error_dates_missing),
-            onBack = {}, onProfile = {}, onGroupChange = {}, onCityChange = {}, onDatesChange = { _, _ -> },
-            onBudgetChange = {}, onLodgingChange = {}, onTransportChange = {}, onArrivalChange = {},
-            onDepartureChange = {}, onDepartureHubChange = {}, onContinue = {},
-        )
     }
 }

@@ -38,8 +38,6 @@ import com.tripfair.app.ui.components.EmptyState
 import com.tripfair.app.ui.components.ErrorState
 import com.tripfair.app.ui.components.LoadingState
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -203,26 +201,5 @@ internal fun HistoryRow(entry: HistoryEntryDto, time: String, onClick: () -> Uni
             }
         }
         HorizontalDivider(thickness = 1.dp, color = colors.outline)
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SearchHistoryScreenPreview() {
-    TripFairTheme {
-        SearchHistoryScreen(
-            state = SearchHistoryUiState(
-                loading = false,
-                entries = listOf(
-                    HistoryEntryDto(1, "Cầu Vàng", null, Instant.now().toString()),
-                    HistoryEntryDto(2, "Mì Quảng", "FOOD", Instant.now().minusSeconds(86_400).toString()),
-                ),
-            ),
-            onBack = {},
-            onSearch = {},
-            onRemove = {},
-            onClear = {},
-            onRetry = {},
-        )
     }
 }

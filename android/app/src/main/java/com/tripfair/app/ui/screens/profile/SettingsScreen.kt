@@ -39,9 +39,6 @@ import com.tripfair.app.ui.components.ListDivider
 import com.tripfair.app.ui.components.ListRow
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.data.auth.Account
-import com.tripfair.app.ui.sample.SampleAccount
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Rows inside the settings cards sit in a padded card, unlike the "Tôi" list. */
 private val SettingsRowPadding = PaddingValues(vertical = 6.dp)
@@ -175,22 +172,5 @@ fun SettingsScreen(
 
     if (confirmLogout) {
         LogoutDialog(onConfirm = onLogout, onDismiss = { confirmLogout = false })
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SettingsScreenPreview() {
-    TripFairTheme {
-        SettingsScreen(
-            account = SampleAccount,
-            onBack = {},
-            onEditProfile = {},
-            onPrivacy = {},
-            onSupport = {},
-            onTerms = {},
-            onDeleteAccount = {},
-            onLogout = {},
-        )
     }
 }

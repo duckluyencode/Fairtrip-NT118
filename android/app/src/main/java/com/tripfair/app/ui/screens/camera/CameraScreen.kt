@@ -55,15 +55,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import com.tripfair.app.ui.theme.extendedColors
 import java.io.File
 
@@ -138,16 +135,11 @@ fun CameraScreen(
 ) {
     val camera = MaterialTheme.extendedColors
     val progress = remember { Animatable(0f) }
-    val inspecting = LocalInspectionMode.current
 
     DarkStatusBar()
 
     LaunchedEffect(analyzing) {
         if (!analyzing) return@LaunchedEffect
-        if (inspecting) {
-            progress.snapTo(0.65f)
-            return@LaunchedEffect
-        }
         progress.snapTo(0f)
         progress.animateTo(0.92f, tween(ANALYSIS_MILLIS, easing = LinearOutSlowInEasing))
     }
@@ -348,21 +340,5 @@ private fun AnalysisProgress(progress: Float, onCancel: () -> Unit) {
                 .clickable(role = Role.Button, onClick = onCancel)
                 .padding(horizontal = 8.dp, vertical = 2.dp),
         )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CameraScreenPreview() {
-    TripFairTheme {
-        CameraScreen(onBack = {}, onHelp = {}, analyzing = false, error = null, onCapture = {}, onLibrary = {}, onCancel = {})
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun CameraAnalyzingPreview() {
-    TripFairTheme {
-        CameraScreen(onBack = {}, onHelp = {}, analyzing = true, error = null, onCapture = {}, onLibrary = {}, onCancel = {})
     }
 }

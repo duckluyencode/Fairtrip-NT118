@@ -33,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tripfair.app.R
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import com.tripfair.app.ui.theme.extendedColors
 
 /** Long-form document page used for the privacy policy and the terms of use. */
@@ -213,11 +211,3 @@ private fun Paragraph(block: LegalBlock.Paragraph) {
 
 /** Two-digit section number, e.g. "01". */
 private fun number(value: Int) = value.toString().padStart(2, '0')
-
-@ThemePreviews
-@Composable
-private fun PrivacyPolicyPreview() {
-    TripFairTheme {
-        LegalDocumentScreen(document = PrivacyPolicy, onBack = {})
-    }
-}

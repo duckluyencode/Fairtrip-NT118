@@ -22,8 +22,6 @@ import com.tripfair.app.ui.components.InfoNote
 import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TextWithLink
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** Connects [ForgotPasswordScreen] to its [ForgotPasswordViewModel]; [onCodeSent] opens the code screen. */
 @Composable
@@ -107,20 +105,5 @@ fun ForgotPasswordScreen(
                 SupportCard(onClick = onSupport)
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun ForgotPasswordScreenPreview() {
-    TripFairTheme {
-        ForgotPasswordScreen(
-            state = ForgotPasswordUiState(),
-            onContactChange = {},
-            onBack = {},
-            onSendCode = {},
-            onBackToLogin = {},
-            onSupport = {},
-        )
     }
 }

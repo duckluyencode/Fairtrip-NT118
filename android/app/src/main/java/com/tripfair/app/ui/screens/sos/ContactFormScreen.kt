@@ -54,9 +54,6 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairSwitch
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleSos
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun ContactFormRoute(
@@ -97,7 +94,7 @@ fun ContactFormScreen(
     val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf(contact?.name.orEmpty()) }
     var phone by rememberSaveable { mutableStateOf(contact?.displayPhone.orEmpty()) }
-    var relation by rememberSaveable { mutableStateOf(contact?.relation ?: SampleSos.relations.first()) }
+    var relation by rememberSaveable { mutableStateOf(contact?.relation ?: ContactRelations.first()) }
     var receivesSos by rememberSaveable { mutableStateOf(contact?.receivesSos ?: true) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
@@ -207,7 +204,7 @@ fun ContactFormScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = stringResource(R.string.contact_form_relation), style = MaterialTheme.typography.labelMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SampleSos.relations.forEach { option ->
+                    ContactRelations.forEach { option ->
                         TripFairChip(text = option, selected = option == relation, onClick = { relation = option })
                     }
                 }
@@ -251,13 +248,5 @@ fun ContactFormScreen(
                 }
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun ContactFormScreenPreview() {
-    TripFairTheme {
-        ContactFormScreen(contact = null, onBack = {}, onSave = {})
     }
 }

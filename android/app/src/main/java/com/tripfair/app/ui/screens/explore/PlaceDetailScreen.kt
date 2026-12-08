@@ -31,9 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
-import com.tripfair.app.data.places.OpeningHoursDto
 import com.tripfair.app.data.places.PlaceDetailDto
-import com.tripfair.app.data.places.PriceDto
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.AvatarButton
 import com.tripfair.app.ui.components.ErrorState
@@ -44,8 +42,6 @@ import com.tripfair.app.ui.components.MapPin
 import com.tripfair.app.ui.components.PlacesMap
 import com.tripfair.app.ui.components.QuickFact
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun PlaceDetailRoute(
@@ -222,40 +218,6 @@ private fun PlaceContent(
             text = stringResource(R.string.detail_add_to_vote),
             onClick = onAddToVote,
             height = 52.dp,
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun PlaceDetailScreenPreview() {
-    TripFairTheme {
-        PlaceDetailScreen(
-            state = PlaceDetailUiState(
-                loading = false,
-                place = PlaceDetailDto(
-                    id = 1,
-                    source = "GOOGLE",
-                    name = "Mì Quảng Bà Mua",
-                    area = "19 Trần Bình Trọng, Hải Châu, Đà Nẵng",
-                    category = "FOOD",
-                    rating = 4.4,
-                    ratingCount = 3200,
-                    attribution = "Google Maps",
-                    description = "Quán mì Quảng lâu năm ở trung tâm Đà Nẵng.",
-                    visitMinutes = 60,
-                    openingHours = OpeningHoursDto(allDay = false, opensAt = "06:00", closesAt = "21:00"),
-                    price = PriceDto(50_000, 150_000, source = "ESTIMATED", provider = "TripFair", isEstimate = true),
-                    mapsUri = "https://maps.google.com/?cid=1",
-                ),
-            ),
-            onBack = {},
-            onProfile = {},
-            onRetry = {},
-            onToggleFavorite = {},
-            onOpenMaps = {},
-            onAddToVote = {},
-            onReviews = {},
         )
     }
 }

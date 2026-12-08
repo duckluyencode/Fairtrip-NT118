@@ -44,9 +44,6 @@ import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairCheckbox
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleSos
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun EmergencyContactsRoute(
@@ -280,23 +277,6 @@ internal fun ContactAvatar(contact: EmergencyContact, index: Int, size: Int) {
             text = contact.initials,
             style = MaterialTheme.typography.titleSmall,
             color = if (coral) colors.tertiary else colors.primary,
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun EmergencyContactsScreenPreview() {
-    TripFairTheme {
-        EmergencyContactsScreen(
-            contacts = SampleSos.contacts,
-            onToggle = {},
-            onSelectAll = {},
-            onBack = {},
-            onSave = {},
-            onAdd = {},
-            onEdit = {},
-            tripNote = SampleSos.TRIP_NOTE,
         )
     }
 }

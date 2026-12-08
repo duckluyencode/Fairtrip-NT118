@@ -54,12 +54,9 @@ import com.tripfair.app.data.trips.TripDetailDto
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleTripPlan
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 import com.tripfair.app.ui.screens.trip.tripDateRange
 import com.tripfair.app.ui.screens.trip.tripLength
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -255,13 +252,5 @@ private fun ContactField(
                 }
             },
         )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun InviteFriendsScreenPreview() {
-    TripFairTheme {
-        InviteFriendsScreen(trip = SampleTripPlan.trip, onBack = {})
     }
 }

@@ -47,8 +47,6 @@ import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.explore.categoryLabel
 import com.tripfair.app.ui.screens.explore.ratingText
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 private val Filters = listOf(
     null to R.string.filter_all,
@@ -222,43 +220,6 @@ private fun EmptyFavorites(onExplore: () -> Unit) {
             onClick = onExplore,
             trailingIcon = R.drawable.ic_arrow_right,
             height = 52.dp,
-        )
-    }
-}
-
-private val PreviewFavorites = listOf(
-    PlaceSummaryDto(1, "GOOGLE", "Cầu Rồng", "Nguyễn Văn Linh, Đà Nẵng", category = "SCENIC", categories = listOf("SCENIC"), rating = 4.7),
-    PlaceSummaryDto(2, "GOOGLE", "Mì Quảng Bà Mua", "Hải Châu, Đà Nẵng", category = "FOOD", categories = listOf("FOOD"), rating = 4.4),
-)
-
-@ThemePreviews
-@Composable
-private fun FavoritesScreenPreview() {
-    TripFairTheme {
-        FavoritesScreen(
-            state = FavoritesUiState(items = PreviewFavorites, loading = false),
-            onCategoryChange = {},
-            onUnsave = {},
-            onRetry = {},
-            onPlace = {},
-            onExplore = {},
-            onTabSelect = {},
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun FavoritesEmptyPreview() {
-    TripFairTheme {
-        FavoritesScreen(
-            state = FavoritesUiState(loading = false),
-            onCategoryChange = {},
-            onUnsave = {},
-            onRetry = {},
-            onPlace = {},
-            onExplore = {},
-            onTabSelect = {},
         )
     }
 }

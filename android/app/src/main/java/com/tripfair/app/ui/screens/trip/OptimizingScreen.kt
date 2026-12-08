@@ -39,8 +39,6 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.FillHeightScrollColumn
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 private val Steps = listOf(
     R.string.optimizing_step_tickets,
@@ -189,13 +187,5 @@ private fun StepRow(label: String, state: Int) {
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (state == 0) FontWeight.Bold else FontWeight.Normal),
             color = if (state > 0) colors.onSurfaceVariant else colors.onSurface,
         )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun OptimizingScreenPreview() {
-    TripFairTheme {
-        OptimizingScreen(onBack = {}, step = 2)
     }
 }

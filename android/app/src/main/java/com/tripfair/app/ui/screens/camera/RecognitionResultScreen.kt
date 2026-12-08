@@ -41,8 +41,6 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.explore.categoryLabel
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 import com.tripfair.app.ui.theme.extendedColors
 import kotlin.math.roundToInt
 
@@ -212,28 +210,5 @@ private fun MatchRow(item: RecognizedPlaceDto, onPlace: (Int) -> Unit) {
             Text(text = detail, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
         if (place != null) Chevron()
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun NotRecognizedPreview() {
-    TripFairTheme {
-        RecognitionResultScreen(image = null, result = RecognitionDto(), onBack = {}, onRetake = {}, onPlace = {}, onSearchByName = {})
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun RecognizedWithoutPlacePreview() {
-    TripFairTheme {
-        RecognitionResultScreen(
-            image = null,
-            result = RecognitionDto(items = listOf(RecognizedPlaceDto("Dragon Bridge", 0.96)), attribution = "Google Maps"),
-            onBack = {},
-            onRetake = {},
-            onPlace = {},
-            onSearchByName = {},
-        )
     }
 }

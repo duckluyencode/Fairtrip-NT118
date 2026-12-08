@@ -32,8 +32,6 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun DeleteAccountRoute(
@@ -131,13 +129,5 @@ fun DeleteAccountScreen(
                 isPassword = true,
             )
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun DeleteAccountScreenPreview() {
-    TripFairTheme {
-        DeleteAccountScreen(state = DeleteAccountUiState(), onPasswordChange = {}, onDelete = {}, onBack = {})
     }
 }

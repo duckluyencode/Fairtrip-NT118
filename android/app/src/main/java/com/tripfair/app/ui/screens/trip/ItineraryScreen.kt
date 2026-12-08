@@ -38,9 +38,6 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.ConfirmDialog
 import com.tripfair.app.ui.components.EmptyState
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleItinerary
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun ItineraryRoute(
@@ -245,21 +242,5 @@ private fun ItineraryMenu(onEdit: () -> Unit, onSettings: () -> Unit, onDelete: 
                 )
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun ItineraryScreenPreview() {
-    TripFairTheme {
-        ItineraryScreen(
-            title = SampleItinerary.TITLE,
-            days = SampleItinerary.days,
-            budget = SampleItinerary.BUDGET,
-            nights = SampleItinerary.NIGHTS,
-            onBack = {},
-            onEdit = {},
-            onPlace = {},
-        )
     }
 }

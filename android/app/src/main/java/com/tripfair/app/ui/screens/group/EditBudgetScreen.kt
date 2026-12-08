@@ -37,13 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
-import com.tripfair.app.data.trips.Interest
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.BudgetField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /**
  * Edits your budget and interests in the trip [tripId], or, when [inviteCode] is given, joins
@@ -224,26 +221,6 @@ private fun PreferenceOption(
             contentDescription = null,
             tint = if (selected) colors.primary else colors.outline,
             modifier = Modifier.size(14.dp),
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun EditBudgetScreenPreview() {
-    TripFairTheme {
-        EditBudgetScreen(
-            memberName = "Duy Đức",
-            groupLine = "Nhóm Đà Nẵng",
-            joining = false,
-            budget = "2500000",
-            interests = setOf(Interest.FOOD, Interest.BEACH),
-            busy = false,
-            error = null,
-            onBudgetChange = {},
-            onToggleInterest = {},
-            onBack = {},
-            onSave = {},
         )
     }
 }

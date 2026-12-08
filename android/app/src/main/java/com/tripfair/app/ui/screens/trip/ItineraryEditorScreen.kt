@@ -60,9 +60,6 @@ import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleItinerary
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun ItineraryEditorRoute(
@@ -380,23 +377,6 @@ private fun AddPlaceButton(onClick: () -> Unit) {
             text = stringResource(R.string.editor_add_place),
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
             color = color,
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun ItineraryEditorScreenPreview() {
-    TripFairTheme {
-        ItineraryEditorScreen(
-            days = SampleItinerary.editDraft(SampleItinerary.days),
-            onDaysChange = {},
-            budget = SampleItinerary.BUDGET,
-            nights = SampleItinerary.NIGHTS,
-            onBack = {},
-            onSave = {},
-            onAddPlace = {},
-            onReoptimize = {},
         )
     }
 }

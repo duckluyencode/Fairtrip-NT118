@@ -30,8 +30,6 @@ import androidx.compose.ui.unit.sp
 import com.tripfair.app.R
 import com.tripfair.app.ui.components.ListCard
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 /** "Hỗ trợ": answers to common questions. */
 @Composable
@@ -86,13 +84,5 @@ fun SupportScreen(onBack: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun SupportScreenPreview() {
-    TripFairTheme {
-        SupportScreen(onBack = {})
     }
 }

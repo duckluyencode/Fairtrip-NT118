@@ -39,9 +39,6 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleData
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun EditProfileRoute(
@@ -217,18 +214,5 @@ private fun ReadOnlyField(label: String, value: String?, @DrawableRes icon: Int)
                 color = colors.onSurfaceVariant,
             )
         }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun EditProfileScreenPreview() {
-    TripFairTheme {
-        EditProfileScreen(
-            state = EditProfileUiState(name = SampleData.USER_NAME, email = SampleData.USER_EMAIL, phone = null),
-            onNameChange = {},
-            onSave = {},
-            onBack = {},
-        )
     }
 }

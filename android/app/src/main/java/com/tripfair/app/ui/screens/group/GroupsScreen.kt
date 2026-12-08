@@ -48,11 +48,8 @@ import com.tripfair.app.ui.components.MainTabBar
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.SectionHeader
 import com.tripfair.app.ui.components.TripFairTopBar
-import com.tripfair.app.ui.sample.SampleTrip
 import com.tripfair.app.ui.screens.trip.title
 import com.tripfair.app.ui.screens.trip.tripDatesLine
-import com.tripfair.app.ui.theme.ThemePreviews
-import com.tripfair.app.ui.theme.TripFairTheme
 
 @Composable
 fun TripsRoute(
@@ -322,30 +319,6 @@ private fun EmptyTrips(onCreateTrip: () -> Unit, onJoinGroup: () -> Unit) {
             modifier = Modifier
                 .clickable(role = Role.Button, onClick = onJoinGroup)
                 .padding(4.dp),
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun GroupsScreenPreview() {
-    TripFairTheme {
-        GroupsScreen(
-            trips = SampleTrip.summaries, loading = false, error = null, onRetry = {},
-            onCreateTrip = {}, onJoinGroup = {}, onOpenTrip = {}, onSchedule = {}, onInvite = {}, onVote = {},
-            onPlaces = {}, onTabSelect = {},
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun TripsEmptyPreview() {
-    TripFairTheme {
-        GroupsScreen(
-            trips = emptyList(), loading = false, error = null, onRetry = {},
-            onCreateTrip = {}, onJoinGroup = {}, onOpenTrip = {}, onSchedule = {}, onInvite = {}, onVote = {},
-            onPlaces = {}, onTabSelect = {},
         )
     }
 }
