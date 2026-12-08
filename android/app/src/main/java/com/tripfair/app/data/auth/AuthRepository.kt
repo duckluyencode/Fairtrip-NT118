@@ -52,8 +52,8 @@ interface AuthRepository {
     val currentAccount: StateFlow<Account?>
     val pendingCode: StateFlow<PendingCode?>
 
-    /** Signs in with an email or phone number and a password. */
-    suspend fun login(contact: String, password: String): AuthError?
+    /** Signs in with an email or phone number and a password; [remember] keeps the session after the app closes. */
+    suspend fun login(contact: String, password: String, remember: Boolean = true): AuthError?
 
     /** Checks the contact is free and sends a code; the account is created once the code is verified. */
     suspend fun startRegistration(fullName: String, contact: String, password: String): AuthError?

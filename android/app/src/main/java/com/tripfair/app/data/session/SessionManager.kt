@@ -49,9 +49,17 @@ class SessionManager(private val store: SessionStore) {
         _state.value = store.load()?.let { SessionState.SignedIn(it) } ?: SessionState.SignedOut
     }
 
-    /** After sign-in, and each time the tokens are refreshed (the refresh token rotates). */
-    suspend fun signIn(tokens: SessionTokens) {
-        store.save(tokens)
+    /** False after a sign-in without "Ghi nhớ đăng nhập": the tokens then live in memory only. */
+    private var remember = true
+
+    /**
+     * After sign-in, and each time the tokens are refreshed (the refresh token rotates).
+     * With [remember] false nothing is saved, so the session ends when the app process does;
+     * a refresh keeps the choice made at sign-in.
+     */
+    suspend fun signIn(tokens: SessionTokens, remember: Boolean = this.remember) {
+        this.remember = remember
+        if (remember) store.save(tokens) else store.clear()
         _state.value = SessionState.SignedIn(tokens)
     }
 

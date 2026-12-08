@@ -38,7 +38,7 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
     /** Updates the password field. */
     fun onPasswordChange(value: String) = edit { it.copy(password = value) }
 
-    /** Ticks "Ghi nhớ đăng nhập". Not used yet: the session is always kept until logout. */
+    /** Ticks "Ghi nhớ đăng nhập"; unticked, the session ends when the app is closed. */
     fun onRememberMeChange(value: Boolean) {
         state = state.copy(rememberMe = value)
     }
@@ -50,7 +50,7 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
         if (!validate()) return
         viewModelScope.launch {
             state = state.copy(loading = true)
-            val error = auth.login(state.contact, state.password)
+            val error = auth.login(state.contact, state.password, state.rememberMe)
             state = if (error == null) state.copy(loading = false, loggedIn = true) else state.copy(loading = false, passwordError = error.message())
         }
     }
