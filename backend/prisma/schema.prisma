@@ -35,6 +35,7 @@ model User {
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
+  priceFeedback     PlacePriceFeedback[]
   otpCodes          OtpCode[]
   refreshTokens     RefreshToken[]
   searchHistory     SearchHistory[]
@@ -118,6 +119,9 @@ model Place {
   tripStops   TripStop[]
   voteOptions VoteOption[]
   lodgings    TripLodging[]
+  tripExpenses TripExpense[]
+  priceFeedback PlacePriceFeedback[]
+  participationPreferences StopParticipationPreference[]
 
   @@index([source, city])
   @@map("places")
@@ -319,6 +323,8 @@ model Trip {
   constraints TripConstraint[]
   companions  TripCompanion[]
   needs       TripNeed[]
+  expenses TripExpense[]
+  settlements TripSettlement[]
 
   @@index([ownerId])
   @@map("trips")
@@ -364,6 +370,7 @@ model TripMember {
   voteComments VoteComment[]
   needs        TripNeed[]
   companions   TripCompanion[]
+  participationPreferences StopParticipationPreference[]
 
   @@unique([tripId, userId])
   @@index([userId])
@@ -597,4 +604,100 @@ model EmergencyContact {
 
   @@unique([userId, phone])
   @@map("emergency_contacts")
+}
+enum TripExpenseCategory {
+  GENERAL
+  TRANSPORT
+}
+
+enum TripExpenseSource {
+  MANUAL
+  ESTIMATED
+}
+
+model TripExpense {
+  id            Int                 @id @default(autoincrement())
+  tripId        Int                 @map("trip_id")
+  payerMemberId Int                 @map("payer_member_id")
+  placeId       Int?                @map("place_id")
+  title         String              @db.VarChar(120)
+  amount        Int
+  occurredAt    DateTime            @map("occurred_at")
+  category      TripExpenseCategory @default(GENERAL)
+  source        TripExpenseSource   @default(MANUAL)
+
+  trip   Trip               @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  settlementId Int? @map("settlement_id")
+  settlement TripSettlement? @relation(fields: [settlementId], references: [id], onDelete: SetNull)
+  place  Place?             @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  shares TripExpenseShare[]
+
+  @@index([tripId, settlementId, occurredAt])
+  @@map("trip_expenses")
+}
+
+model TripExpenseShare {
+  expenseId Int @map("expense_id")
+  memberId  Int @map("member_id")
+  amount    Int
+
+  expense TripExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@id([expenseId, memberId])
+  @@index([memberId])
+  @@map("trip_expense_shares")
+}
+
+model TripSettlement {
+  id Int @id @default(autoincrement())
+  tripId Int @map("trip_id")
+  cutoffAt DateTime @map("cutoff_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  expenses TripExpense[]
+  transfers TripSettlementTransfer[]
+  @@index([tripId, createdAt])
+  @@map("trip_settlements")
+}
+
+model TripSettlementTransfer {
+  id Int @id @default(autoincrement())
+  settlementId Int @map("settlement_id")
+  fromMemberId Int @map("from_member_id")
+  toMemberId Int @map("to_member_id")
+  amount Int
+  paidAt DateTime? @map("paid_at")
+  settlement TripSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  @@index([settlementId])
+  @@map("trip_settlement_transfers")
+}
+
+enum PlacePriceFeedbackKind {
+  UPDATE
+  REPORT
+}
+
+model PlacePriceFeedback {
+  id Int @id @default(autoincrement())
+  placeId Int @map("place_id")
+  userId Int @map("user_id")
+  kind PlacePriceFeedbackKind
+  amountPerPerson Int? @map("amount_per_person")
+  reason String? @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  place Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([placeId, createdAt])
+  @@map("place_price_feedback")
+}
+
+model StopParticipationPreference {
+  memberId Int @map("member_id")
+  placeId Int @map("place_id")
+  participates Boolean
+  member TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  @@id([memberId, placeId])
+  @@index([placeId])
+  @@map("stop_participation_preferences")
 }

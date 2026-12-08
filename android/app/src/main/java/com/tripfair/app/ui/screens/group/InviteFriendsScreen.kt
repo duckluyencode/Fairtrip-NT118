@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -145,29 +146,25 @@ fun InviteFriendsScreen(trip: TripDetailDto, onBack: () -> Unit) {
                     color = colors.primary,
                 )
                 PrimaryButton(
-                    text = stringResource(R.string.invite_copy_code),
+                    text = stringResource(R.string.invite_share_code),
                     onClick = {
-                        scope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(name, code)))
-                            snackbar.showSnackbar(copiedMessage)
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
                         }
+                        open(Intent.createChooser(send, null))
                     },
-                    height = 44.dp,
-                    containerColor = colors.primaryContainer,
-                    contentColor = colors.primary,
+                    height = 48.dp,
                 )
-            }
-            PrimaryButton(
-                text = stringResource(R.string.invite_share_code),
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, shareText)
+                TextButton(onClick = {
+                    scope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(name, code)))
+                        snackbar.showSnackbar(copiedMessage)
                     }
-                    open(Intent.createChooser(send, null))
-                },
-                height = 44.dp,
-            )
+                }) {
+                    Text(stringResource(R.string.invite_copy_code))
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(modifier = Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(

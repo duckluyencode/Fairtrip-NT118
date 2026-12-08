@@ -11,6 +11,7 @@ import com.tripfair.app.data.places.PlaceReviewDto
 import com.tripfair.app.data.places.PlaceReviewsDto
 import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.places.PlacesRepository
+import com.tripfair.app.data.places.PriceFeedbackDto
 import com.tripfair.app.data.places.SuggestionDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,7 +40,9 @@ private class ReviewsPlaces(var failures: Int = 0) : PlacesRepository {
 
     override suspend fun search(query: String?, category: String?, cursor: PageCursor?): ApiResult<PlacePage> = TODO()
     override suspend fun suggestions(text: String, sessionToken: String?): ApiResult<List<SuggestionDto>> = TODO()
-    override suspend fun detail(id: Int, sessionToken: String?): ApiResult<PlaceDetailDto> = TODO()
+    override suspend fun detail(id: Int, sessionToken: String?, searchQuery: String?): ApiResult<PlaceDetailDto> = TODO()
+    override suspend fun contributePrice(id: Int, amountPerPerson: Long): ApiResult<PriceFeedbackDto> = TODO()
+    override suspend fun reportPrice(id: Int, reason: String): ApiResult<PriceFeedbackDto> = TODO()
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> = TODO()
     override suspend fun deleteHistoryEntry(id: Int): ApiResult<Unit> = TODO()
     override suspend fun clearHistory(): ApiResult<Unit> = TODO()

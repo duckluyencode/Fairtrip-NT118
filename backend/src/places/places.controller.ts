@@ -1,8 +1,10 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseIntPipe,
+  Post,
   Query,
   Redirect,
 } from '@nestjs/common';
@@ -21,6 +23,10 @@ import {
   PlaceReviews,
   PlaceSuggestion,
 } from './dto/place.response.js';
+import {
+  ContributePriceDto,
+  ReportPriceDto,
+} from './dto/price-feedback.dto.js';
 import { PlacesService } from './places.service.js';
 
 @ApiTags('places')
@@ -70,6 +76,30 @@ export class PlacesController {
     @Param('id', ParseIntPipe) id: number,
     @Query() query: PlaceDetailQuery,
   ): Promise<PlaceDetail> {
-    return this.places.detail(me.id, id, query, query.sessionToken);
+    return this.places.detail(me.id, id, query);
+  }
+
+  @Post(':id/price-contributions')
+  contributePrice(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ContributePriceDto,
+  ) {
+    return this.places.submitPriceFeedback(me.id, id, {
+      kind: 'UPDATE',
+      amountPerPerson: dto.amountPerPerson,
+    });
+  }
+
+  @Post(':id/price-reports')
+  reportPrice(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ReportPriceDto,
+  ) {
+    return this.places.submitPriceFeedback(me.id, id, {
+      kind: 'REPORT',
+      reason: dto.reason.trim(),
+    });
   }
 }

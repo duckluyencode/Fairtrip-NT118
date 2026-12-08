@@ -1,6 +1,7 @@
 package com.tripfair.app.ui.screens.vote
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -134,14 +135,6 @@ fun BallotScreen(
                         PrimaryButton(text = stringResource(R.string.ballot_reopen), onClick = { reopening = true }, height = 52.dp, enabled = !busy)
                     }
                 } else {
-                    OutlineButton(
-                        text = stringResource(R.string.ballot_add_place),
-                        onClick = onAddPlace,
-                        trailingIcon = R.drawable.ic_arrow_right,
-                    )
-                    if (trip.isOwner) {
-                        OutlineButton(text = stringResource(R.string.ballot_suggest), onClick = { if (!busy) onSuggest() })
-                    }
                     if (!sent) {
                         PrimaryButton(
                             text = pluralStringResource(R.plurals.ballot_send, picked, picked),
@@ -182,10 +175,26 @@ fun BallotScreen(
                 )
             }
             VoteProgress(sent = votes.ballotsSent, memberCount = votes.memberCount, deadline = trip.voteDeadline)
+            if (!closed) {
+                OutlineButton(
+                    text = stringResource(R.string.ballot_add_place),
+                    onClick = onAddPlace,
+                    trailingIcon = R.drawable.ic_arrow_right,
+                )
+                if (trip.isOwner) {
+                    OutlineButton(text = stringResource(R.string.ballot_suggest), onClick = { if (!busy) onSuggest() })
+                }
+            }
             Text(text = stringResource(R.string.ballot_options), style = MaterialTheme.typography.titleMedium)
             if (votes.items.isEmpty()) EmptyState(text = stringResource(R.string.vote_empty))
             votes.items.forEach { option ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     VoteOptionCard(option = option) {
                         Text(
                             text = stringResource(R.string.ballot_rank_line, option.rank, option.wants, option.noes),
@@ -242,7 +251,7 @@ private fun ChoiceRow(option: VoteOptionDto, enabled: Boolean, onChoose: (String
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = VoteChoice.all.size),
                 modifier = Modifier.semantics { contentDescription = "$place: $label" },
-                label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(text = label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

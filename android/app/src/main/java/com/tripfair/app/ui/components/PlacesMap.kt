@@ -39,6 +39,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.tripfair.app.BuildConfig
 import com.tripfair.app.R
 import com.tripfair.app.data.places.LocationDto
+import kotlinx.coroutines.delay
 
 /**
  * A place on the map. [number] draws a numbered coral marker (stops of a day, in order);
@@ -54,6 +55,7 @@ data class MapPin(
 
 private const val SINGLE_PIN_ZOOM = 15f
 private const val BOUNDS_PADDING_PX = 120
+private const val MAP_LOAD_TIMEOUT_MILLIS = 8_000L
 
 // Shown before any pin is known: Việt Nam as a whole.
 private val Vietnam = CameraPosition.fromLatLngZoom(LatLng(16.05, 108.2), 5f)
@@ -63,6 +65,7 @@ private fun LocationDto.latLng() = LatLng(lat, lng)
 /**
  * Google map of [pins], framed to show all of them. [route] joins the pins in order;
  * [showMyLocation] adds the blue dot (pass true only once the user granted location).
+ * [fallback] can replace the map if it is unavailable or does not finish loading.
  * Tapping a pin shows its name; tapping the name calls [onPinClick].
  */
 @Composable
@@ -71,12 +74,17 @@ fun PlacesMap(
     modifier: Modifier = Modifier,
     route: Boolean = false,
     showMyLocation: Boolean = false,
+    fallback: (@Composable () -> Unit)? = null,
     onPinClick: ((MapPin) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     // Without a key the SDK draws nothing at all (not even markers), so a box stands in
-    // for the map and says why.
+    // for the map and says why, unless the caller has its own fallback.
     if (!BuildConfig.HAS_MAPS_KEY) {
+        if (fallback != null) {
+            fallback()
+            return
+        }
         Column(
             modifier = modifier.background(colors.surfaceContainerHigh),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -94,8 +102,24 @@ fun PlacesMap(
         return
     }
 
-    val camera = rememberCameraPositionState { position = Vietnam }
+    val camera = rememberCameraPositionState {
+        position = pins.singleOrNull()?.let {
+            CameraPosition.fromLatLngZoom(it.position.latLng(), SINGLE_PIN_ZOOM)
+        } ?: Vietnam
+    }
     var loaded by remember { mutableStateOf(false) }
+    var timedOut by remember(pins) { mutableStateOf(false) }
+
+    LaunchedEffect(loaded, pins, fallback != null) {
+        if (!loaded && fallback != null) {
+            delay(MAP_LOAD_TIMEOUT_MILLIS)
+            timedOut = true
+        }
+    }
+    if (timedOut && fallback != null) {
+        fallback()
+        return
+    }
 
     // Frames the pins once the map has a size, and again whenever they change.
     LaunchedEffect(loaded, pins) {

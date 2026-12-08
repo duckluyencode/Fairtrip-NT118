@@ -14,6 +14,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -111,6 +116,7 @@ fun OptimizationResultScreen(
     val satisfaction = itinerary.members.mapNotNull { it.satisfaction }.takeIf { it.isNotEmpty() }?.average()?.toInt()
     val overspent = itinerary.warnings.any { it.code == "OVER_BUDGET" || it.code == "MEMBER_OVER_BUDGET" }
     val myId = trip.me?.memberId
+    var detailsExpanded by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TripFairTopBar(title = stringResource(R.string.result_title), onBack = onBack) {
@@ -134,17 +140,15 @@ fun OptimizationResultScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.result_caps),
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                    color = colors.primaryContainer,
+                    text = stringResource(R.string.result_my_estimated_cost),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.onPrimary,
                 )
-                satisfaction?.let {
-                    Text(
-                        text = stringResource(R.string.result_satisfaction, it),
-                        style = MaterialTheme.typography.displaySmall,
-                        color = colors.onPrimary,
-                    )
-                }
+                Text(
+                    text = formatVnd(itinerary.me.total),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = colors.onPrimary,
+                )
                 Text(
                     text = stringResource(
                         if (itinerary.lodging != null) R.string.result_summary_lodging else R.string.result_summary,
@@ -155,13 +159,7 @@ fun OptimizationResultScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.primaryContainer,
                 )
-                itinerary.fairness?.let {
-                    Text(
-                        text = stringResource(R.string.result_fairness, String.format(Locale.forLanguageTag("vi"), "%.2f", it)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.primaryContainer,
-                    )
-                }
+
             }
             Row(
                 modifier = Modifier
@@ -184,55 +182,74 @@ fun OptimizationResultScreen(
                     color = tint,
                 )
             }
-            Text(text = stringResource(R.string.result_split), style = MaterialTheme.typography.titleMedium)
-            itinerary.members.forEach { member ->
-                MemberResultCard(member = member, isYou = member.memberId == myId, remaining = itinerary.me.remaining)
+            PrimaryButton(text = stringResource(R.string.result_view_itinerary_days, trip.days), onClick = onViewItinerary, height = 52.dp)
+            TextButton(onClick = { detailsExpanded = !detailsExpanded }) {
+                Text(stringResource(if (detailsExpanded) R.string.result_hide_breakdown else R.string.result_show_breakdown))
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.tertiaryContainer, MaterialTheme.shapes.small)
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.result_group_total),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = formatVnd(itinerary.members.sumOf { it.spent }),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                )
-            }
-            Text(text = stringResource(R.string.result_privacy), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(text = stringResource(R.string.result_costs), style = MaterialTheme.typography.titleMedium)
-                Column(
+            if (detailsExpanded) {
+                satisfaction?.let {
+                    Text(
+                        text = stringResource(R.string.result_satisfaction, it),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                itinerary.fairness?.let {
+                    Text(
+                        text = stringResource(R.string.result_fairness, String.format(Locale.forLanguageTag("vi"), "%.2f", it)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                Text(text = stringResource(R.string.result_split), style = MaterialTheme.typography.titleMedium)
+                itinerary.members.forEach { member ->
+                    MemberResultCard(member = member, isYou = member.memberId == myId, remaining = itinerary.me.remaining)
+                }
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(colors.surfaceContainerLow, MaterialTheme.shapes.small)
+                        .background(colors.tertiaryContainer, MaterialTheme.shapes.small)
                         .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    itinerary.lodging?.let { lodging ->
-                        CostRow(
-                            name = stringResource(R.string.result_lodging_line, lodging.name ?: stringResource(R.string.itinerary_lodging_fallback), lodging.nights),
-                            detail = stringResource(R.string.result_lodging_detail, lodging.rooms, priceSourceLabel(lodging.priceSource, lodging.provider)),
-                            price = formatVnd(lodging.myShare).let { if (lodging.isEstimate) "~$it" else it },
-                        )
-                    }
-                    stops.distinctBy { it.placeId }.forEach { stop ->
-                        CostRow(
-                            name = stop.name ?: stringResource(R.string.itinerary_place_fallback),
-                            detail = "${who(stop, trip.memberCount)} · ${priceSourceLabel(stop.price.source, stop.price.provider)}",
-                            price = stopPrice(stop),
-                        )
+                    Text(
+                        text = stringResource(R.string.result_group_total),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = formatVnd(itinerary.members.sumOf { it.spent }),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    )
+                }
+                Text(text = stringResource(R.string.result_privacy), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(text = stringResource(R.string.result_costs), style = MaterialTheme.typography.titleMedium)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.surfaceContainerLow, MaterialTheme.shapes.small)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        itinerary.lodging?.let { lodging ->
+                            CostRow(
+                                name = stringResource(R.string.result_lodging_line, lodging.name ?: stringResource(R.string.itinerary_lodging_fallback), lodging.nights),
+                                detail = stringResource(R.string.result_lodging_detail, lodging.rooms, priceSourceLabel(lodging.priceSource, lodging.provider)),
+                                price = formatVnd(lodging.myShare).let { if (lodging.isEstimate) "~$it" else it },
+                            )
+                        }
+                        stops.distinctBy { it.placeId }.forEach { stop ->
+                            CostRow(
+                                name = stop.name ?: stringResource(R.string.itinerary_place_fallback),
+                                detail = "${who(stop, trip.memberCount)} · ${priceSourceLabel(stop.price.source, stop.price.provider)}",
+                                price = stopPrice(stop),
+                            )
+                        }
                     }
                 }
             }
-            PrimaryButton(text = stringResource(R.string.result_view_itinerary_days, trip.days), onClick = onViewItinerary, height = 52.dp)
         }
     }
 }

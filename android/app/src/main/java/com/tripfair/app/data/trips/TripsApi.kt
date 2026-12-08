@@ -429,7 +429,78 @@ data class VoteCommentDto(
 @Serializable
 data class VoteCommentRequest(val text: String)
 /** Routes under `trips`, all with the access token. */
+
+@Serializable
+data class StopParticipationRequest(val participates: Boolean)
+
+@Serializable
+data class ExpenseShareDto(
+    val memberId: Int,
+    val amount: Long,
+)
+
+@Serializable
+data class CreateExpenseRequest(
+    val title: String,
+    val payerMemberId: Int,
+    val amount: Long,
+    val occurredAt: String,
+    val category: String,
+    val source: String,
+    val splitMode: String,
+    val placeId: Int? = null,
+    val memberIds: List<Int>? = null,
+    val shares: List<ExpenseShareDto>? = null,
+)
+
+@Serializable
+data class ExpenseDto(
+    val id: Int,
+    val tripId: Int,
+    val title: String,
+    val payerMemberId: Int,
+    val amount: Long,
+    val occurredAt: String,
+    val category: String,
+    val source: String,
+    val placeId: Int? = null,
+    val shares: List<ExpenseShareDto>,
+    val settlementId: Int? = null,
+)
+
+@Serializable
+data class SettlementCutoffRequest(val cutoffAt: String)
+
+@Serializable
+data class SettlementTransferDto(
+    val id: Int,
+    val fromMemberId: Int,
+    val toMemberId: Int,
+    val amount: Long,
+    val paidAt: String? = null,
+)
+
+@Serializable
+data class SettlementDto(
+    val id: Int,
+    val cutoffAt: String,
+    val transfers: List<SettlementTransferDto>,
+)
+
 interface TripsApi {
+    @GET("trips/{id}/settlements")
+    suspend fun settlements(@Path("id") id: Int): List<SettlementDto>
+
+    @POST("trips/{id}/settlements")
+    suspend fun settle(@Path("id") id: Int, @Body request: SettlementCutoffRequest): SettlementDto
+
+    @PATCH("trips/{id}/settlements/{settlementId}/transfers/{transferId}/paid")
+    suspend fun markTransferPaid(
+        @Path("id") id: Int,
+        @Path("settlementId") settlementId: Int,
+        @Path("transferId") transferId: Int,
+    ): SettlementTransferDto
+
     /** The user's trips, newest first. */
     @GET("trips")
     suspend fun list(): List<TripSummaryDto>
@@ -532,6 +603,22 @@ interface TripsApi {
     /** The planned itinerary; 409 ITINERARY_NOT_READY before planning. */
     @GET("trips/{id}/itinerary")
     suspend fun itinerary(@Path("id") id: Int): ItineraryDto
+
+    @PATCH("trips/{id}/stops/{stopId}/me")
+    suspend fun setStopParticipation(
+        @Path("id") id: Int,
+        @Path("stopId") stopId: Int,
+        @Body request: StopParticipationRequest,
+    ): ItineraryDto
+
+    @GET("trips/{id}/expenses")
+    suspend fun expenses(@Path("id") id: Int): List<ExpenseDto>
+
+    @POST("trips/{id}/expenses")
+    suspend fun createExpense(
+        @Path("id") id: Int,
+        @Body request: CreateExpenseRequest,
+    ): ExpenseDto
 
     /** Owner: saves an itinerary in the given order; broken rules come back as warnings. */
     @PUT("trips/{id}/itinerary")

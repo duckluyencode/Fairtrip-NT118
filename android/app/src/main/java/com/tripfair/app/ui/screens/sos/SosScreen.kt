@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,7 +58,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import androidx.compose.runtime.remember
 import com.tripfair.app.R
 import com.tripfair.app.data.location.LocationProvider
 import com.tripfair.app.data.sos.SosOutcome
@@ -181,8 +182,6 @@ fun SosScreen(
                 .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
-            SafetyNote()
-            if (hasLocationPermission) LocationCard(location) else LocationPermissionCard(onRequestLocation)
             PrimaryButton(
                 text = stringResource(R.string.sos_send_sms),
                 onClick = { state = SendState.Confirming },
@@ -191,6 +190,15 @@ fun SosScreen(
                 containerColor = colors.error,
                 contentColor = colors.onError,
                 enabled = hasLocationPermission,
+            )
+            Text(
+                text = if (recipients.isEmpty()) {
+                    stringResource(R.string.sos_no_recipients)
+                } else {
+                    stringResource(R.string.sos_preview_recipients, recipientNames)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(text = stringResource(R.string.sos_quick_call), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -225,6 +233,8 @@ fun SosScreen(
                     }
                 }
             }
+            if (hasLocationPermission) LocationCard(location) else LocationPermissionCard(onRequestLocation)
+            SafetyNote()
             when {
                 outcome != null -> SentCard(outcome = outcome, recipientNames = recipientNames, onClose = onCloseOutcome)
                 state == SendState.Confirming -> ConfirmCard(
@@ -255,21 +265,30 @@ private fun SafetyNote() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(extended.errorSurface, MaterialTheme.shapes.small)
-            .border(1.dp, extended.errorBorder, MaterialTheme.shapes.small)
-            .padding(12.dp),
+            .background(
+                Brush.horizontalGradient(
+                    listOf(lerp(extended.errorSurface, colors.errorContainer, 0.55f), extended.errorSurface),
+                ),
+                MaterialTheme.shapes.large,
+            )
+            .border(1.dp, extended.errorBorder, MaterialTheme.shapes.large)
+            .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .background(colors.errorContainer, CircleShape),
+                .size(40.dp)
+                .background(colors.errorContainer, MaterialTheme.shapes.small),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painter = painterResource(R.drawable.ic_shield_alert), contentDescription = null, tint = colors.error, modifier = Modifier.size(18.dp))
+            Icon(painter = painterResource(R.drawable.ic_shield_alert), contentDescription = null, tint = colors.onErrorContainer, modifier = Modifier.size(20.dp))
         }
-        Text(text = stringResource(R.string.sos_warning), style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp))
+        Text(
+            text = stringResource(R.string.sos_warning),
+            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
+            color = colors.onSurface,
+        )
     }
 }
 

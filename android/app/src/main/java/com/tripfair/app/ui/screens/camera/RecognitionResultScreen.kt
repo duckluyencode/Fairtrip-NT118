@@ -35,6 +35,8 @@ import com.tripfair.app.R
 import com.tripfair.app.data.recognition.RecognitionDto
 import com.tripfair.app.data.recognition.RecognizedPlaceDto
 import com.tripfair.app.ui.components.Chevron
+import com.tripfair.app.ui.components.ListCard
+import androidx.compose.foundation.layout.PaddingValues
 import com.tripfair.app.ui.components.OutlineButton
 import com.tripfair.app.ui.components.PlacePlaceholder
 import com.tripfair.app.ui.components.PrimaryButton
@@ -74,15 +76,25 @@ fun RecognitionResultScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PhotoCard(image = image, best = best, onPlace = onPlace)
+            if (best?.place == null) {
+                PrimaryButton(text = stringResource(R.string.recognition_retake), onClick = onRetake, height = 52.dp)
+            }
+            best?.place?.let { place ->
+                PrimaryButton(
+                    text = stringResource(R.string.recognition_open_place, place.name),
+                    onClick = { onPlace(place.id) },
+                    trailingIcon = R.drawable.ic_arrow_right,
+                    height = 52.dp,
+                )
+            }
+            OutlineButton(
+                text = stringResource(R.string.recognition_search_by_name),
+                onClick = onSearchByName,
+                leadingIcon = R.drawable.ic_search,
+            )
             if (result.items.isNotEmpty()) {
                 Text(text = stringResource(R.string.recognition_matches), style = MaterialTheme.typography.titleMedium)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
+                ListCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)) {
                     result.items.forEach { item -> MatchRow(item = item, onPlace = onPlace) }
                 }
             }
@@ -93,15 +105,7 @@ fun RecognitionResultScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            best?.place?.let { place ->
-                PrimaryButton(
-                    text = stringResource(R.string.recognition_open_place, place.name),
-                    onClick = { onPlace(place.id) },
-                    trailingIcon = R.drawable.ic_arrow_right,
-                    height = 52.dp,
-                )
-            }
-            OutlineButton(text = stringResource(R.string.recognition_search_by_name), onClick = onSearchByName, leadingIcon = R.drawable.ic_search)
+
         }
     }
 }

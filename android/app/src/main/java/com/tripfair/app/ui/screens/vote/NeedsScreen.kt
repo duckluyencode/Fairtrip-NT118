@@ -18,6 +18,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,6 +122,7 @@ fun NeedsScreen(
     onPick: (PlaceSummaryDto, String) -> Unit,
     onSkip: (PlaceSummaryDto) -> Unit,
 ) {
+    var showForm by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TripFairTopBar(title = stringResource(R.string.needs_title), onBack = onBack) },
     ) { innerPadding ->
@@ -129,32 +134,45 @@ fun NeedsScreen(
                 .padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                text = stringResource(R.string.needs_intro),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(text = stringResource(R.string.needs_category), style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeedCategory.all.forEach {
-                    TripFairChip(text = stringResource(needCategoryLabel(it)), selected = it == category, onClick = { onCategory(it) })
+            if (showForm) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TextButton(onClick = { showForm = false }) {
+                        Text(stringResource(R.string.needs_hide_form))
+                    }
+                    Text(
+                        text = stringResource(R.string.needs_intro),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(text = stringResource(R.string.needs_category), style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NeedCategory.all.forEach {
+                            TripFairChip(text = stringResource(needCategoryLabel(it)), selected = it == category, onClick = { onCategory(it) })
+                        }
+                    }
+                    LabeledTextField(
+                        value = text,
+                        onValueChange = onText,
+                        label = stringResource(R.string.needs_text_label),
+                        leadingIcon = R.drawable.ic_search,
+                        placeholder = stringResource(R.string.needs_text_placeholder),
+                    )
+                    LabeledTextField(
+                        value = timeHint,
+                        onValueChange = onTimeHint,
+                        label = stringResource(R.string.needs_time_label),
+                        leadingIcon = R.drawable.ic_clock,
+                        placeholder = stringResource(R.string.needs_time_placeholder),
+                    )
+                    PrimaryButton(text = stringResource(R.string.needs_add), onClick = onAdd, height = 48.dp, enabled = canAdd)
                 }
+            } else {
+                PrimaryButton(
+                    text = stringResource(R.string.needs_open_form),
+                    onClick = { showForm = true },
+                    height = 48.dp,
+                )
             }
-            LabeledTextField(
-                value = text,
-                onValueChange = onText,
-                label = stringResource(R.string.needs_text_label),
-                leadingIcon = R.drawable.ic_search,
-                placeholder = stringResource(R.string.needs_text_placeholder),
-            )
-            LabeledTextField(
-                value = timeHint,
-                onValueChange = onTimeHint,
-                label = stringResource(R.string.needs_time_label),
-                leadingIcon = R.drawable.ic_clock,
-                placeholder = stringResource(R.string.needs_time_placeholder),
-            )
-            PrimaryButton(text = stringResource(R.string.needs_add), onClick = onAdd, height = 48.dp, enabled = canAdd)
             error?.let { Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 
             if (needs.isEmpty()) EmptyState(text = stringResource(R.string.needs_empty))

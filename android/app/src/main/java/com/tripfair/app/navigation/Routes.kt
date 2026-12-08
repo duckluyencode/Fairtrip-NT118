@@ -66,7 +66,11 @@ data object SearchHistory : NavKey
 
 /** One place. [sessionToken] ends the Autocomplete session that found it, so Google bills them together. */
 @Serializable
-data class PlaceDetail(val placeId: String, val sessionToken: String? = null) : NavKey
+data class PlaceDetail(
+    val placeId: String,
+    val sessionToken: String? = null,
+    val searchQuery: String? = null,
+) : NavKey
 
 /** Google reviews of the place with [placeId]. */
 @Serializable

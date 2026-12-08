@@ -1,6 +1,7 @@
 package com.tripfair.app.ui.screens.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -153,8 +155,9 @@ private fun SavedPlaceCard(place: PlaceSummaryDto, onClick: () -> Unit, onUnsave
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
+            .clip(MaterialTheme.shapes.large)
             .background(colors.surfaceContainerLow)
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -194,17 +197,24 @@ private fun EmptyFavorites(onExplore: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 8.dp, top = 56.dp),
+            .background(
+                Brush.verticalGradient(
+                    listOf(lerp(colors.surfaceContainerLow, colors.tertiaryContainer, 0.55f), colors.surfaceContainerLow),
+                ),
+                MaterialTheme.shapes.large,
+            )
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
+            .padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(88.dp)
-                .background(colors.primaryContainer, CircleShape),
+                .size(68.dp)
+                .background(colors.tertiaryContainer, MaterialTheme.shapes.large),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painter = painterResource(R.drawable.ic_heart_large), contentDescription = null, tint = colors.primary, modifier = Modifier.size(40.dp))
+            Icon(painter = painterResource(R.drawable.ic_heart_large), contentDescription = null, tint = colors.onTertiaryContainer, modifier = Modifier.size(40.dp))
         }
         Text(
             text = stringResource(R.string.favorites_empty_title),

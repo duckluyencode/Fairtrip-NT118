@@ -9,6 +9,7 @@ import com.tripfair.app.data.places.PlaceDetailDto
 import com.tripfair.app.data.places.PlacePage
 import com.tripfair.app.data.places.PlaceReviewsDto
 import com.tripfair.app.data.places.PlaceSummaryDto
+import com.tripfair.app.data.places.PriceFeedbackDto
 import com.tripfair.app.data.places.PlacesRepository
 import com.tripfair.app.data.places.SuggestionDto
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,9 @@ private fun place(id: Int, favorite: Boolean = false) =
 
 /** Two pages of results; favorites can be told to fail. */
 private class FakePlaces : PlacesRepository {
+    override suspend fun contributePrice(id: Int, amountPerPerson: Long): ApiResult<PriceFeedbackDto> = TODO()
+    override suspend fun reportPrice(id: Int, reason: String): ApiResult<PriceFeedbackDto> = TODO()
+
     var failSearch = false
     var failFavorite = false
     val categories = mutableListOf<String?>()
@@ -45,7 +49,7 @@ private class FakePlaces : PlacesRepository {
         if (failFavorite) ApiResult.Failure(ApiError(ApiError.NETWORK)) else ApiResult.Success(Unit)
 
     override suspend fun suggestions(text: String, sessionToken: String?): ApiResult<List<SuggestionDto>> = TODO()
-    override suspend fun detail(id: Int, sessionToken: String?): ApiResult<PlaceDetailDto> = TODO()
+    override suspend fun detail(id: Int, sessionToken: String?, searchQuery: String?): ApiResult<PlaceDetailDto> = TODO()
     override suspend fun reviews(id: Int): ApiResult<PlaceReviewsDto> = TODO()
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> = TODO()
     override suspend fun deleteHistoryEntry(id: Int): ApiResult<Unit> = TODO()

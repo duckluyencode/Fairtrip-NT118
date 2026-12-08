@@ -41,6 +41,8 @@ import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.BudgetField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
+import androidx.compose.material3.FilterChip
+import com.tripfair.app.ui.components.formatVnd
 
 /**
  * Edits your budget and interests in the trip [tripId], or, when [inviteCode] is given, joins
@@ -152,7 +154,28 @@ fun EditBudgetScreen(
             ) {
                 Text(text = stringResource(R.string.budget_label), style = MaterialTheme.typography.titleSmall)
                 BudgetField(digits = budget, onDigitsChange = onBudgetChange)
-                Text(text = stringResource(R.string.budget_helper), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+
+                Text(
+                    text = stringResource(R.string.budget_suggested_levels),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0L, 500_000L, 1_000_000L).forEach { amount ->
+                        FilterChip(
+                            selected = (budget.toLongOrNull() ?: 0L) == amount,
+                            onClick = { onBudgetChange(amount.toString()) },
+                            enabled = !busy,
+                            label = { Text(formatVnd(amount)) },
+                        )
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.budget_helper),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

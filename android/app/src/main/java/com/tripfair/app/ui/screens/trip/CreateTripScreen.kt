@@ -129,6 +129,10 @@ fun CreateTripScreen(
 ) {
     val colors = MaterialTheme.colorScheme
     var pickingDates by rememberSaveable { mutableStateOf(false) }
+    var showTripTimes by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.timeError) {
+        if (state.timeError != null) showTripTimes = true
+    }
 
     if (pickingDates) {
         TripDatesDialog(
@@ -238,42 +242,60 @@ fun CreateTripScreen(
                         }
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TimeField(
-                            label = stringResource(R.string.trip_arrival),
-                            value = state.arrivalTime,
-                            onChange = onArrivalChange,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TimeField(
-                            label = stringResource(R.string.trip_departure),
-                            value = state.departureTime,
-                            onChange = onDepartureChange,
-                            modifier = Modifier.weight(1f),
+                Column {
+                    TextButton(onClick = { showTripTimes = !showTripTimes }) {
+                        Text(stringResource(if (showTripTimes) R.string.trip_hide_times else R.string.trip_show_times))
+                    }
+                    if (!showTripTimes && (state.arrivalTime.isNotBlank() || state.departureTime.isNotBlank())) {
+                        Text(
+                            text = stringResource(
+                                R.string.trip_times_summary,
+                                state.arrivalTime.ifBlank { "–" },
+                                state.departureTime.ifBlank { "–" },
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
                         )
                     }
-                    if (state.departureTime.isNotBlank()) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                "AIRPORT" to R.string.trip_hub_airport,
-                                "STATION" to R.string.trip_hub_station,
-                                "OTHER" to R.string.trip_hub_other,
-                            ).forEach { (hub, label) ->
-                                TripFairChip(
-                                    text = stringResource(label),
-                                    selected = state.departureHub == hub,
-                                    onClick = { onDepartureHubChange(hub) },
-                                    style = ChipStyle.Soft,
+                    if (showTripTimes) {
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                TimeField(
+                                    label = stringResource(R.string.trip_arrival),
+                                    value = state.arrivalTime,
+                                    onChange = onArrivalChange,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TimeField(
+                                    label = stringResource(R.string.trip_departure),
+                                    value = state.departureTime,
+                                    onChange = onDepartureChange,
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
+                            if (state.departureTime.isNotBlank()) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "AIRPORT" to R.string.trip_hub_airport,
+                                        "STATION" to R.string.trip_hub_station,
+                                        "OTHER" to R.string.trip_hub_other,
+                                    ).forEach { (hub, label) ->
+                                        TripFairChip(
+                                            text = stringResource(label),
+                                            selected = state.departureHub == hub,
+                                            onClick = { onDepartureHubChange(hub) },
+                                            style = ChipStyle.Soft,
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = state.timeError?.let { stringResource(it) } ?: stringResource(R.string.trip_times_helper),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (state.timeError != null) colors.error else colors.onSurfaceVariant,
+                            )
                         }
                     }
-                    Text(
-                        text = state.timeError?.let { stringResource(it) } ?: stringResource(R.string.trip_times_helper),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (state.timeError != null) colors.error else colors.onSurfaceVariant,
-                    )
                 }
                 Row(
                     modifier = Modifier

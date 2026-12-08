@@ -203,6 +203,23 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
 
     private var tripId = 0
 
+    fun setStopParticipation(stopId: Int, participates: Boolean) {
+        if (saving || tripId == 0) return
+
+        viewModelScope.launch {
+            saving = true
+            saveError = null
+            try {
+                when (val result = trips.setStopParticipation(tripId, stopId, participates)) {
+                    is ApiResult.Success -> itinerary = result.value
+                    is ApiResult.Failure -> saveError = result.error
+                }
+            } finally {
+                saving = false
+            }
+        }
+    }
+
     /**
      * The days being edited in "Tự thiết kế lộ trình". Kept here, not in the screen, so the
      * draft is still there after picking a place on another screen.
