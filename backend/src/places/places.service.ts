@@ -8,6 +8,7 @@ import { SearchHistoryService } from '../search-history/search-history.service.j
 import type {
   PlaceDetail,
   PlacePage,
+  PlaceReviews,
   PlaceSuggestion,
   PlaceSummary,
 } from './dto/place.response.js';
@@ -437,6 +438,27 @@ export class PlacesService {
       }),
     );
     return results.filter((summary) => summary !== null);
+  }
+
+  /**
+   * Google's reviews of a place (at most five, chosen by Google). A place that is not
+   * from Google, or a server without a Google key, has none.
+   */
+  async reviews(id: number): Promise<PlaceReviews> {
+    const row = await this.assertExists(id);
+    const found =
+      row.googlePlaceId && this.google.enabled
+        ? await this.google.getReviews(row.googlePlaceId)
+        : { rating: null, ratingCount: null, reviews: [] };
+    if (!found) {
+      throw placeNotFound();
+    }
+    return {
+      rating: found.rating,
+      ratingCount: found.ratingCount,
+      items: found.reviews,
+      attribution: 'Google Maps',
+    };
   }
 
   /** Throws PLACE_NOT_FOUND unless the place exists. */

@@ -17,6 +17,7 @@ import {
   GooglePlacesClient,
   type AutocompleteSuggestion,
   type GooglePlace,
+  type GoogleReviews,
   type TextSearchRequest,
   type TextSearchResult,
 } from '../../src/places/google/google-places.client.js';
@@ -109,6 +110,25 @@ export class FakeGooglePlacesClient extends GooglePlacesClient {
     return Promise.resolve(`https://photos.example/${name}`);
   }
 
+  /** Reviews by Google place ID; a place missing here has none. */
+  reviews = new Map<string, GoogleReviews>();
+
+  getReviews(placeId: string): Promise<GoogleReviews | null> {
+    if (!this.enabled) {
+      return Promise.reject(new Error('Google is disabled in this test'));
+    }
+    if (!this.places.some((p) => p.id === placeId)) {
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(
+      this.reviews.get(placeId) ?? {
+        rating: null,
+        ratingCount: null,
+        reviews: [],
+      },
+    );
+  }
+
   getPlace(placeId: string): Promise<GooglePlace | null> {
     if (!this.enabled) {
       return Promise.reject(new Error('Google is disabled in this test'));
@@ -120,6 +140,7 @@ export class FakeGooglePlacesClient extends GooglePlacesClient {
     this.enabled = false;
     this.places = [];
     this.placesForQuery.clear();
+    this.reviews.clear();
     this.searches.length = 0;
   }
 }

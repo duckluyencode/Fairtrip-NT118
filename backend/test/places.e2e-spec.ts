@@ -554,6 +554,41 @@ describe('Places, search history and favorites (e2e)', () => {
       ]);
     });
 
+    it('lists Google reviews of a place', async () => {
+      t.google.reviews.set(googlePho.id, {
+        rating: 4.4,
+        ratingCount: 820,
+        reviews: [
+          {
+            authorName: 'Lan',
+            authorUri: 'https://maps.google.com/contrib/1',
+            authorPhotoUri: null,
+            rating: 5,
+            text: 'Phở ngon',
+            relativeTime: '2 tuần trước',
+            publishTime: '2026-11-20T03:00:00Z',
+          },
+        ],
+      });
+      const search = await get('/places?q=pho').expect(200);
+      const pho = search.body.items.find((p: Summary) => p.name === 'Phở Hồng');
+
+      const res = await get(`/places/${pho.id}/reviews`).expect(200);
+      expect(res.body).toEqual({
+        rating: 4.4,
+        ratingCount: 820,
+        attribution: 'Google Maps',
+        items: [
+          expect.objectContaining({
+            authorName: 'Lan',
+            rating: 5,
+            text: 'Phở ngon',
+          }),
+        ],
+      });
+      await get('/places/999999/reviews').expect(404);
+    });
+
     function put(id: number) {
       return api()
         .put(`/api/v1/me/favorites/${id}`)

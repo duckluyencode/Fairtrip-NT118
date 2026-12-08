@@ -7,6 +7,7 @@ import {
   type AutocompleteSuggestion,
   type DayHours,
   type GooglePlace,
+  type GoogleReviews,
   type PlaceFields,
   type TextSearchRequest,
   type TextSearchResult,
@@ -302,6 +303,35 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
     return toGooglePlace((await res.json()) as ApiPlace);
   }
 
+  async getReviews(placeId: string): Promise<GoogleReviews | null> {
+    if (!this.apiKey) {
+      throw unavailable();
+    }
+    let res: Response;
+    try {
+      res = await fetch(
+        `${BASE_URL}/places/${encodeURIComponent(placeId)}?languageCode=vi`,
+        {
+          headers: this.headers(REVIEW_FIELDS),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        },
+      );
+    } catch (error) {
+      this.logger.warn(`Google reviews failed: ${String(error)}`);
+      throw unavailable();
+    }
+    if (res.status === 404) {
+      return null;
+    }
+    if (!res.ok) {
+      this.logger.warn(
+        `Google reviews failed: HTTP ${res.status}: ${await res.text()}`,
+      );
+      throw unavailable();
+    }
+    return toGoogleReviews((await res.json()) as ApiReviews);
+  }
+
   async photoUri(name: string, maxWidthPx: number): Promise<string> {
     if (!this.apiKey) {
       throw unavailable();
@@ -364,6 +394,50 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
       'X-Goog-FieldMask': fieldMask,
     };
   }
+}
+
+/** Rating summary plus reviews: the Place Details "Enterprise + Atmosphere" tier. */
+const REVIEW_FIELDS = 'rating,userRatingCount,reviews';
+
+/** The part of a Place Details answer that REVIEW_FIELDS asks for. */
+interface ApiReviews {
+  rating?: number;
+  userRatingCount?: number;
+  reviews?: {
+    rating?: number;
+    text?: { text?: string };
+    originalText?: { text?: string };
+    relativePublishTimeDescription?: string;
+    publishTime?: string;
+    authorAttribution?: {
+      displayName?: string;
+      uri?: string;
+      photoUri?: string;
+    };
+  }[];
+}
+
+/** Maps Google's answer to GoogleReviews; a review without an author name is dropped. */
+export function toGoogleReviews(api: ApiReviews): GoogleReviews {
+  return {
+    rating: api.rating ?? null,
+    ratingCount: api.userRatingCount ?? null,
+    reviews: (api.reviews ?? []).flatMap((r) => {
+      const authorName = r.authorAttribution?.displayName;
+      if (!authorName) return [];
+      return [
+        {
+          authorName,
+          authorUri: r.authorAttribution?.uri ?? null,
+          authorPhotoUri: r.authorAttribution?.photoUri ?? null,
+          rating: r.rating ?? null,
+          text: r.text?.text ?? r.originalText?.text ?? null,
+          relativeTime: r.relativePublishTimeDescription ?? null,
+          publishTime: r.publishTime ?? null,
+        },
+      ];
+    }),
+  };
 }
 
 function unavailable(): AppError {
