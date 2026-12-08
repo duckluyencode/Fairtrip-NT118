@@ -72,6 +72,7 @@ fun OtpRoute(
     )
 }
 
+/** Six-digit code entry with a resend countdown, for sign-up and password reset. */
 @Composable
 fun OtpVerificationScreen(
     state: OtpUiState,

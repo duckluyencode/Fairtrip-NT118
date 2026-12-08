@@ -47,6 +47,7 @@ private val Steps = listOf(
     R.string.optimizing_step_fair,
 )
 
+/** Connects [OptimizingViewModel] to "Đang lập lộ trình". */
 @Composable
 fun OptimizingRoute(
     tripId: Int,

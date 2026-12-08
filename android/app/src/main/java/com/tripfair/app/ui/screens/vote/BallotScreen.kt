@@ -43,6 +43,7 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 import com.tripfair.app.ui.screens.trip.voteDeadlineText
 
+/** Connects [VotesViewModel] to the ballot screen. */
 @Composable
 fun BallotRoute(
     tripId: Int,

@@ -55,6 +55,7 @@ private val Filters = listOf(
     "SCENIC" to R.string.filter_scenic,
 )
 
+/** Connects [FavoritesViewModel] to the favorites screen. */
 @Composable
 fun FavoritesRoute(
     onPlace: (placeId: Int) -> Unit,
@@ -73,6 +74,7 @@ fun FavoritesRoute(
     )
 }
 
+/** Saved places with a category filter. */
 @Composable
 fun FavoritesScreen(
     state: FavoritesUiState,

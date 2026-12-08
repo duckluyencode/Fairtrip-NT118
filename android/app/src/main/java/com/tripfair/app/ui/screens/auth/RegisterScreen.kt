@@ -66,6 +66,7 @@ fun RegisterRoute(
     )
 }
 
+/** Sign-up form: name, contact, password, confirmation and the terms checkbox. */
 @Composable
 fun RegisterScreen(
     state: RegisterUiState,

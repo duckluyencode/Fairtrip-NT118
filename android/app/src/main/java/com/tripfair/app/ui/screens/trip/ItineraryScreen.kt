@@ -39,6 +39,7 @@ import com.tripfair.app.ui.components.ConfirmDialog
 import com.tripfair.app.ui.components.EmptyState
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [ItineraryViewModel] to the itinerary screen. */
 @Composable
 fun ItineraryRoute(
     tripId: Int,

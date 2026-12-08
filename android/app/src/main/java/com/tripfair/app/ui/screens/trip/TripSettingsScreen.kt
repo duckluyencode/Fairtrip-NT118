@@ -62,6 +62,7 @@ private val HHMM = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
 @StringRes
 private fun labelOf(options: List<Pair<String, Int>>, value: String?): Int? = options.firstOrNull { it.first == value }?.second
 
+/** Connects [TripSettingsViewModel] to the trip settings screen. */
 @Composable
 fun TripSettingsRoute(
     tripId: Int,

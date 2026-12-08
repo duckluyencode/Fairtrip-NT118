@@ -48,6 +48,7 @@ private val NightOnSurface = Color(0xFFE3EAE7)
 private val NightOnSurfaceVariant = Color(0xFFA3B1AD)
 private val NightLine = Color(0xFF34413E)
 
+/** Material 3 roles in light mode, from the Figma palette. */
 internal val LightColors = lightColorScheme(
     primary = Teal,
     onPrimary = Color.White,
@@ -85,6 +86,7 @@ internal val LightColors = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE9EEEB),
 )
 
+/** Material 3 roles in dark mode, derived from the Figma palette to meet WCAG AA contrast. */
 internal val DarkColors = darkColorScheme(
     primary = TealLight,
     onPrimary = OnTealDark,
@@ -154,6 +156,7 @@ private val CameraBackground = Color(0xFF0B1211)
 private val CameraOverlay = Color(0xA80B1211)
 private val CameraAccent = Color(0xFF78DCC8)
 
+/** Colors outside the Material 3 roles, light mode. */
 internal val LightExtendedColors = ExtendedColors(
     success = Color(0xFF2B7D5B),
     errorSurface = Color(0xFFFFF7F7),
@@ -170,6 +173,7 @@ internal val LightExtendedColors = ExtendedColors(
     cameraAccent = CameraAccent,
 )
 
+/** Colors outside the Material 3 roles, dark mode. */
 internal val DarkExtendedColors = ExtendedColors(
     success = Color(0xFF8FE0BC),
     errorSurface = Color(0xFF2A1614),
@@ -186,6 +190,7 @@ internal val DarkExtendedColors = ExtendedColors(
     cameraAccent = CameraAccent,
 )
 
+/** Provides [ExtendedColors] to `MaterialTheme.extendedColors`. */
 internal val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
 
 /** Extra theme colors, read like `MaterialTheme.extendedColors.success`. */

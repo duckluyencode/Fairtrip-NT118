@@ -40,6 +40,7 @@ import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.theme.extendedColors
 import java.util.Locale
 
+/** Connects [ItineraryViewModel] to the optimization result screen. */
 @Composable
 fun OptimizationResultRoute(
     tripId: Int,

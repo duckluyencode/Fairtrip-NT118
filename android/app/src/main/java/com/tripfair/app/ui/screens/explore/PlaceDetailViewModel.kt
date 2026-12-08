@@ -12,6 +12,7 @@ import com.tripfair.app.data.places.PlaceDetailDto
 import com.tripfair.app.data.places.PlacesRepository
 import kotlinx.coroutines.launch
 
+/** What the place detail screen shows. */
 data class PlaceDetailUiState(
     val place: PlaceDetailDto? = null,
     val loading: Boolean = true,
@@ -39,6 +40,7 @@ class PlaceDetailViewModel(private val places: PlacesRepository) : ViewModel() {
         load()
     }
 
+    /** Loads the place again after an error. */
     fun retry() {
         if (id != null) load()
     }
@@ -56,6 +58,7 @@ class PlaceDetailViewModel(private val places: PlacesRepository) : ViewModel() {
         }
     }
 
+    /** Adds or removes the place from favorites, reverting the heart if the request fails. */
     fun toggleFavorite() {
         val place = state.place ?: return
         val favorite = !place.isFavorite

@@ -16,6 +16,7 @@ private fun interFont(weight: FontWeight) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
+/** Inter, the app's only font (bundled, OFL license). */
 val Inter = FontFamily(
     interFont(FontWeight.Normal),
     interFont(FontWeight.Medium),

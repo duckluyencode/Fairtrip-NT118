@@ -12,17 +12,22 @@ import kotlinx.serialization.json.JsonObject
  * appears the next time the screen is opened.
  */
 interface TripsRepository {
+    /** The user's trips. */
     suspend fun list(): ApiResult<List<TripSummaryDto>>
 
+    /** Creates a trip from the "Tạo chuyến đi" form. */
     suspend fun create(request: CreateTripRequest): ApiResult<TripDetailDto>
 
+    /** Joins a group by invite code (trimmed and upper-cased first). */
     suspend fun join(inviteCode: String, budget: Long, interests: List<String>): ApiResult<TripDetailDto>
 
+    /** One trip with members, lodging and setup. */
     suspend fun detail(tripId: Int): ApiResult<TripDetailDto>
 
     /** Your own budget and interests in the trip. */
     suspend fun updateMe(tripId: Int, budget: Long?, interests: List<String>?): ApiResult<TripDetailDto>
 
+    /** Owner: a new invite code; the old one stops working. */
     suspend fun renewInviteCode(tripId: Int): ApiResult<TripDetailDto>
 
     /** A member leaves a group; the owner deletes the trip instead. */
@@ -31,13 +36,16 @@ interface TripsRepository {
     /** Deletes the trip for everyone; only its owner can. */
     suspend fun delete(tripId: Int): ApiResult<Unit>
 
+    /** Up to three hotels everyone can afford, for [guestsPerRoom] people per room. */
     suspend fun lodgingOptions(tripId: Int, guestsPerRoom: Int?): ApiResult<List<LodgingOptionDto>>
 
     /** A suggested hotel ([placeId]), or "Tự lo chỗ ở" when [placeId] is null. */
     suspend fun chooseLodging(tripId: Int, placeId: Int?, guestsPerRoom: Int?): ApiResult<TripDetailDto>
 
+    /** The trip's ballot. */
     suspend fun options(tripId: Int): ApiResult<VoteOptionListDto>
 
+    /** Proposes a place for the ballot. */
     suspend fun addOption(tripId: Int, placeId: Int): ApiResult<VoteOptionListDto>
 
     /** [choice] is one of [VoteChoice]. */
@@ -49,29 +57,37 @@ interface TripsRepository {
     /** Owner: adds up to five popular places of the city as app suggestions. */
     suspend fun suggestOptions(tripId: Int): ApiResult<VoteOptionListDto>
 
+    /** Every member's needs. */
     suspend fun needs(tripId: Int): ApiResult<List<TripNeedDto>>
 
+    /** Adds a need; returns the updated list. */
     suspend fun addNeed(tripId: Int, request: NeedRequest): ApiResult<List<TripNeedDto>>
 
+    /** Removes a need. */
     suspend fun deleteNeed(tripId: Int, needId: Int): ApiResult<Unit>
 
+    /** Places that match a need. */
     suspend fun needSuggestions(tripId: Int, needId: Int): ApiResult<List<PlaceSummaryDto>>
 
     /** Confirms a place for a need; [priority] is MUST or WANT. */
     suspend fun pickNeedPlace(tripId: Int, needId: Int, placeId: Int, priority: String): ApiResult<VoteOptionListDto>
 
+    /** Sends the user's ballot; their votes are locked afterwards. */
     suspend fun sendBallot(tripId: Int): ApiResult<VoteOptionListDto>
 
     /** Runs the planner (Greedy, local search, fairness check) and saves the itinerary. */
     suspend fun plan(tripId: Int): ApiResult<ItineraryDto>
 
+    /** The saved itinerary; fails with ITINERARY_NOT_READY before planning. */
     suspend fun itinerary(tripId: Int): ApiResult<ItineraryDto>
 
     /** "Tự thiết kế lộ trình": the places of each day, in visiting order. */
     suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>): ApiResult<ItineraryDto>
 
+    /** Owner: adds a fixed schedule item. */
     suspend fun addConstraint(tripId: Int, request: CreateTripConstraintRequest): ApiResult<TripDetailDto>
 
+    /** Owner: the daily window, in minutes after midnight. */
     suspend fun updateTimes(
         tripId: Int,
         dayStartMinute: Int,
@@ -84,25 +100,33 @@ interface TripsRepository {
     /** Your ticket audience: ADULT, STUDENT, CHILD or SENIOR. */
     suspend fun updateAudience(tripId: Int, audience: String): ApiResult<TripDetailDto>
 
+    /** Adds someone the user brings along. */
     suspend fun addCompanion(tripId: Int, request: CompanionRequest): ApiResult<TripDetailDto>
 
+    /** Edits a companion. */
     suspend fun updateCompanion(tripId: Int, companionId: Int, request: CompanionRequest): ApiResult<TripDetailDto>
 
+    /** Removes a companion. */
     suspend fun removeCompanion(tripId: Int, companionId: Int): ApiResult<Unit>
 
+    /** Comments on a ballot option. */
     suspend fun comments(tripId: Int, optionId: Int): ApiResult<List<VoteCommentDto>>
 
+    /** Comments on a ballot option; returns all its comments. */
     suspend fun addComment(tripId: Int, optionId: Int, text: String): ApiResult<List<VoteCommentDto>>
 
+    /** Owner: changes a fixed schedule item. */
     suspend fun updateConstraint(
         tripId: Int,
         constraintId: Int,
         request: UpdateTripConstraintRequest,
     ): ApiResult<TripDetailDto>
 
+    /** Owner: removes a fixed schedule item. */
     suspend fun deleteConstraint(tripId: Int, constraintId: Int): ApiResult<Unit>
 }
 
+/** [TripsRepository] over the backend's /trips routes. */
 class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
     private val json = ApiClient.json
 

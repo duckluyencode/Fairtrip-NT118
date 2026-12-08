@@ -15,6 +15,7 @@ import com.tripfair.app.data.network.ApiError
 import com.tripfair.app.data.network.ApiResult
 import kotlinx.coroutines.launch
 
+/** String resource for a failed contact request, chosen by the error code. */
 @StringRes
 fun contactErrorMessage(error: ApiError): Int = when (error.code) {
     ApiError.NETWORK -> R.string.error_network
@@ -51,17 +52,20 @@ class EmergencyContactsViewModel(private val repository: EmergencyContactsReposi
         viewModelScope.launch { repository.refresh() }
     }
 
+    /** Turns SOS on or off for one contact (saved with [save]). */
     fun toggle(id: Int) {
         val contact = contacts.firstOrNull { it.id == id } ?: return
         choices[id] = !contact.receivesSos
         error = null
     }
 
+    /** Turns SOS on for every contact. */
     fun selectAll() {
         saved.forEach { choices[it.id] = true }
         error = null
     }
 
+    /** Saves which contacts receive SOS messages. */
     fun save() {
         if (saving) return
         viewModelScope.launch {
@@ -91,8 +95,10 @@ class ContactFormViewModel(private val repository: EmergencyContactsRepository) 
     var done by mutableStateOf(false)
         private set
 
+    /** The saved contact with [id], or null to add a new one. */
     fun contact(id: Int?): EmergencyContact? = id?.let { repository.contacts.value.firstOrNull { it.id == id } }
 
+    /** Deletes the contact with [contactId]. */
     fun delete(contactId: Int) {
         if (saving) return
         viewModelScope.launch {
@@ -106,6 +112,7 @@ class ContactFormViewModel(private val repository: EmergencyContactsRepository) 
         }
     }
 
+    /** Adds a contact, or updates the one with [contactId]; phone problems go to [phoneError]. */
     fun save(contactId: Int?, input: ContactInput) {
         if (saving) return
         viewModelScope.launch {

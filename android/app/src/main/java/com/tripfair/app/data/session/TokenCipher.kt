@@ -12,6 +12,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /** Encrypts the tokens before they are written to disk. */
 interface TokenCipher {
+    /** Encrypted, Base64-encoded text that only this phone's key can decrypt. */
     fun encrypt(plain: String): String
 
     /** Null when the text cannot be decrypted (e.g. the key was deleted or restored elsewhere). */

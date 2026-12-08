@@ -42,6 +42,7 @@ class TripSettingsViewModel(private val trips: TripsRepository) : ViewModel() {
         load()
     }
 
+    /** Fetches the trip; what is on screen stays while it reloads. */
     fun load() {
         viewModelScope.launch {
             loading = trip == null
@@ -50,15 +51,19 @@ class TripSettingsViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Renames the trip; a blank name is ignored. */
     fun rename(name: String) {
         val trimmed = name.trim()
         if (trimmed.isNotEmpty()) patch(TripPatch.name(trimmed))
     }
 
+    /** Saves the transport mode (MOTORBIKE, CAR or WALK). */
     fun setTransport(mode: String) = patch(TripPatch.transport(mode))
 
+    /** Saves the daily start and end times, in minutes after midnight. */
     fun setTimes(dayStartMinute: Int, dayEndMinute: Int) = patch(TripPatch.times(dayStartMinute, dayEndMinute))
 
+    /** Saves the minimum break between two stops, in minutes. */
     fun setGap(minutes: Int) = patch(TripPatch.gap(minutes))
 
     /** Null [time] removes the arrival. */
@@ -67,12 +72,15 @@ class TripSettingsViewModel(private val trips: TripsRepository) : ViewModel() {
     /** Null [time] removes the departure. */
     fun setDeparture(time: String?, hub: String?, place: String?) = patch(TripPatch.departure(time, hub, place))
 
+    /** Saves your traveler type (ADULT, STUDENT, CHILD or SENIOR); ticket prices may depend on it. */
     fun setAudience(audience: String) = save { trips.updateAudience(tripId, audience) }
 
+    /** Adds a companion, or edits the one with [id]. */
     fun saveCompanion(id: Int?, request: CompanionRequest) = save {
         if (id == null) trips.addCompanion(tripId, request) else trips.updateCompanion(tripId, id, request)
     }
 
+    /** Removes a companion, then reloads the trip. */
     fun removeCompanion(id: Int) = save {
         when (val result = trips.removeCompanion(tripId, id)) {
             is ApiResult.Success -> trips.detail(tripId)

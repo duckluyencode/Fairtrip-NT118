@@ -49,6 +49,7 @@ import com.tripfair.app.ui.screens.trip.tripDateRange
 import com.tripfair.app.ui.screens.trip.tripLength
 import java.time.LocalDate
 
+/** Connects [CreateGroupViewModel] to the "Đặt tên nhóm" screen. */
 @Composable
 fun CreateGroupRoute(
     draft: TripDraft,

@@ -10,6 +10,7 @@ import com.tripfair.app.R
 import com.tripfair.app.data.auth.AuthRepository
 import kotlinx.coroutines.launch
 
+/** What the register screen shows. */
 data class RegisterUiState(
     val fullName: String = "",
     val contact: String = "",
@@ -34,16 +35,22 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private var showErrors = false
 
+    /** Updates the name field. */
     fun onFullNameChange(value: String) = edit { it.copy(fullName = value) }
 
+    /** Updates the email or phone field. */
     fun onContactChange(value: String) = edit { it.copy(contact = value) }
 
+    /** Updates the password field. */
     fun onPasswordChange(value: String) = edit { it.copy(password = value) }
 
+    /** Updates the confirmation field. */
     fun onConfirmPasswordChange(value: String) = edit { it.copy(confirmPassword = value) }
 
+    /** Ticks or unticks the terms checkbox. */
     fun onAcceptedTermsChange(value: Boolean) = edit { it.copy(acceptedTerms = value) }
 
+    /** Validates the form and creates the account; the backend then sends an OTP. */
     fun submit() {
         if (state.loading) return
         showErrors = true

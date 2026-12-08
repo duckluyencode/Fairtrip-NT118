@@ -11,6 +11,7 @@ import com.tripfair.app.data.auth.AuthRepository
 import com.tripfair.app.ui.screens.auth.message
 import kotlinx.coroutines.launch
 
+/** What the delete account screen shows. */
 data class DeleteAccountUiState(
     val password: String = "",
     @param:StringRes val passwordError: Int? = null,
@@ -23,10 +24,12 @@ class DeleteAccountViewModel(private val auth: AuthRepository) : ViewModel() {
     var state by mutableStateOf(DeleteAccountUiState())
         private set
 
+    /** Updates the password field. */
     fun onPasswordChange(value: String) {
         state = state.copy(password = value, passwordError = null)
     }
 
+    /** Checks the password is filled in, then deletes the account for good. */
     fun delete() {
         if (state.loading) return
         if (state.password.isEmpty()) {

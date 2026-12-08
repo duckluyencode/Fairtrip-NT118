@@ -55,6 +55,7 @@ import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairSwitch
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [ContactFormViewModel] to the add or edit contact screen. */
 @Composable
 fun ContactFormRoute(
     contactId: Int?,

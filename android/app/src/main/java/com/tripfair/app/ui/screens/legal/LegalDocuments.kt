@@ -22,6 +22,7 @@ data class LegalSection(
     @param:StringRes val warning: Int? = null,
 )
 
+/** A legal page: title, last update and its sections. */
 data class LegalDocument(
     @param:StringRes val title: Int,
     @param:StringRes val badge: Int,
@@ -34,6 +35,7 @@ private fun lead(lead: Int, body: Int, muted: Boolean = true) = LegalBlock.Parag
 private fun text(body: Int, muted: Boolean = true) = LegalBlock.Paragraph(null, body, muted)
 private fun note(text: Int) = LegalBlock.Note(text)
 
+/** The privacy policy page. */
 val PrivacyPolicy = LegalDocument(
     title = R.string.privacy_title,
     badge = R.string.privacy_badge,
@@ -85,6 +87,7 @@ val PrivacyPolicy = LegalDocument(
     ),
 )
 
+/** The terms of use page. */
 val TermsOfUse = LegalDocument(
     title = R.string.terms_title,
     badge = R.string.terms_badge,

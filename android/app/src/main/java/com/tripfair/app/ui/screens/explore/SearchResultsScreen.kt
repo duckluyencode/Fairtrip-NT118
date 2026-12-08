@@ -60,6 +60,7 @@ private val Filters = listOf(
     "SCENIC" to R.string.filter_scenic,
 )
 
+/** Connects [SearchResultsViewModel] to the results screen. */
 @Composable
 fun SearchResultsRoute(
     query: String,

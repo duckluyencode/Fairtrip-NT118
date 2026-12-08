@@ -52,6 +52,7 @@ import com.tripfair.app.ui.screens.explore.categoryLabel
 import com.tripfair.app.ui.screens.explore.ratingText
 import com.tripfair.app.ui.theme.extendedColors
 
+/** Home tab: search box, SOS and camera shortcuts, upcoming trip, suggested places and recent searches. */
 @Composable
 fun HomeScreen(
     userName: String,

@@ -7,12 +7,15 @@ import kotlinx.coroutines.flow.asStateFlow
 /** The two tokens the backend gives at sign-in (access: 15 minutes, refresh: 30 days). */
 data class SessionTokens(val accessToken: String, val refreshToken: String)
 
+/** Whether the app has a signed-in session. */
 sealed interface SessionState {
     /** Reading the saved session at app start; lasts a few milliseconds. */
     data object Restoring : SessionState
 
+    /** No session: the login screen is shown. */
     data object SignedOut : SessionState
 
+    /** A session with its current tokens. */
     data class SignedIn(val tokens: SessionTokens) : SessionState
 }
 
@@ -21,8 +24,10 @@ interface SessionStore {
     /** The saved tokens, or null when there are none or they cannot be read any more. */
     suspend fun load(): SessionTokens?
 
+    /** Saves the tokens, replacing older ones. */
     suspend fun save(tokens: SessionTokens)
 
+    /** Deletes the saved tokens. */
     suspend fun clear()
 }
 
@@ -50,6 +55,7 @@ class SessionManager(private val store: SessionStore) {
         _state.value = SessionState.SignedIn(tokens)
     }
 
+    /** Deletes the saved session; the navigation then shows the login screen. */
     suspend fun signOut() {
         store.clear()
         _state.value = SessionState.SignedOut

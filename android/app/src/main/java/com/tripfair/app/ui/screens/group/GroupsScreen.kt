@@ -51,6 +51,7 @@ import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.trip.title
 import com.tripfair.app.ui.screens.trip.tripDatesLine
 
+/** Connects [TripsViewModel] to the trips tab. */
 @Composable
 fun TripsRoute(
     onCreateTrip: () -> Unit,

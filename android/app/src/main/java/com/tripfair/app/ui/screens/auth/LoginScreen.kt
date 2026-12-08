@@ -54,6 +54,7 @@ fun LoginRoute(
     )
 }
 
+/** Sign-in form: contact, password, remember me, and links to register and reset the password. */
 @Composable
 fun LoginScreen(
     state: LoginUiState,

@@ -43,6 +43,7 @@ import com.tripfair.app.data.auth.Account
 /** Rows inside the settings cards sit in a padded card, unlike the "Tôi" list. */
 private val SettingsRowPadding = PaddingValues(vertical = 6.dp)
 
+/** Settings: edit profile, privacy policy, delete account, support, terms of use and logout. */
 @Composable
 fun SettingsScreen(
     account: Account?,

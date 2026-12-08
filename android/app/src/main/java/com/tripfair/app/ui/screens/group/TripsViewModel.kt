@@ -28,6 +28,7 @@ class TripsViewModel(private val trips: TripsRepository) : ViewModel() {
     var error by mutableStateOf<Int?>(null)
         private set
 
+    /** Fetches the user's trips; the spinner shows only when the list is empty. */
     fun load() {
         viewModelScope.launch {
             if (items.isEmpty()) loading = true

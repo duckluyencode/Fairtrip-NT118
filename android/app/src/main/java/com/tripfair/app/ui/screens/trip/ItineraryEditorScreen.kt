@@ -61,6 +61,7 @@ import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [ItineraryViewModel] to "Tự thiết kế lộ trình". */
 @Composable
 fun ItineraryEditorRoute(
     tripId: Int,

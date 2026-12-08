@@ -13,10 +13,13 @@ import kotlinx.serialization.json.Json
 
 /** The copy of the contact list that lets SOS work without internet. */
 interface ContactsCache {
+    /** The saved copy; empty when there is none or it cannot be read. */
     suspend fun load(): List<EmergencyContact>
 
+    /** Replaces the saved copy. */
     suspend fun save(contacts: List<EmergencyContact>)
 
+    /** Deletes the saved copy (on sign-out). */
     suspend fun clear()
 }
 
@@ -29,6 +32,7 @@ val Context.contactsDataStore: DataStore<Preferences> by preferencesDataStore(na
 private val CONTACTS = stringPreferencesKey("contacts")
 private val serializer = ListSerializer(EmergencyContact.serializer())
 
+/** [ContactsCache] stored as JSON in a DataStore file. */
 class DataStoreContactsCache(
     private val dataStore: DataStore<Preferences>,
     private val json: Json,

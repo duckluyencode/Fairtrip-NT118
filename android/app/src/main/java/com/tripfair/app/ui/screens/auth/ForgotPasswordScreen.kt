@@ -49,6 +49,7 @@ fun ForgotPasswordRoute(
     )
 }
 
+/** Asks for the email or phone number that receives a reset code. */
 @Composable
 fun ForgotPasswordScreen(
     state: ForgotPasswordUiState,

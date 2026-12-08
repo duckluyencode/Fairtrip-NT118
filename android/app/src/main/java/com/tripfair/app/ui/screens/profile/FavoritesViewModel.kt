@@ -12,6 +12,7 @@ import com.tripfair.app.data.places.PlacesRepository
 import com.tripfair.app.ui.screens.explore.loadErrorMessage
 import kotlinx.coroutines.launch
 
+/** What the favorites screen shows. */
 data class FavoritesUiState(
     val items: List<PlaceSummaryDto> = emptyList(),
     /** FOOD, FUN, SCENIC or null for all; filtered on the phone, the list is short. */
@@ -23,6 +24,7 @@ data class FavoritesUiState(
         get() = items.filter { category == null || category in it.categories || it.category == category }
 }
 
+/** The user's saved places. */
 class FavoritesViewModel(private val places: PlacesRepository) : ViewModel() {
     var state by mutableStateOf(FavoritesUiState())
         private set
@@ -31,6 +33,7 @@ class FavoritesViewModel(private val places: PlacesRepository) : ViewModel() {
         load()
     }
 
+    /** Fetches the saved places. */
     fun load() {
         state = state.copy(loading = true, error = null)
         viewModelScope.launch {
@@ -41,6 +44,7 @@ class FavoritesViewModel(private val places: PlacesRepository) : ViewModel() {
         }
     }
 
+    /** Filters by category; null shows all. */
     fun onCategoryChange(category: String?) {
         state = state.copy(category = category)
     }

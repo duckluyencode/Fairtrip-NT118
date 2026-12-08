@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.tripfair.app.data.auth.AuthRepository
 import kotlinx.coroutines.launch
 
+/** What the forgot-password screen shows. */
 data class ForgotPasswordUiState(
     val contact: String = "",
     @param:StringRes val contactError: Int? = null,
@@ -24,11 +25,13 @@ class ForgotPasswordViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private var showErrors = false
 
+    /** Updates the contact and clears its error. */
     fun onContactChange(value: String) {
         state = state.copy(contact = value)
         if (showErrors) validate()
     }
 
+    /** Validates the contact, then asks the backend to send a reset code. */
     fun sendCode() {
         if (state.loading) return
         showErrors = true
@@ -40,6 +43,7 @@ class ForgotPasswordViewModel(private val auth: AuthRepository) : ViewModel() {
         }
     }
 
+    /** Call after navigating to the OTP screen so the event fires once. */
     fun onCodeSentHandled() {
         state = state.copy(codeSent = false)
     }

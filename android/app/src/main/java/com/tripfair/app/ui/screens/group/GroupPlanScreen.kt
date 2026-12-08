@@ -45,6 +45,7 @@ import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 import com.tripfair.app.ui.screens.trip.voteDeadlineText
 
+/** Connects [TripDetailViewModel] to the group plan screen. */
 @Composable
 fun GroupPlanRoute(
     tripId: Int,

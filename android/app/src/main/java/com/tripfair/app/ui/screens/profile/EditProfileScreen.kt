@@ -40,6 +40,7 @@ import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [EditProfileViewModel] to the edit profile screen. */
 @Composable
 fun EditProfileRoute(
     onBack: () -> Unit,
@@ -58,6 +59,7 @@ fun EditProfileRoute(
     )
 }
 
+/** Edits the user's name; email and phone are shown read-only. */
 @Composable
 fun EditProfileScreen(
     state: EditProfileUiState,

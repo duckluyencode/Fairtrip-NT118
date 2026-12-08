@@ -54,6 +54,7 @@ import com.tripfair.app.ui.components.SectionHeader
 import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [SearchViewModel] to the search screen. */
 @Composable
 fun SearchRoute(
     city: String? = null,
@@ -76,6 +77,7 @@ fun SearchRoute(
     )
 }
 
+/** Search box with autocomplete suggestions and recent searches. */
 @Composable
 fun SearchScreen(
     state: SearchUiState,

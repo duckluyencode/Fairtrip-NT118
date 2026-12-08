@@ -9,6 +9,7 @@ import retrofit2.http.Query
 
 // Responses of backend/src/places, search-history and favorites (field names match the API).
 
+/** A point on the map. */
 @Serializable
 data class LocationDto(val lat: Double, val lng: Double)
 
@@ -33,6 +34,7 @@ data class PlaceSummaryDto(
     val attribution: String? = null,
 )
 
+/** Opening hours of a place today; [allDay] means open around the clock. */
 @Serializable
 data class OpeningHoursDto(
     val allDay: Boolean,
@@ -41,6 +43,7 @@ data class OpeningHoursDto(
     val closedToday: Boolean = false,
 )
 
+/** Price per person in VND, always with its source so the app can credit it and mark estimates with "~". */
 @Serializable
 data class PriceDto(
     val min: Int,
@@ -52,6 +55,10 @@ data class PriceDto(
     val isEstimate: Boolean,
 )
 
+/**
+ * One place with price, hours and visit time (GET /places/:id); prices are shown only on screens like
+ * this.
+ */
 @Serializable
 data class PlaceDetailDto(
     val id: Int,
@@ -96,28 +103,31 @@ data class PlaceReviewsDto(
     val attribution: String = "Google Maps",
 )
 
+/** One page of search results (GET /places). */
 @Serializable
 data class PlacePageDto(
     val items: List<PlaceSummaryDto>,
-    val page: Int,
-    val limit: Int,
-    /** Null for Google results: follow nextPageToken instead. */
-    val total: Int? = null,
+    /** Null on the last page. */
     val nextPageToken: String? = null,
 )
 
+/** Favorites (GET /me/favorites). */
 @Serializable
 data class PlaceListDto(val items: List<PlaceSummaryDto>)
 
+/** A place name suggested while typing. */
 @Serializable
 data class SuggestionDto(val id: Int, val name: String, val area: String? = null)
 
+/** One saved search; [searchedAt] is ISO 8601. */
 @Serializable
 data class HistoryEntryDto(val id: Int, val query: String, val category: String? = null, val searchedAt: String)
 
+/** The user's search history, newest first. */
 @Serializable
 data class HistoryListDto(val items: List<HistoryEntryDto>)
 
+/** Routes for places, search history and favorites; all need the access token. */
 interface PlacesApi {
     /** Search (saved to the history when [q] is set), or browse around [lat]/[lng]. */
     @GET("places")
@@ -126,11 +136,11 @@ interface PlacesApi {
         @Query("category") category: String?,
         @Query("lat") lat: Double?,
         @Query("lng") lng: Double?,
-        @Query("page") page: Int?,
         @Query("pageToken") pageToken: String?,
         @Query("limit") limit: Int? = null,
     ): PlacePageDto
 
+    /** Google Autocomplete through the backend; not saved to the history. */
     @GET("places/suggestions")
     suspend fun suggestions(
         @Query("q") q: String,
@@ -139,6 +149,7 @@ interface PlacesApi {
         @Query("lng") lng: Double? = null,
     ): List<SuggestionDto>
 
+    /** One place. Send the Autocomplete [sessionToken] that found it, if any. */
     @GET("places/{id}")
     suspend fun detail(
         @Path("id") id: Int,
@@ -147,24 +158,31 @@ interface PlacesApi {
         @Query("lng") lng: Double? = null,
     ): PlaceDetailDto
 
+    /** Up to five Google reviews with the overall rating. */
     @GET("places/{id}/reviews")
     suspend fun reviews(@Path("id") id: Int): PlaceReviewsDto
 
+    /** The latest searches, newest first. */
     @GET("me/search-history")
     suspend fun history(@Query("limit") limit: Int? = null): HistoryListDto
 
+    /** Deletes one saved search. */
     @DELETE("me/search-history/{id}")
     suspend fun deleteHistoryEntry(@Path("id") id: Int)
 
+    /** Deletes the whole search history. */
     @DELETE("me/search-history")
     suspend fun clearHistory()
 
+    /** Saved places, optionally of one category. */
     @GET("me/favorites")
     suspend fun favorites(@Query("category") category: String? = null): PlaceListDto
 
+    /** Saves a place; saving twice is fine. */
     @PUT("me/favorites/{placeId}")
     suspend fun addFavorite(@Path("placeId") placeId: Int)
 
+    /** Removes a saved place; removing twice is fine. */
     @DELETE("me/favorites/{placeId}")
     suspend fun removeFavorite(@Path("placeId") placeId: Int)
 }

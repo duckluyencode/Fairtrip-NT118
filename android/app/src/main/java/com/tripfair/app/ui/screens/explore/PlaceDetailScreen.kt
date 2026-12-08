@@ -43,6 +43,7 @@ import com.tripfair.app.ui.components.PlacesMap
 import com.tripfair.app.ui.components.QuickFact
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [PlaceDetailViewModel] to the place detail screen. */
 @Composable
 fun PlaceDetailRoute(
     placeId: String,

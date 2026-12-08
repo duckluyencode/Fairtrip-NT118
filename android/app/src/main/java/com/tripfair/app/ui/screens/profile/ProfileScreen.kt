@@ -55,6 +55,7 @@ import com.tripfair.app.ui.screens.trip.tripLength
 import java.time.LocalDate
 import com.tripfair.app.ui.theme.extendedColors
 
+/** Profile tab: account, trip history, emergency contacts, favorites, settings, help and logout. */
 @Composable
 fun ProfileScreen(
     account: Account?,
@@ -152,6 +153,7 @@ fun ProfileScreen(
     }
 }
 
+/** Asks the user to confirm logging out. */
 @Composable
 internal fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(

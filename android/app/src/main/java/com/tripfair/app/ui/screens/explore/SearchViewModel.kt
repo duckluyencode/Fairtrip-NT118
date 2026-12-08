@@ -17,6 +17,7 @@
     private const val TYPING_PAUSE_MILLIS = 300L
     private const val RECENT_COUNT = 5
 
+    /** What the search screen shows. */
     data class SearchUiState(
         val query: String = "",
         val suggestions: List<SuggestionDto> = emptyList(),

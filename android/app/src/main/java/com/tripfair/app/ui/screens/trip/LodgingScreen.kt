@@ -45,6 +45,7 @@ import com.tripfair.app.ui.screens.explore.ratingText
 import com.tripfair.app.ui.screens.group.IconTile
 import java.time.LocalDate
 
+/** Connects [LodgingViewModel] to "Chọn chỗ ở". */
 @Composable
 fun LodgingRoute(
     tripId: Int,

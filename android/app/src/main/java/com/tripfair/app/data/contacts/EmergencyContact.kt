@@ -32,6 +32,7 @@ data class ContactInput(
     val receivesSos: Boolean,
 )
 
+/** A Vietnamese E.164 number as people write it ("090 512 8846"); other numbers unchanged. */
 fun displayPhone(e164: String): String {
     if (!e164.startsWith("+84")) return e164
     val local = "0" + e164.removePrefix("+84")

@@ -14,11 +14,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/** How a selected [TripFairChip] is colored. */
 enum class ChipStyle {
     /** Selected chip is filled teal with white text (place filters). */
     Solid,
 
-    /** Selected chip is light teal with teal text (review filters). */
+    /** Selected chip is light teal with teal text (interest chips). */
     Soft,
 }
 

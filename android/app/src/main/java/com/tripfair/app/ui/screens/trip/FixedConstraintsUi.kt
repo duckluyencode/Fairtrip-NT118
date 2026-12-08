@@ -37,12 +37,14 @@ import com.tripfair.app.data.trips.TripConstraintDto
 import com.tripfair.app.data.trips.UpdateTripConstraintRequest
 import com.tripfair.app.ui.components.LabeledTextField
 
+/** Minutes after midnight as "HH:mm". */
 fun Int.toHhmm(): String {
     val h = this / 60
     val m = this % 60
     return "%02d:%02d".format(h, m)
 }
 
+/** "HH:mm" as minutes after midnight; a malformed part counts as 0. */
 fun hhmmToMinutes(hhmm: String): Int {
     val parts = hhmm.split(":")
     if (parts.size != 2) return 0
@@ -51,6 +53,7 @@ fun hhmmToMinutes(hhmm: String): Int {
     return h * 60 + m
 }
 
+/** The trip's fixed activities ("Hoạt động cố định"), with add, edit and delete for the owner. */
 @Composable
 fun FixedConstraintsSection(
     constraints: List<TripConstraintDto>,
@@ -146,6 +149,7 @@ fun FixedConstraintsSection(
     }
 }
 
+/** One fixed activity: title, day and time; edit and delete only for the owner. */
 @Composable
 fun ConstraintCard(
     item: TripConstraintDto,
@@ -203,6 +207,7 @@ fun ConstraintCard(
     }
 }
 
+/** Adds a fixed activity, or edits [initial]; checks the day and that the end is after the start. */
 @Composable
 fun ConstraintEditorDialog(
     initial: TripConstraintDto?,
@@ -306,6 +311,7 @@ fun ConstraintEditorDialog(
     )
 
 }
+/** The daily start and end times; the owner can tap to change them. */
 @Composable
 fun DailyTimeWindowCard(
     dayStart: String,
@@ -366,6 +372,7 @@ fun DailyTimeWindowCard(
     }
 }
 
+/** Edits the daily start and end times as "HH:mm". */
 @Composable
 fun TripTimesEditorDialog(
     initialStart: String,

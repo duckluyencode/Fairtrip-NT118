@@ -38,6 +38,7 @@ class PlaceReviewsViewModel(private val places: PlacesRepository) : ViewModel() 
         load()
     }
 
+    /** Loads the reviews again after an error. */
     fun retry() {
         if (id != null) load()
     }

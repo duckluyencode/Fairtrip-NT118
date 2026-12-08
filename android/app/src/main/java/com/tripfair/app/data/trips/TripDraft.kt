@@ -29,6 +29,7 @@ data class TripDraft(
      */
     fun wantsHotel(group: Boolean): Boolean = hotel && days > 1 && (group || budget > 0)
 
+    /** The POST /trips body for this draft; [name] is the group's name. */
     fun request(group: Boolean, name: String? = null) = CreateTripRequest(
         type = if (group) "GROUP" else "SOLO",
         name = name,

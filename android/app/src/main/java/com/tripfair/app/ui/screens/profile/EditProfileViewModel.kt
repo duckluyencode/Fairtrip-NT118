@@ -11,6 +11,7 @@ import com.tripfair.app.data.auth.AuthRepository
 import com.tripfair.app.ui.screens.auth.message
 import kotlinx.coroutines.launch
 
+/** What the edit profile screen shows. */
 data class EditProfileUiState(
     val name: String = "",
     /** Shown only: changing them needs a code sent to the new address, which comes later. */
@@ -32,10 +33,12 @@ class EditProfileViewModel(private val auth: AuthRepository) : ViewModel() {
         }
     }
 
+    /** Updates the name field. */
     fun onNameChange(value: String) {
         state = state.copy(name = value, nameError = null)
     }
 
+    /** Saves the name; a blank name is refused. */
     fun save() {
         if (state.loading) return
         if (state.name.isBlank()) {

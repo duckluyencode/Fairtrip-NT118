@@ -79,6 +79,7 @@ fun EditBudgetRoute(
     )
 }
 
+/** Your own budget and interests in a group, used both to join and to edit later. */
 @Composable
 fun EditBudgetScreen(
     memberName: String,

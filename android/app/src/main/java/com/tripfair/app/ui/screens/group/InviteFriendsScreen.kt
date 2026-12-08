@@ -60,6 +60,7 @@ import com.tripfair.app.ui.screens.trip.tripLength
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+/** Connects [TripDetailViewModel] to the invite screen, which shows the trip's invite code. */
 @Composable
 fun InviteFriendsRoute(
     tripId: Int,

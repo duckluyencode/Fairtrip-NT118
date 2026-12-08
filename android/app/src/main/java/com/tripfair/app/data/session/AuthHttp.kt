@@ -15,6 +15,7 @@ import retrofit2.http.POST
 
 /** Blocking refresh call, used from inside OkHttp where suspending is not possible. */
 interface RefreshApi {
+    /** Trades the refresh token for new tokens. */
     @POST("auth/refresh")
     fun refresh(@Body body: RefreshRequest): Call<TokensResponse>
 }

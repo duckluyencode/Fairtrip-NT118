@@ -45,6 +45,7 @@ fun NewPasswordRoute(
     )
 }
 
+/** Sets a new password after the reset code was verified. */
 @Composable
 fun NewPasswordScreen(
     state: NewPasswordUiState,

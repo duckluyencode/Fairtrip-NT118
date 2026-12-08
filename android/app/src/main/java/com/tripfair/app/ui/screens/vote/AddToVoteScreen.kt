@@ -53,6 +53,7 @@ import com.tripfair.app.ui.screens.explore.ratingText
 import com.tripfair.app.ui.screens.trip.title
 import com.tripfair.app.ui.screens.trip.tripDatesLine
 
+/** Connects [AddToVoteViewModel] to the "Thêm vào bình chọn" screen. */
 @Composable
 fun AddToVoteRoute(
     placeId: String,

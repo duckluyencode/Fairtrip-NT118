@@ -72,6 +72,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
+/** Connects [CreateTripViewModel] to the "Tạo chuyến đi" screen. */
 @Composable
 fun CreateTripRoute(
     onBack: () -> Unit,

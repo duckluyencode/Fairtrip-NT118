@@ -30,6 +30,7 @@ import com.tripfair.app.ui.components.ProgressBar
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 
+/** Connects [VotesViewModel] to the vote list screen. */
 @Composable
 fun VoteListRoute(
     tripId: Int,

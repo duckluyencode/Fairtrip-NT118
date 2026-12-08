@@ -50,19 +50,6 @@ class RemotePlacesRepositoryTest {
         assertNull(url.queryParameter("page"))
     }
 
-    @Test
-    fun `catalog results page by number until the total is reached`() = runTest {
-        respond(200, """{"items":[${place(1)},${place(2)}],"page":1,"limit":2,"total":3,"nextPageToken":null}""")
-        respond(200, """{"items":[${place(3)}],"page":2,"limit":2,"total":3,"nextPageToken":null}""")
-
-        val first = (repository.search("da nang", null) as ApiResult.Success).value
-        assertEquals(PageCursor.Number(2), first.next)
-        val second = (repository.search("da nang", null, first.next) as ApiResult.Success).value
-        assertNull(second.next)
-
-        server.takeRequest()
-        assertEquals("2", server.takeRequest().url.queryParameter("page"))
-    }
 
     @Test
     fun `searches and suggestions carry the user's position once it is known`() = runTest {

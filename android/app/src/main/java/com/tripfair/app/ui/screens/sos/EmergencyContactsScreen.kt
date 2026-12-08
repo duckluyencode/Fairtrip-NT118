@@ -45,6 +45,7 @@ import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairCheckbox
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [EmergencyContactsViewModel] to the emergency contacts screen. */
 @Composable
 fun EmergencyContactsRoute(
     onBack: () -> Unit,

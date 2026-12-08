@@ -33,6 +33,7 @@ import com.tripfair.app.ui.components.LabeledTextField
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.TripFairTopBar
 
+/** Connects [DeleteAccountViewModel] to the delete account screen. */
 @Composable
 fun DeleteAccountRoute(
     onBack: () -> Unit,

@@ -52,12 +52,14 @@ class LodgingViewModel(private val trips: TripsRepository) : ViewModel() {
 
     private var tripId = 0
 
+    /** Loads the suggestions the first time the screen shows for [tripId]. */
     fun start(tripId: Int) {
         if (this.tripId == tripId) return
         this.tripId = tripId
         load()
     }
 
+    /** Fetches the three hotel suggestions. */
     fun load() {
         viewModelScope.launch {
             loading = true
@@ -83,11 +85,13 @@ class LodgingViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Picks a hotel, or [SELF_LODGING] for "Tự lo chỗ ở". */
     fun select(placeId: Int) {
         selected = placeId
         error = null
     }
 
+    /** Saves the chosen hotel (none for "Tự lo chỗ ở") with its guests per room. */
     fun confirm() {
         if (saving) return
         viewModelScope.launch {
@@ -102,6 +106,7 @@ class LodgingViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Call after navigating so the event fires once. */
     fun onNavigated() {
         done = false
     }
@@ -126,12 +131,14 @@ class OptimizingViewModel(private val trips: TripsRepository) : ViewModel() {
 
     private var tripId = 0
 
+    /** Starts planning the first time the screen shows for [tripId]. */
     fun start(tripId: Int) {
         if (this.tripId == tripId) return
         this.tripId = tripId
         plan()
     }
 
+    /** Asks the backend to plan the trip while the on-screen steps advance on a timer. */
     fun plan() {
         error = null
         step = 0
@@ -162,6 +169,7 @@ class OptimizingViewModel(private val trips: TripsRepository) : ViewModel() {
 
 /** The planned itinerary of a trip, with the trip itself for its title and members. */
 class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
+    /** Saves the daily start and end times of the trip, in minutes after midnight. */
     fun updateTripTimes(dayStartMinute: Int, dayEndMinute: Int) {
         if (saving) return
         viewModelScope.launch {
@@ -205,14 +213,17 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
     /** The day (index) a picked place goes to. */
     private var addingToDay = 0
 
+    /** Starts the editor draft from [days], unless a draft is already open. */
     fun startEditing(days: List<ItineraryDay>) {
         if (editorDays == null) editorDays = days
     }
 
+    /** Replaces the editor draft. */
     fun onEditorChange(days: List<ItineraryDay>) {
         editorDays = days
     }
 
+    /** Remembers the day a place picked on the search screen will be added to. */
     fun onAddPlaceTo(dayIndex: Int) {
         addingToDay = dayIndex
     }
@@ -245,6 +256,7 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
     var deleted by mutableStateOf(false)
         private set
 
+    /** Deletes the trip; a success sets [deleted]. */
     fun deleteTrip() {
         viewModelScope.launch {
             when (val result = trips.delete(tripId)) {
@@ -277,6 +289,7 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
         load()
     }
 
+    /** Fetches the itinerary and the trip together. */
     fun load() {
         viewModelScope.launch {
             loading = itinerary == null
@@ -291,6 +304,7 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Adds a fixed activity ("Hoạt động cố định") and refreshes the trip. */
     fun addConstraint(request: CreateTripConstraintRequest) {
         if (saving) return
         viewModelScope.launch {
@@ -306,6 +320,7 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Changes a fixed activity and refreshes the trip. */
     fun updateConstraint(constraintId: Int, request: UpdateTripConstraintRequest) {
         if (saving) return
         viewModelScope.launch {
@@ -321,6 +336,7 @@ class ItineraryViewModel(private val trips: TripsRepository) : ViewModel() {
         }
     }
 
+    /** Deletes a fixed activity and refreshes the trip. */
     fun removeConstraint(constraintId: Int) {
         if (saving) return
         viewModelScope.launch {

@@ -10,8 +10,10 @@ object AuthValidation {
     /** Vietnamese mobile number: 10 digits starting with 0. */
     private val Phone = Regex("^0\\d{9}$")
 
+    /** True for something shaped like an email address. */
     fun isEmail(input: String): Boolean = Email.matches(input.trim())
 
+    /** True for a Vietnamese mobile number, with or without +84 and separators. */
     fun isPhone(input: String): Boolean = normalizePhone(input)?.let(Phone::matches) == true
 
     /** Accounts are found by email or phone number, so either is accepted. */
@@ -28,6 +30,7 @@ object AuthValidation {
     fun isPassword(input: String): Boolean =
         input.length >= PASSWORD_MIN_LENGTH && input.any(Char::isLetter) && input.any(Char::isDigit)
 
+    /** True for exactly six digits. */
     fun isCode(input: String): Boolean = input.length == CODE_LENGTH && input.all(Char::isDigit)
 
     /** Drops spaces, dots, dashes and brackets, and turns +84 into 0; null if anything else is left. */

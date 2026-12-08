@@ -52,6 +52,7 @@ internal fun searchedAtLabel(entry: HistoryEntryDto, zone: ZoneId = ZoneId.syste
     return if (at.toLocalDate() == LocalDate.now(zone)) at.format(TimeFormat) else at.format(DayFormat)
 }
 
+/** Connects [SearchHistoryViewModel] to the search history screen. */
 @Composable
 fun SearchHistoryRoute(
     onBack: () -> Unit,
@@ -68,6 +69,7 @@ fun SearchHistoryRoute(
     )
 }
 
+/** Past searches with delete per item and clear all. */
 @Composable
 fun SearchHistoryScreen(
     state: SearchHistoryUiState,

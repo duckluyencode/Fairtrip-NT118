@@ -7,6 +7,7 @@ import com.tripfair.app.data.auth.AuthValidation
 
 // Field checks shared by the account screens; each returns the message to show, or null if the input is fine.
 
+/** String resource for what is wrong with an email or phone number, or null when it is valid. */
 @StringRes
 internal fun contactError(contact: String): Int? = when {
     contact.isBlank() -> R.string.auth_error_contact_required
@@ -22,6 +23,7 @@ internal fun emailError(email: String): Int? = when {
     else -> null
 }
 
+/** String resource for a new password that breaks the password rules, or null. */
 @StringRes
 internal fun newPasswordError(password: String): Int? = when {
     password.isEmpty() -> R.string.auth_error_password_required
@@ -29,6 +31,7 @@ internal fun newPasswordError(password: String): Int? = when {
     else -> null
 }
 
+/** String resource when the confirmation is empty or differs from [password], or null. */
 @StringRes
 internal fun confirmPasswordError(password: String, confirm: String): Int? = when {
     confirm.isEmpty() -> R.string.auth_error_confirm_required
@@ -36,6 +39,7 @@ internal fun confirmPasswordError(password: String, confirm: String): Int? = whe
     else -> null
 }
 
+/** String resource that explains this error to the user. */
 @StringRes
 internal fun AuthError.message(): Int = when (this) {
     AuthError.WrongCredentials -> R.string.auth_error_wrong_credentials

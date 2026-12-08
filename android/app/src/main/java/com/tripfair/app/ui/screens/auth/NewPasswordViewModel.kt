@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.tripfair.app.data.auth.AuthRepository
 import kotlinx.coroutines.launch
 
+/** What the new-password screen shows. */
 data class NewPasswordUiState(
     val password: String = "",
     val confirmPassword: String = "",
@@ -26,10 +27,13 @@ class NewPasswordViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private var showErrors = false
 
+    /** Updates the new password. */
     fun onPasswordChange(value: String) = edit { it.copy(password = value) }
 
+    /** Updates the confirmation field. */
     fun onConfirmPasswordChange(value: String) = edit { it.copy(confirmPassword = value) }
 
+    /** Validates both fields and sends the new password with the reset token. */
     fun save() {
         if (state.loading) return
         showErrors = true

@@ -39,6 +39,7 @@ import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairTopBar
 import com.tripfair.app.ui.screens.trip.TripLoadScaffold
 
+/** Vietnamese label for a need category. */
 @StringRes
 fun needCategoryLabel(category: String): Int = when (category) {
     NeedCategory.SCENIC -> R.string.need_category_scenic
@@ -51,6 +52,7 @@ fun needCategoryLabel(category: String): Int = when (category) {
     else -> R.string.need_category_other
 }
 
+/** Connects [NeedsViewModel] to the needs screen. */
 @Composable
 fun NeedsRoute(
     tripId: Int,

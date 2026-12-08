@@ -28,9 +28,12 @@ data class ApiError(val code: String, val status: Int? = null, val message: Stri
     }
 }
 
+/** The outcome of a backend call: a value, or an [ApiError] to show. */
 sealed interface ApiResult<out T> {
+    /** The call worked. */
     data class Success<T>(val value: T) : ApiResult<T>
 
+    /** The call failed; [error] says why. */
     data class Failure(val error: ApiError) : ApiResult<Nothing>
 }
 
@@ -50,6 +53,10 @@ suspend fun <T> apiCall(json: Json, block: suspend () -> T): ApiResult<T> =
         ApiResult.Failure(ApiError(ApiError.UNEXPECTED, message = e.message.orEmpty()))
     }
 
+/**
+ * Reads the backend's error body `{ statusCode, code, message }`; any other body becomes
+ * [ApiError.UNEXPECTED].
+ */
 internal fun errorOf(json: Json, status: Int, body: String?): ApiError {
     val parsed = body?.let {
         try {
