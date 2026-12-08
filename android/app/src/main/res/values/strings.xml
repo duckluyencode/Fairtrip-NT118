@@ -452,7 +452,7 @@
     <string name="need_category_experience">Trải nghiệm</string>
     <string name="need_category_other">Khác</string>
     <string name="trip_settings_title">Cài đặt chuyến đi</string>
-    <string name="settings_owner_note">Đổi thiết lập sẽ xóa lộ trình đã lập; trưởng nhóm cần lập lại.</string>
+    <string name="settings_owner_note">Đổi tên vẫn giữ lộ trình. Khi thay đổi phương tiện, khung giờ hoặc thông tin đến/về, bạn cần lập lại lộ trình.</string>
     <string name="settings_member_note">Chỉ trưởng nhóm đổi được thiết lập chuyến. Phần của bạn ở bên dưới.</string>
     <string name="settings_section_trip">Chuyến đi</string>
     <string name="settings_section_plan">Kế hoạch</string>

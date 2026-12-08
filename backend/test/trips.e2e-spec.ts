@@ -487,6 +487,40 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         .expect((res) => expect(res.body.code).toBe('NOT_TRIP_OWNER'));
     });
 
+    it('keeps a planned itinerary when renaming or saving identical settings', async () => {
+      const { id } = await createTrip(owner);
+      const placeId = await idOf(RESTAURANT);
+      const path = `/trips/${id}`;
+      const itinerary = await as(owner)
+        .put(`${path}/itinerary`, { days: [{ day: 1, placeIds: [placeId] }] })
+        .expect(200);
+      expect(itinerary.body.days[0].stops).toHaveLength(1);
+
+      await as(owner)
+        .patch(path, {
+          name: 'Chuyến đi mới',
+          transport: 'MOTORBIKE',
+          arrivalPlace: null,
+        })
+        .expect(200)
+        .expect((res) => {
+          expect(res.body).toMatchObject({
+            name: 'Chuyến đi mới',
+            status: 'PLANNED',
+          });
+        });
+      await as(owner)
+        .patch(`${path}/times`, { dayStartMinute: 480, dayEndMinute: 1260 })
+        .expect(200);
+      const retained = await as(owner).get(`${path}/itinerary`).expect(200);
+      expect(retained.body.days).toEqual(itinerary.body.days);
+
+      await as(owner)
+        .patch(path, { dayStart: '09:00' })
+        .expect(200)
+        .expect((res) => expect(res.body.status).toBe('DRAFT'));
+    });
+
     it('changes the daily window and the pause between visits', async () => {
       const trip = await createTrip(owner);
       const res = await as(owner)
