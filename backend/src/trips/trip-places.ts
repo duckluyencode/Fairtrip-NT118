@@ -50,12 +50,15 @@ export interface TripPlace {
 }
 
 const GOOGLE_ATTRIBUTION = 'Google Maps';
-// Two Text Search calls per planning: sights and places to eat. Results are read with
-// prices and opening hours (PLANNING field mask), so no detail call per place is needed.
-const SIGHTS_QUERY = 'điểm tham quan nổi tiếng';
-const FOOD_QUERY = 'quán ăn ngon nổi tiếng';
-const SIGHTS_COUNT = 20;
-const FOOD_COUNT = 10;
+// Four Text Search calls per planning, up to 40 places: sights, restaurants (enough for
+// two meals a day over a week), cafés and places young people go out to. Results are read
+// with prices and opening hours (PLANNING field mask), so no detail call per place is needed.
+const DISCOVER_SEARCHES: { query: string; count: number; type?: string }[] = [
+  { query: 'điểm tham quan nổi tiếng', count: 15 },
+  { query: 'quán ăn ngon nổi tiếng', count: 15, type: 'restaurant' },
+  { query: 'quán cà phê đẹp', count: 5 },
+  { query: 'khu vui chơi giải trí giới trẻ', count: 5 },
+];
 // Hotels and the like are planned as lodging, not as places to visit.
 const NOT_A_SIGHT = new Set(['lodging', 'hotel', 'motel', 'hostel']);
 
@@ -185,31 +188,30 @@ export class TripPlacesService {
   }
 
   /**
-   * Places to plan a trip from when nobody picked any: popular sights and places to eat
-   * in the city from Google.
+   * Places to plan a trip from when nobody picked any: popular sights, places to eat,
+   * cafés and places to go out in the city from Google.
    */
   async discover(city: string): Promise<TripPlace[]> {
     if (!this.google.enabled) {
       throw googlePlacesUnavailable();
     }
-    const [sights, food] = await Promise.all([
-      this.google.search({
-        query: `${SIGHTS_QUERY} ${city}`,
-        pageSize: SIGHTS_COUNT,
-        withDetails: true,
-      }),
-      this.google.search({
-        query: `${FOOD_QUERY} ${city}`,
-        pageSize: FOOD_COUNT,
-        includedType: 'restaurant',
-        withDetails: true,
-      }),
-    ]);
-    const found = [...sights.places, ...food.places].filter(
-      (place, index, all) =>
-        !place.types.some((t) => NOT_A_SIGHT.has(t)) &&
-        all.findIndex((p) => p.id === place.id) === index,
+    const results = await Promise.all(
+      DISCOVER_SEARCHES.map(({ query, count, type }) =>
+        this.google.search({
+          query: `${query} ${city}`,
+          pageSize: count,
+          includedType: type,
+          withDetails: true,
+        }),
+      ),
     );
+    const found = results
+      .flatMap((r) => r.places)
+      .filter(
+        (place, index, all) =>
+          !place.types.some((t) => NOT_A_SIGHT.has(t)) &&
+          all.findIndex((p) => p.id === place.id) === index,
+      );
     const ids = await this.places.storeGoogleIds(found.map((p) => p.id));
     const published = await this.prisma.place.findMany({
       where: { id: { in: [...ids.values()] }, priceSource: { not: null } },

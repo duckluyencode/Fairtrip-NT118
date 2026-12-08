@@ -74,7 +74,7 @@ Cuối cùng kết quả được kiểm tra lại: ai vượt ngân sách hoặ
 
 ## 4. Từ thuật toán tới lộ trình thật ([planning.service.ts](../backend/src/trips/planning.service.ts))
 
-1. **Ứng viên**: các điểm đã chọn hoặc đưa vào bình chọn; chưa có thì tìm "điểm tham quan nổi tiếng" và "quán ăn ngon nổi tiếng" của thành phố trên Google Places (2 lượt Text Search, lấy luôn giá và giờ mở cửa).
+1. **Ứng viên**: các điểm đã chọn hoặc đưa vào bình chọn; chưa có thì tìm trên Google Places 15 "điểm tham quan nổi tiếng", 15 "quán ăn ngon nổi tiếng" (chỉ nhà hàng), 5 "quán cà phê đẹp" và 5 "khu vui chơi giải trí giới trẻ" của thành phố (4 lượt Text Search, tối đa 40 điểm, lấy luôn giá và giờ mở cửa).
 2. **Giá**: vé đối tác → `priceRange` của Google → loại điểm thường miễn phí (bãi biển, công viên, chùa, cầu…) = 0đ → bảng quy đổi `priceLevel` → mức mặc định theo nhóm.
 3. **Giờ mở cửa**: Google trả giờ cho từng thứ trong tuần; ngày nào điểm đóng cửa thì đưa vào `closedDays`.
 4. **Tiền phòng**: 2 người một phòng theo thứ tự vào nhóm, tiền mỗi phòng chia đều cho người ở; phần này trừ khỏi ngân sách trước khi lập lộ trình.

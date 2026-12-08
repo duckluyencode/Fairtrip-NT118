@@ -1152,8 +1152,12 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
       });
 
       // No places were picked: popular places of the city were searched, hotels left out.
-      expect(t.google.searches.map((s) => s.query)).toContain(
-        'điểm tham quan nổi tiếng Đà Nẵng',
+      expect(t.google.searches.map((s) => s.query)).toEqual(
+        expect.arrayContaining([
+          'điểm tham quan nổi tiếng Đà Nẵng',
+          'quán cà phê đẹp Đà Nẵng',
+          'khu vui chơi giải trí giới trẻ Đà Nẵng',
+        ]),
       );
       const names = stopsOf(planned).map((s) => s.name);
       expect(names).not.toContain('Nhà nghỉ An');
