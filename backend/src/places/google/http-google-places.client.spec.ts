@@ -165,6 +165,8 @@ describe('HttpGooglePlacesClient', () => {
     expect(init.headers).toMatchObject({ 'X-Goog-Api-Key': 'test-key' });
     const mask = (init.headers as Record<string, string>)['X-Goog-FieldMask'];
     expect(mask).toContain('places.displayName');
+    // Lists show no rating, so the search stays at the Pro tier.
+    expect(mask).not.toContain('rating');
     expect(mask).not.toContain('regularOpeningHours');
     expect(JSON.parse(init.body as string)).toEqual({
       textQuery: 'phở',
@@ -200,6 +202,7 @@ describe('HttpGooglePlacesClient', () => {
     const mask = (init.headers as Record<string, string>)['X-Goog-FieldMask'];
     expect(mask).toContain('places.priceLevel');
     expect(mask).toContain('places.regularOpeningHours');
+    expect(mask).toContain('places.rating');
   });
 
   it('fails the search with 503 when Google errors', async () => {
@@ -268,6 +271,53 @@ describe('HttpGooglePlacesClient', () => {
     await expect(google.getPlace('x')).rejects.toMatchObject({
       code: 'GOOGLE_PLACES_UNAVAILABLE',
     });
+  });
+
+  it('reads each place once per field set and asks only for what the caller needs', async () => {
+    const fetch = vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify(apiPlace), { status: 200 })),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const google = client('test-key');
+    const maskOf = (call: number) =>
+      (
+        (fetch.mock.calls[call] as unknown as [string, RequestInit])[1]
+          .headers as Record<string, string>
+      )['X-Goog-FieldMask'];
+
+    await google.getPlace('ChIJ-pho', undefined, 'trip');
+    const again = await google.getPlace('ChIJ-pho', undefined, 'trip');
+    expect(again?.name).toBe('Phở Hồng');
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await google.getPlace('ChIJ-pho', undefined, 'summary');
+    expect(maskOf(1)).not.toContain('rating');
+    await google.getPlace('ChIJ-pho', undefined, 'name');
+    expect(maskOf(2)).toBe('displayName');
+
+    // The call that ends an autocomplete session always reaches Google.
+    await google.getPlace('ChIJ-pho', 'session-1');
+    await google.getPlace('ChIJ-pho', 'session-2');
+    expect(fetch).toHaveBeenCalledTimes(5);
+  });
+
+  it('reuses a photo address for the same size', async () => {
+    const fetch = vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ photoUri: 'https://photo/1' }), {
+          status: 200,
+        }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const google = client('test-key');
+
+    await google.photoUri('places/p/photos/1', 400);
+    await expect(google.photoUri('places/p/photos/1', 400)).resolves.toBe(
+      'https://photo/1',
+    );
+    await google.photoUri('places/p/photos/1', 1200);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
 

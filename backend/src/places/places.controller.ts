@@ -53,7 +53,7 @@ export class PlacesController {
   @Get('photo')
   @Redirect()
   async photo(@Query() query: PlacePhotoQuery): Promise<{ url: string }> {
-    return { url: await this.places.photoUri(query.name) };
+    return { url: await this.places.photoUri(query.name, query.w) };
   }
 
   /** Up to five Google reviews with the overall rating, credited to Google Maps. */

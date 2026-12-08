@@ -26,8 +26,8 @@ import { googleDetail, googleSummary } from './places.mapper.js';
 // Text used to browse places around the user when there is no search text.
 const DISCOVER_QUERY = 'điểm tham quan';
 const NEAR_RADIUS_METERS = 30_000;
-// Wide enough for the place screen's header on a phone, small enough to load fast.
-const PHOTO_WIDTH_PX = 800;
+// List cards; the place screen asks for DETAIL_PHOTO_WIDTH_PX (places.mapper.ts).
+const PHOTO_WIDTH_PX = 400;
 // Google pages read at most per search when the category filter leaves a page empty.
 const MAX_EXTRA_PAGES = 2;
 // What a category means next to a searched name: "<this> gần <name>".
@@ -242,9 +242,9 @@ export class PlacesService {
     };
   }
 
-  /** A short-lived Google address for a place photo, sized for cards and the place screen. */
-  photoUri(name: string): Promise<string> {
-    return this.google.photoUri(name, PHOTO_WIDTH_PX);
+  /** A short-lived Google address for a place photo; card size unless `width` is given. */
+  photoUri(name: string, width = PHOTO_WIDTH_PX): Promise<string> {
+    return this.google.photoUri(name, width);
   }
 
   /**
@@ -327,7 +327,11 @@ export class PlacesService {
           return null;
         }
         try {
-          const place = await this.google.getPlace(row.googlePlaceId);
+          const place = await this.google.getPlace(
+            row.googlePlaceId,
+            undefined,
+            'summary',
+          );
           return place
             ? googleSummary(row.id, place, null, isFavorite(row.id))
             : null;
