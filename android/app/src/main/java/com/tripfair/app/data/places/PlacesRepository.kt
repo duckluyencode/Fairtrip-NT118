@@ -28,7 +28,7 @@ interface PlacesRepository {
     /** Pass the same [sessionToken] until a place is opened, then pass it to [detail]. */
     suspend fun suggestions(text: String, sessionToken: String?): ApiResult<List<SuggestionDto>>
 
-    suspend fun detail(id: Int, sessionToken: String? = null): ApiResult<PlaceDetailDto>
+    suspend fun detail(id: Int, sessionToken: String? = null, searchQuery: String? = null): ApiResult<PlaceDetailDto>
 
     suspend fun history(): ApiResult<List<HistoryEntryDto>>
 
@@ -88,8 +88,14 @@ class RemotePlacesRepository(
     override suspend fun reportPrice(id: Int, reason: String) =
         apiCall(json) { api.reportPrice(id, ReportPriceRequest(reason)) }
 
-    override suspend fun detail(id: Int, sessionToken: String?) =
-        apiCall(json) { api.detail(id, sessionToken) }
+    override suspend fun detail(id: Int, sessionToken: String?, searchQuery: String?): ApiResult<PlaceDetailDto> {
+        val result = apiCall(json) { api.detail(id, sessionToken, searchQuery = searchQuery) }
+        if (searchQuery != null && result is ApiResult.Failure && result.error.code == "VALIDATION_FAILED") {
+            // Older servers reject the extra query field. Keep the place detail accessible during rollout.
+            return apiCall(json) { api.detail(id, sessionToken) }
+        }
+        return result
+    }
 
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> =
         when (val result = apiCall(json) { api.history(limit = 50) }) {

@@ -144,6 +144,7 @@ interface PlacesApi {
         @Query("sessionToken") sessionToken: String? = null,
         @Query("lat") lat: Double? = null,
         @Query("lng") lng: Double? = null,
+        @Query("searchQuery") searchQuery: String? = null,
     ): PlaceDetailDto
 
     @GET("me/search-history")

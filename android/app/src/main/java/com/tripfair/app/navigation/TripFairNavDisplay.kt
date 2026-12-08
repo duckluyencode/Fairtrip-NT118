@@ -280,7 +280,9 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                 SearchRoute(
                     onBack = { backStack.goBack() },
                     onSearch = { query -> backStack.add(SearchResults(query)) },
-                    onPlace = { id, sessionToken -> backStack.add(PlaceDetail(id.toString(), sessionToken)) },
+                    onPlace = { id, sessionToken, searchQuery ->
+                        backStack.add(PlaceDetail(id.toString(), sessionToken, searchQuery))
+                    },
                     onHistory = { backStack.add(SearchHistory) },
                 )
             }
@@ -301,6 +303,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                 PlaceDetailRoute(
                     placeId = route.placeId,
                     sessionToken = route.sessionToken,
+                    searchQuery = route.searchQuery,
                     onBack = { backStack.goBack() },
                     onProfile = { selectTab(MainTab.Profile) },
                     onAddToVote = { backStack.add(AddToGroupVote(route.placeId)) },
@@ -503,7 +506,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     city = route.city,
                     onBack = { backStack.goBack() },
                     onSearch = {},
-                    onPlace = { _, _ -> },
+                    onPlace = { _, _, _ -> },
                     onHistory = { backStack.add(SearchHistory) },
                     onPick = { place ->
                         pickedPlace = place

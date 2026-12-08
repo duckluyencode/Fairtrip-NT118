@@ -54,12 +54,13 @@ import com.tripfair.app.ui.theme.TripFairTheme
 fun PlaceDetailRoute(
     placeId: String,
     sessionToken: String?,
+    searchQuery: String?,
     onBack: () -> Unit,
     onProfile: () -> Unit,
     onAddToVote: () -> Unit,
     viewModel: PlaceDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
-    LaunchedEffect(placeId) { viewModel.start(placeId, sessionToken) }
+    LaunchedEffect(placeId) { viewModel.start(placeId, sessionToken, searchQuery) }
     val uriHandler = LocalUriHandler.current
     PlaceDetailScreen(
         state = viewModel.state,

@@ -68,7 +68,7 @@ export class PlacesController {
     @Param('id', ParseIntPipe) id: number,
     @Query() query: PlaceDetailQuery,
   ): Promise<PlaceDetail> {
-    return this.places.detail(me.id, id, query, query.sessionToken);
+    return this.places.detail(me.id, id, query);
   }
 
   @Post(':id/price-contributions')

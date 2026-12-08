@@ -48,7 +48,7 @@ private class FakePlaces : PlacesRepository {
         if (failFavorite) ApiResult.Failure(ApiError(ApiError.NETWORK)) else ApiResult.Success(Unit)
 
     override suspend fun suggestions(text: String, sessionToken: String?): ApiResult<List<SuggestionDto>> = TODO()
-    override suspend fun detail(id: Int, sessionToken: String?): ApiResult<PlaceDetailDto> = TODO()
+    override suspend fun detail(id: Int, sessionToken: String?, searchQuery: String?): ApiResult<PlaceDetailDto> = TODO()
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> = TODO()
     override suspend fun deleteHistoryEntry(id: Int): ApiResult<Unit> = TODO()
     override suspend fun clearHistory(): ApiResult<Unit> = TODO()

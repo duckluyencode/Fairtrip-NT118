@@ -52,12 +52,9 @@
         }
 
         fun onQueryChange(value: String) {
-            state = state.copy(query = value)
+            state = state.copy(query = value, suggestions = emptyList())
             typing?.cancel()
-            if (value.isBlank()) {
-                state = state.copy(suggestions = emptyList())
-                return
-            }
+            if (value.isBlank()) return
             typing = viewModelScope.launch {
                 delay(TYPING_PAUSE_MILLIS)
                 // Tự động ghép thêm tên thành phố nếu chưa có trong từ khóa

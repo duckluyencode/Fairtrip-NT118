@@ -53,7 +53,11 @@ data class SearchResults(val query: String) : NavKey
 data object SearchHistory : NavKey
 
 @Serializable
-data class PlaceDetail(val placeId: String, val sessionToken: String? = null) : NavKey
+data class PlaceDetail(
+    val placeId: String,
+    val sessionToken: String? = null,
+    val searchQuery: String? = null,
+) : NavKey
 
 @Serializable
 data class PlaceReviews(val placeId: String) : NavKey
