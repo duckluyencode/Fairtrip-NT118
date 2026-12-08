@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthGuard } from './auth/auth.guard.js';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { EmergencyContactsModule } from './emergency-contacts/emergency-contacts.module.js';
@@ -37,6 +38,7 @@ import { UsersModule } from './users/users.module.js';
     TripsModule,
     EmergencyContactsModule,
     RecognitionModule,
+    AdminModule,
   ],
   // Guards run in this order: rate limit first, then the access token check.
   providers: [

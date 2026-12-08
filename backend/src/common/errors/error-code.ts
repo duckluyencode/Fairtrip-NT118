@@ -11,6 +11,8 @@ export const ErrorCode = {
   PayloadTooLarge: 'PAYLOAD_TOO_LARGE',
   Internal: 'INTERNAL_ERROR',
   DatabaseUnavailable: 'DATABASE_UNAVAILABLE',
+  /** The route is for the web-admin and the account is not an admin. */
+  AdminRequired: 'ADMIN_REQUIRED',
 
   // Accounts and codes; mirror AuthError in the Android app.
   WrongCredentials: 'WRONG_CREDENTIALS',

@@ -10,7 +10,7 @@ import {
   visitMinutesFor,
 } from './google/google-categories.js';
 import type { DayHours, GooglePlace } from './google/google-places.client.js';
-import { googlePrice } from './pricing.js';
+import { googlePrice, ownPrice, type OwnPrice } from './pricing.js';
 
 const GOOGLE_ATTRIBUTION = 'Google Maps';
 
@@ -91,13 +91,14 @@ export function googleDetail(
   place: GooglePlace,
   origin: LatLng | null,
   isFavorite: boolean,
+  stored: OwnPrice | null = null,
 ): PlaceDetail {
   const summary = googleSummary(id, place, origin, isFavorite);
   return Object.assign(summary, {
     description: place.summary,
     visitMinutes: visitMinutesFor(place.types, summary.category),
     openingHours: googleHours(place.todayHours),
-    price: googlePrice(place, summary.category),
+    price: (stored && ownPrice(stored)) ?? googlePrice(place, summary.category),
     mapsUri: place.mapsUri,
   });
 }

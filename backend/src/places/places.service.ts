@@ -310,7 +310,7 @@ export class PlacesService {
     if (!place) {
       throw placeNotFound();
     }
-    return googleDetail(row.id, place, originOf(origin), isFavorite);
+    return googleDetail(row.id, place, originOf(origin), isFavorite, row);
   }
 
   /**

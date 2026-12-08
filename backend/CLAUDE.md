@@ -76,7 +76,7 @@ NestJS 12 + TypeScript (ESM), chạy trên Node.js 24 LTS. Quy tắc chung của
 - Mọi route nằm dưới `/api/v1` (trừ `/health`). Cấu hình HTTP chung (prefix, pipe, filter) ở `src/app.setup.ts`, dùng cho cả `main.ts` và e2e test.
 - Input nhận qua DTO có decorator class-validator; field không khai báo trong DTO bị từ chối.
 - Lỗi luôn có dạng `{ statusCode, code, message, details? }`. Lỗi nghiệp vụ ném `AppError` với `code` ổn định (app Android dựa vào `code`, không đổi tên code đã dùng); lỗi không lường trước trả 500 và không lộ chi tiết.
-- Tài liệu API (Swagger) ở `/docs` khi không chạy production; plugin Swagger tự đọc DTO lúc `nest build`.
+- Tài liệu API (Swagger) ở `/docs` khi không chạy production, hoặc ở production khi đặt `SWAGGER_ENABLED=true` (tham số SSM `/tripfair/prod/SWAGGER_ENABLED`); plugin Swagger tự đọc DTO lúc `nest build`.
 - Giới hạn 120 request/phút mỗi IP (`@nestjs/throttler`), tắt khi `NODE_ENV=test`.
 - CI: `.github/workflows/backend-ci.yml` chạy lint, build, unit test và e2e test (MySQL trong service container) cho mọi PR chạm `backend/`.
 - Prisma ghim đúng 7.10.1 cho `prisma`, `@prisma/client`, `@prisma/adapter-mariadb`; không nâng lên Prisma 8 khi chưa thống nhất.

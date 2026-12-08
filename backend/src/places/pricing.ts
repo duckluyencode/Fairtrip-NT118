@@ -7,8 +7,20 @@ export interface PriceInfo {
   currency: 'VND';
   source: PriceSource;
   provider: string;
-  /** True unless this is an official ticket price; the app shows "~" before estimates. */
+  /** True unless this is an official price (partner ticket or published by an admin); the app shows "~" before estimates. */
   isEstimate: boolean;
+}
+
+export interface OwnPrice {
+  priceMin: number | null;
+  priceMax: number | null;
+  priceSource: PriceSource | null;
+  priceProvider: string | null;
+}
+
+/** Partner tickets and prices an admin published are official; every other source is an estimate. */
+export function isEstimate(source: PriceSource): boolean {
+  return source !== 'PARTNER_API' && source !== 'PUBLISHED';
 }
 
 /** Estimates made by TripFair itself, as opposed to a partner or Google. */
@@ -26,8 +38,25 @@ function info(
     currency: 'VND',
     source,
     provider,
-    isEstimate: source !== 'PARTNER_API',
+    isEstimate: isEstimate(source),
   };
+}
+
+/** The price stored on the place row; for Google places only an admin sets one (PUBLISHED). */
+export function ownPrice(place: OwnPrice): PriceInfo | null {
+  if (
+    place.priceMin === null ||
+    place.priceMax === null ||
+    place.priceSource === null
+  ) {
+    return null;
+  }
+  return info(
+    place.priceMin,
+    place.priceMax,
+    place.priceSource,
+    place.priceProvider ?? ESTIMATE_PROVIDER,
+  );
 }
 
 export interface GooglePriceInput {

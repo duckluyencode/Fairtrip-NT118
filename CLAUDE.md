@@ -8,6 +8,7 @@ Thiết kế UI: [Figma](https://www.figma.com/design/o0VGZR03n46tcJonTQ8nQ9/NT1
 ## Tech stack
 - Android: Kotlin, Jetpack Compose, Google Maps SDK, Retrofit/OkHttp, DataStore, FusedLocationProviderClient; Room và CameraX chưa dùng (xem Câu hỏi mở)
 - Backend: NestJS (Node.js), Prisma, JWT, Docker
+- Web-admin: React Admin (Vite, React, TypeScript), chỉ chạy trên máy
 - Database: MySQL trên Amazon RDS
 - Dịch vụ ngoài đang dùng: Google Places API (New), Routes API, Cloud Vision API (khóa server), Maps SDK for Android (khóa Android)
 - Dịch vụ ngoài dự kiến, chưa tích hợp (chờ duyệt đối tác): Klook/GetYourGuide/Tiqets API (vé), Agoda API (lưu trú); hiện dùng giá của Google và giá ước tính
@@ -19,7 +20,8 @@ Khi đề xuất tạo thư mục hoặc module mới: giải thích vai trò c�
 Khi có `android/` và `backend/`: lệnh build/test và quy ước riêng của từng phần đặt trong `android/CLAUDE.md` và `backend/CLAUDE.md`; file này chỉ giữ phần dùng chung.
 
 ```
-.github/     GitHub Actions (CI backend, CI Android)
+.github/     GitHub Actions (CI backend, CI Android, CI web-admin)
+admin/       Web-admin React Admin (thống kê, giá công bố, người dùng, chuyến đi), xem admin/CLAUDE.md
 android/     App Android Kotlin + Jetpack Compose, xem android/CLAUDE.md
 backend/     API server NestJS (TypeScript), xem backend/CLAUDE.md
 docs/        Tài liệu dự án (mô tả tổng quan, thiết kế database, lộ trình và tiến độ)
@@ -30,6 +32,7 @@ README.md
 ## Lệnh thường dùng
 - Android: xem [android/CLAUDE.md](android/CLAUDE.md).
 - Backend: xem [backend/CLAUDE.md](backend/CLAUDE.md).
+- Web-admin: xem [admin/CLAUDE.md](admin/CLAUDE.md).
 - Backend và database chạy trên server chung (EC2 + RDS, https://3-24-16-117.sslip.io); không chạy trên máy cá nhân. Thay đổi backend được kiểm tra bằng CI trên GitHub.
 
 ## Cách làm việc với tôi
@@ -96,6 +99,7 @@ README.md
 - 2026-12-08: Đánh giá địa điểm lấy từ Google Places (trường `reviews`, tối đa 5 đánh giá Google chọn) qua `GET /places/:id/reviews`; app không có chức năng viết đánh giá.
 
 - 2026-11-11: Thêm đăng nhập bằng Google (backend xong 2026-11-12 với `POST /auth/google` và biến `GOOGLE_CLIENT_ID`; Android chưa làm): backend nhận Google ID token và tự xác minh; bảng `users` thêm cột `google_sub`, `password_hash` cho phép trống (tài khoản chỉ dùng Google). Email Google trùng tài khoản đã có thì gộp vào tài khoản đó (Google đã xác minh email). Android dùng Credential Manager (androidx.credentials, credentials-play-services-auth, googleid). Làm trên nhánh và PR riêng.
+- 2026-12-07: Web-admin (bắt buộc trong video tái lập NT118) làm bằng React Admin trong `admin/`, chỉ chạy trên máy (`npm run dev`), không deploy; Vite chuyển tiếp `/api` tới server chung nên backend không bật CORS. Admin là tài khoản app có `users.role = ADMIN`, dùng lại `/auth/login` và `/auth/refresh`; API dưới `/api/v1/admin`, người không phải admin nhận 403 `ADMIN_REQUIRED`. Giá do admin nhập có nguồn `PUBLISHED`, app hiện như giá chính thức (không dấu ~) và được ưu tiên hơn giá lấy từ Google. Không có cột khóa tài khoản.
 
 ## Câu hỏi mở
 Mỗi mục ghi rõ cần chốt trước khi làm phần nào. Chưa tới phần đó thì để nguyên.

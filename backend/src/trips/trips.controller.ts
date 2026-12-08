@@ -32,6 +32,7 @@ import {
   UpdateMembershipDto,
   UpdateNeedDto,
   UpdateTripConstraintDto,
+  UpdateTripTimesDto,
   UpdateTripDto,
   VoteCommentDto,
   VoteDto,
@@ -70,6 +71,15 @@ export class TripsController {
     private readonly planning: PlanningService,
     private readonly itinerary: ItineraryService,
   ) {}
+
+  @Patch(':id/times')
+  updateTimes(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTripTimesDto,
+  ) {
+    return this.trips.updateTimes(me.id, id, dto);
+  }
 
   /** Creates a solo trip or a group (with an invite code); you are its owner. */
   @Post()

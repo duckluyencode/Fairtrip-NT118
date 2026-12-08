@@ -1,4 +1,11 @@
-import { googlePrice } from './pricing.js';
+import { googlePrice, isEstimate, ownPrice } from './pricing.js';
+
+const noPrice = {
+  priceMin: null,
+  priceMax: null,
+  priceSource: null,
+  priceProvider: null,
+};
 
 describe('googlePrice', () => {
   const restaurant = {
@@ -78,5 +85,29 @@ describe('googlePrice', () => {
         'FUN',
       ),
     ).toMatchObject({ min: 50000, max: 200000, source: 'ESTIMATED' });
+  });
+});
+
+describe('isEstimate', () => {
+  it('treats partner tickets and admin-published prices as official', () => {
+    expect(isEstimate('PARTNER_API')).toBe(false);
+    expect(isEstimate('PUBLISHED')).toBe(false);
+    expect(isEstimate('GOOGLE_API')).toBe(true);
+    expect(isEstimate('ESTIMATED')).toBe(true);
+  });
+
+  it('marks a published price on a place as official', () => {
+    const price = ownPrice({
+      priceMin: 250000,
+      priceMax: 250000,
+      priceSource: 'PUBLISHED',
+      priceProvider: 'Sun World',
+    });
+    expect(price).toMatchObject({
+      min: 250000,
+      isEstimate: false,
+      provider: 'Sun World',
+    });
+    expect(ownPrice(noPrice)).toBeNull();
   });
 });
