@@ -52,7 +52,6 @@ fun ItineraryRoute(
     onEdit: () -> Unit,
     onPlace: (placeId: String) -> Unit,
     onPlan: (group: Boolean) -> Unit,
-    onChecklist: () -> Unit,
     onTravelMode: (() -> Unit)? = null,
     travelVisits: TripVisits? = null,
     onDeleted: () -> Unit,
@@ -96,7 +95,6 @@ fun ItineraryRoute(
             days = itinerary.days,
             visits = travelVisits,
             onBack = onBack,
-            onChecklist = onChecklist,
         )
         return
     }
@@ -110,7 +108,6 @@ fun ItineraryRoute(
         onBack = onBack,
         onEdit = onEdit,
         onTravelMode = onTravelMode.takeIf { memberId != null },
-        onChecklist = onChecklist,
         participationSaving = viewModel.saving,
         onParticipationChange = viewModel::setStopParticipation,
         onPlace = onPlace,
@@ -138,7 +135,6 @@ fun ItineraryScreen(
     onDelete: (() -> Unit)? = null,
     onSettings: () -> Unit = {},
     onTravelMode: (() -> Unit)? = null,
-    onChecklist: (() -> Unit)? = null,
     participationSaving: Boolean = false,
     onParticipationChange: ((Int, Boolean) -> Unit)? = null,
 ) {
@@ -176,26 +172,13 @@ fun ItineraryScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (onTravelMode != null || onChecklist != null) {
-                Row(
+            if (onTravelMode != null) {
+                PrimaryButton(
+                    text = stringResource(R.string.travel_mode_title),
+                    onClick = onTravelMode,
+                    height = 48.dp,
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (onTravelMode != null) {
-                        PrimaryButton(
-                            text = stringResource(R.string.travel_mode_title),
-                            onClick = onTravelMode,
-                            height = 48.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (onChecklist != null) {
-                        TextButton(onClick = onChecklist) {
-                            Text(stringResource(R.string.trip_checklist_title))
-                        }
-                    }
-                }
+                )
             }
             DayChips(days = days, selected = dayIndex, onSelect = { selected = it })
             DayHeader(day = day)

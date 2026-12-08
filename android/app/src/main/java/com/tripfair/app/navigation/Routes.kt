@@ -175,6 +175,7 @@ data class DayItinerary(val tripId: Int) : NavKey
 @Serializable
 data class TravelMode(val tripId: Int) : NavKey
 
+/** Retired route retained so a back stack saved by an earlier build can be restored. */
 @Serializable
 data class TripChecklist(val tripId: Int) : NavKey
 

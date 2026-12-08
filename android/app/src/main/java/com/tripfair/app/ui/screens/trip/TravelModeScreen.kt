@@ -40,7 +40,6 @@ import com.tripfair.app.ui.components.ErrorState
 import com.tripfair.app.ui.components.ListCard
 import com.tripfair.app.ui.components.LoadingState
 import com.tripfair.app.ui.components.PrimaryButton
-import com.tripfair.app.ui.components.TopBarTextAction
 import com.tripfair.app.ui.components.TripFairChip
 import com.tripfair.app.ui.components.TripFairTopBar
 import java.io.IOException
@@ -60,7 +59,6 @@ internal fun TravelModeScreen(
     days: List<ItineraryDayDto>,
     visits: TripVisits,
     onBack: () -> Unit,
-    onChecklist: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
@@ -94,9 +92,7 @@ internal fun TravelModeScreen(
     }
 
     Scaffold(topBar = {
-        TripFairTopBar(title = stringResource(R.string.travel_mode_title), onBack = onBack) {
-            TopBarTextAction(text = stringResource(R.string.trip_checklist_title), onClick = onChecklist)
-        }
+        TripFairTopBar(title = stringResource(R.string.travel_mode_title), onBack = onBack)
     }) { insets ->
         val checked = completed
         LazyColumn(

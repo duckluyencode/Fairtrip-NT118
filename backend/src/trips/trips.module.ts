@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PlacesModule } from '../places/places.module.js';
-import { ChecklistController } from './checklist.controller.js';
 import { ItineraryService } from './itinerary.service.js';
 import { LodgingService } from './lodging.service.js';
 import { NeedsService } from './needs.service.js';
@@ -12,9 +11,10 @@ import { TripsService } from './trips.service.js';
 import { VotesService } from './votes.service.js';
 import { ExpensesService } from './expenses.service.js';
 
+
 @Module({
   imports: [PlacesModule],
-  controllers: [TripsController, ChecklistController],
+  controllers: [TripsController],
   providers: [
     TripAccess,
     TripPlacesService,

@@ -38,7 +38,6 @@ import com.tripfair.app.ui.screens.explore.SearchRoute
 import com.tripfair.app.ui.screens.group.CreateGroupRoute
 import com.tripfair.app.ui.screens.group.EditBudgetRoute
 import com.tripfair.app.ui.screens.group.GroupPlanRoute
-import com.tripfair.app.ui.screens.trip.TripChecklistRoute
 import com.tripfair.app.ui.screens.trip.TripSettingsRoute
 import com.tripfair.app.ui.screens.group.TripsRoute
 import com.tripfair.app.ui.screens.group.TripsViewModel
@@ -375,7 +374,6 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onInvite = { backStack.add(InviteFriends(route.tripId)) },
                     onEditBudget = { backStack.add(EditBudget(route.tripId)) },
                     onStartVote = { backStack.add(VoteList(route.tripId)) },
-                    onChecklist = { backStack.add(TripChecklist(route.tripId)) },
                     onNeeds = { backStack.add(Needs(route.tripId)) },
                     onViewResult = { backStack.add(OptimizationResult(route.tripId)) },
                     onRemoved = { selectTab(MainTab.Trips) },
@@ -476,7 +474,6 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onEdit = { backStack.add(ItineraryEditor(route.tripId)) },
                     onPlace = { backStack.add(PlaceDetail(it)) },
                     onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
-                    onChecklist = { backStack.add(TripChecklist(route.tripId)) },
                     onTravelMode = { backStack.add(TravelMode(route.tripId)) },
                     onDeleted = { selectTab(MainTab.Trips) },
                     onSettings = { backStack.add(TripSettings(route.tripId)) },
@@ -489,14 +486,15 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onEdit = { backStack.add(ItineraryEditor(route.tripId)) },
                     onPlace = { backStack.add(PlaceDetail(it)) },
                     onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
-                    onChecklist = { backStack.add(TripChecklist(route.tripId)) },
                     onDeleted = { selectTab(MainTab.Trips) },
                     onSettings = { backStack.add(TripSettings(route.tripId)) },
                     travelVisits = container.tripVisits,
                 )
             }
             entry<TripChecklist> { route ->
-                TripChecklistRoute(tripId = route.tripId, onBack = { backStack.goBack() })
+                LaunchedEffect(route) {
+                    if (backStack.lastOrNull() == route) backStack.goBack()
+                }
             }
             entry<ItineraryEditor> { route ->
                 ItineraryEditorRoute(

@@ -847,16 +847,7 @@
     <string name="results_clear_category">Xóa bộ lọc</string>
     <string name="sos_preview_recipients">Soạn tin cho %1$s</string>
 
-    <!-- Travel mode and shared trip checklist -->
-    <string name="trip_checklist_title">Checklist</string>
-    <string name="trip_checklist_item">Đồ cần mang hoặc việc cần làm</string>
-    <string name="trip_checklist_add">Thêm</string>
-    <string name="trip_checklist_empty">Chưa có mục nào. Thêm đồ cần mang hoặc việc cần làm cho chuyến đi.</string>
-    <string name="trip_checklist_progress">Đã hoàn thành %1$d/%2$d mục</string>
-    <string name="trip_checklist_remove">Xóa</string>
-    <string name="trip_checklist_remove_title">Xóa mục này khỏi checklist?</string>
-    <string name="trip_checklist_reload">Tải lại</string>
-    <string name="trip_checklist_error">Chưa tải hoặc cập nhật được checklist. Hãy thử lại.</string>
+    <!-- Travel mode -->
     <string name="travel_mode_title">Đang đi</string>
     <string name="travel_progress_error">Chưa đọc hoặc lưu được tiến độ chuyến đi.</string>
     <string name="travel_no_stops">Bạn chưa có điểm tham gia trong ngày này.</string>

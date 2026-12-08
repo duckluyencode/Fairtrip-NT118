@@ -234,30 +234,6 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
     return group;
   }
 
-  it('shares checklist progress between trip members and scopes changes to that trip', async () => {
-    const group = await createGroup();
-    const solo = await createTrip(owner);
-    const path = `/trips/${group.id}/checklist`;
-    const soloPath = `/trips/${solo.id}/checklist`;
-
-    await as(friend).get(soloPath).expect(404);
-    await as(owner).post(path, { title: '   ' }).expect(400);
-    const added = await as(owner)
-      .post(path, { title: '  Sạc dự phòng  ' })
-      .expect(201);
-    const item = { id: added.body.id, title: 'Sạc dự phòng', checked: false };
-
-    await as(friend).get(path).expect(200, [item]);
-    await as(owner)
-      .patch(`${soloPath}/${item.id}`, { checked: true })
-      .expect(404);
-    await as(friend).patch(`${path}/${item.id}`, { checked: true }).expect(204);
-    await as(owner).patch(`${path}/${item.id}`, { checked: true }).expect(204);
-    await as(owner).get(path).expect(200, [{ ...item, checked: true }]);
-    await as(friend).delete(`${path}/${item.id}`).expect(204);
-    await as(owner).get(path).expect(200, []);
-  });
-
   it('settles eligible expenses once and lets only the sender mark a transfer paid', async () => {
     const { id } = await createGroup();
     const detail = await as(owner).get(`/trips/${id}`).expect(200);
