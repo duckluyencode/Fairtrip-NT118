@@ -105,11 +105,11 @@ fun ProfileScreen(
                     minHeight = 56.dp,
                 )
                 ListDivider()
-                // Security settings are marked "cần bổ sung" in the design; no screen yet.
                 ListRow(
                     icon = R.drawable.ic_shield_check,
                     title = stringResource(R.string.profile_security),
                     subtitle = stringResource(R.string.profile_security_detail),
+                    onClick = onSettings,
                     minHeight = 56.dp,
                 )
             }
