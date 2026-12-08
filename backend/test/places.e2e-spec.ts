@@ -397,6 +397,7 @@ describe('Places, search history and favorites (e2e)', () => {
 
       // Only Google photo names, and only for signed-in users.
       await get('/places/photo?name=https://evil.example/x').expect(400);
+      await get(`/${pho.imageUrl}&w=99999`).expect(400);
       await api().get(`/api/v1/${pho.imageUrl}`).expect(401);
       expect(t.google.photos).toEqual([
         'places/google-pho-hong/photos/AbC_1-2',

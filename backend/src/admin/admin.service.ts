@@ -285,7 +285,7 @@ export class AdminService {
       const place = await this.google.getPlace(
         row.googlePlaceId,
         undefined,
-        'trip',
+        'name',
       );
       return place?.name ?? null;
     } catch (error) {

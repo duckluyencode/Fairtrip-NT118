@@ -38,9 +38,13 @@ function distanceFrom(
  * Where the app loads a Google photo: this API's photo route, relative to /api/v1/. The
  * route needs the user's token, so the Google key and the photo quota stay behind it.
  */
-export function googlePhotoPath(name: string): string {
-  return `places/photo?name=${encodeURIComponent(name)}`;
+export function googlePhotoPath(name: string, width?: number): string {
+  const path = `places/photo?name=${encodeURIComponent(name)}`;
+  return width ? `${path}&w=${width}` : path;
 }
+
+/** The place screen's header photo; list cards use the route's smaller default. */
+export const DETAIL_PHOTO_WIDTH_PX = 1200;
 
 export function googleSummary(
   id: number,
@@ -100,5 +104,8 @@ export function googleDetail(
     openingHours: googleHours(place.todayHours),
     price: (stored && ownPrice(stored)) ?? googlePrice(place, summary.category),
     mapsUri: place.mapsUri,
+    imageUrl: place.photo
+      ? googlePhotoPath(place.photo, DETAIL_PHOTO_WIDTH_PX)
+      : null,
   });
 }

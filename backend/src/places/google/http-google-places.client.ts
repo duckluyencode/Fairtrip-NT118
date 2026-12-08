@@ -11,32 +11,41 @@ import {
   type TextSearchRequest,
   type TextSearchResult,
 } from './google-places.client.js';
+import { TtlCache } from './ttl-cache.js';
 
 const BASE_URL = 'https://places.googleapis.com/v1';
 const TIMEOUT_MS = 5000;
+// Google allows keeping place data only briefly; an hour spares repeat calls when the
+// same trip or place is opened again.
+const CACHE_TTL_MS = 60 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 2000;
 
-// Field masks decide the billed SKU, so ask only for what the screens show.
+// Field masks decide the billed SKU: Google bills a call at the tier of its priciest field.
+// Lists show no rating, which keeps them at the Pro tier (rating is Enterprise).
 const LIST_FIELDS = [
   'id',
   'displayName',
   'formattedAddress',
   'location',
   'types',
-  'rating',
-  'userRatingCount',
-  // Same Text Search SKU as rating; only the photos a screen shows are billed (photoUri).
+  // Only the photos a screen shows are billed, through photoUri.
   'photos',
 ];
 const SEARCH_FIELDS = [
   ...LIST_FIELDS.map((f) => `places.${f}`),
   'nextPageToken',
 ].join(',');
-// Trip planning needs prices and opening hours for every candidate: reading them in the
-// search costs one call instead of one detail call per place.
+// Trip planning needs ratings, prices and opening hours for every candidate: reading
+// them in the search costs one call instead of one detail call per place.
 const PLANNING_FIELDS = [
-  ...[...LIST_FIELDS, 'priceLevel', 'priceRange', 'regularOpeningHours'].map(
-    (f) => `places.${f}`,
-  ),
+  ...[
+    ...LIST_FIELDS,
+    'rating',
+    'userRatingCount',
+    'priceLevel',
+    'priceRange',
+    'regularOpeningHours',
+  ].map((f) => `places.${f}`),
   'nextPageToken',
 ].join(',');
 
@@ -61,6 +70,12 @@ const PLACE_DETAIL_FIELDS = [
   'googleMapsUri',
   'photos',
 ].join(',');
+const MASKS: Record<PlaceFields, string> = {
+  detail: PLACE_DETAIL_FIELDS,
+  trip: TRIP_DETAIL_FIELDS,
+  summary: LIST_FIELDS.join(','),
+  name: 'displayName',
+};
 
 interface Money {
   currencyCode?: string;
@@ -182,6 +197,14 @@ export function toGooglePlace(place: ApiPlace, now = new Date()): GooglePlace {
 export class HttpGooglePlacesClient extends GooglePlacesClient {
   private readonly logger = new Logger(HttpGooglePlacesClient.name);
   private readonly apiKey?: string;
+  private readonly places = new TtlCache<GooglePlace>(
+    CACHE_TTL_MS,
+    CACHE_MAX_ENTRIES,
+  );
+  private readonly photos = new TtlCache<string>(
+    CACHE_TTL_MS,
+    CACHE_MAX_ENTRIES,
+  );
   readonly enabled: boolean;
 
   constructor(config: ConfigService) {
@@ -273,6 +296,11 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
     if (!this.apiKey) {
       throw unavailable();
     }
+    const key = `${fields}:${placeId}`;
+    // A call that ends an autocomplete session always goes to Google, so the session is
+    // billed as one; its answer still fills the cache.
+    const cached = sessionToken ? undefined : this.places.get(key);
+    if (cached) return cached;
     const params = new URLSearchParams({ languageCode: 'vi' });
     if (sessionToken) params.set('sessionToken', sessionToken);
     let res: Response;
@@ -280,9 +308,7 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
       res = await fetch(
         `${BASE_URL}/places/${encodeURIComponent(placeId)}?${params.toString()}`,
         {
-          headers: this.headers(
-            fields === 'trip' ? TRIP_DETAIL_FIELDS : PLACE_DETAIL_FIELDS,
-          ),
+          headers: this.headers(MASKS[fields]),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         },
       );
@@ -299,7 +325,9 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
       );
       throw unavailable();
     }
-    return toGooglePlace((await res.json()) as ApiPlace);
+    const place = toGooglePlace((await res.json()) as ApiPlace);
+    this.places.set(key, place);
+    return place;
   }
 
   async getReviews(placeId: string): Promise<GoogleReviews | null> {
@@ -335,6 +363,9 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
     if (!this.apiKey) {
       throw unavailable();
     }
+    const key = `${maxWidthPx}:${name}`;
+    const cached = this.photos.get(key);
+    if (cached) return cached;
     // skipHttpRedirect: Google answers with the photo's address instead of the image, so
     // the app loads it straight from Google and never sees the key.
     const params = new URLSearchParams({
@@ -354,6 +385,7 @@ export class HttpGooglePlacesClient extends GooglePlacesClient {
       }
       const { photoUri } = (await res.json()) as { photoUri?: string };
       if (!photoUri) throw new Error('no photoUri');
+      this.photos.set(key, photoUri);
       return photoUri;
     } catch (error) {
       this.logger.warn(`Google photo failed: ${String(error)}`);

@@ -103,4 +103,12 @@ export class PlacePhotoQuery {
   // Only Google place photos: the key is never sent anywhere else.
   @Matches(/^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/)
   name: string;
+
+  /** Width in pixels; the card size when left out. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(100)
+  @Max(1600)
+  w?: number;
 }

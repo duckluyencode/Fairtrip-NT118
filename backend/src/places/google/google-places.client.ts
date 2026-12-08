@@ -12,8 +12,11 @@ export function googlePlacesUnavailable(): AppError {
   );
 }
 
-/** Which fields getPlace reads: the place screen's, or the cheaper set trips need. */
-export type PlaceFields = 'detail' | 'trip';
+/**
+ * Which fields getPlace reads: the place screen's ('detail'), the prices and hours trips
+ * need ('trip'), a list card's ('summary', no rating, Pro tier) or the name alone.
+ */
+export type PlaceFields = 'detail' | 'trip' | 'summary' | 'name';
 
 /** Hours of one day, in minutes after midnight (close < open means after midnight). */
 export type DayHours =
@@ -109,8 +112,8 @@ export abstract class GooglePlacesClient {
     near: { lat: number; lng: number } | null,
   ): Promise<AutocompleteSuggestion[]>;
   /**
-   * Null when Google does not know the place (any more). `fields: 'trip'` leaves out the
-   * description and Maps link, which only the place screen shows and which cost more.
+   * Null when Google does not know the place (any more). Pick the cheapest `fields` the
+   * caller needs: only the place screen's 'detail' includes the pricier description.
    */
   abstract getPlace(
     placeId: string,
@@ -124,7 +127,7 @@ export abstract class GooglePlacesClient {
   abstract getReviews(placeId: string): Promise<GoogleReviews | null>;
   /**
    * A short-lived address of a photo (no API key in it), for a resource name from
-   * GooglePlace.photo. Each call is a billed Place Photo.
+   * GooglePlace.photo. Each call that reaches Google is a billed Place Photo.
    */
   abstract photoUri(name: string, maxWidthPx: number): Promise<string>;
 }
