@@ -21,7 +21,6 @@ import androidx.navigation3.ui.NavDisplay
 import com.tripfair.app.data.AppContainer
 import com.tripfair.app.data.session.SessionState
 import com.tripfair.app.ui.components.MainTab
-import com.tripfair.app.ui.sample.SamplePlaces
 import com.tripfair.app.ui.sample.SampleSearch
 import com.tripfair.app.ui.screens.auth.ForgotPasswordRoute
 import com.tripfair.app.ui.screens.auth.LoginRoute
@@ -32,7 +31,7 @@ import com.tripfair.app.ui.screens.camera.CameraRoute
 import com.tripfair.app.ui.screens.camera.RecognizedPhoto
 import com.tripfair.app.ui.screens.camera.RecognitionResultScreen
 import com.tripfair.app.ui.screens.explore.PlaceDetailRoute
-import com.tripfair.app.ui.screens.explore.PlaceReviewsScreen
+import com.tripfair.app.ui.screens.explore.PlaceReviewsRoute
 import com.tripfair.app.ui.screens.explore.SearchHistoryRoute
 import com.tripfair.app.ui.screens.explore.SearchResultsRoute
 import com.tripfair.app.ui.screens.explore.SearchRoute
@@ -299,15 +298,11 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onBack = { backStack.goBack() },
                     onProfile = { selectTab(MainTab.Profile) },
                     onAddToVote = { backStack.add(AddToGroupVote(route.placeId)) },
+                    onReviews = { backStack.add(PlaceReviews(route.placeId)) },
                 )
             }
             entry<PlaceReviews> { route ->
-                PlaceReviewsScreen(
-                    place = SamplePlaces.byId(route.placeId),
-                    onBack = { backStack.goBack() },
-                    // Writing a review is not designed yet.
-                    onWriteReview = {},
-                )
+                PlaceReviewsRoute(placeId = route.placeId, onBack = { backStack.goBack() })
             }
 
             // 08 Profile & favorites

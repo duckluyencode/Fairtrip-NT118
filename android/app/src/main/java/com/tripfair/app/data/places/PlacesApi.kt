@@ -78,6 +78,28 @@ data class PlaceDetailDto(
     val mapsUri: String? = null,
 )
 
+/** One Google review; the author must be credited, with a link to [authorUri]. */
+@Serializable
+data class PlaceReviewDto(
+    val authorName: String,
+    val authorUri: String? = null,
+    val authorPhotoUri: String? = null,
+    /** 1–5 stars. */
+    val rating: Int? = null,
+    val text: String? = null,
+    /** Worded by Google, e.g. "2 tuần trước". */
+    val relativeTime: String? = null,
+)
+
+/** Up to five reviews Google picks as most relevant, with the overall rating. */
+@Serializable
+data class PlaceReviewsDto(
+    val rating: Double? = null,
+    val ratingCount: Int? = null,
+    val items: List<PlaceReviewDto> = emptyList(),
+    val attribution: String = "Google Maps",
+)
+
 @Serializable
 data class PlacePageDto(
     val items: List<PlaceSummaryDto>,
@@ -128,6 +150,9 @@ interface PlacesApi {
         @Query("lat") lat: Double? = null,
         @Query("lng") lng: Double? = null,
     ): PlaceDetailDto
+
+    @GET("places/{id}/reviews")
+    suspend fun reviews(@Path("id") id: Int): PlaceReviewsDto
 
     @GET("me/search-history")
     suspend fun history(@Query("limit") limit: Int? = null): HistoryListDto

@@ -54,6 +54,7 @@ fun PlaceDetailRoute(
     onBack: () -> Unit,
     onProfile: () -> Unit,
     onAddToVote: () -> Unit,
+    onReviews: () -> Unit,
     viewModel: PlaceDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     LaunchedEffect(placeId) { viewModel.start(placeId, sessionToken) }
@@ -66,6 +67,7 @@ fun PlaceDetailRoute(
         onToggleFavorite = viewModel::toggleFavorite,
         onOpenMaps = { uri -> uriHandler.openUri(uri) },
         onAddToVote = onAddToVote,
+        onReviews = onReviews,
     )
 }
 
@@ -79,6 +81,7 @@ fun PlaceDetailScreen(
     onToggleFavorite: () -> Unit,
     onOpenMaps: (String) -> Unit,
     onAddToVote: () -> Unit,
+    onReviews: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -100,7 +103,7 @@ fun PlaceDetailScreen(
                     message = stringResource(state.error ?: R.string.error_unexpected),
                     onRetry = onRetry,
                 )
-                else -> PlaceContent(place, onToggleFavorite, onOpenMaps, onAddToVote)
+                else -> PlaceContent(place, onToggleFavorite, onOpenMaps, onAddToVote, onReviews)
             }
         }
     }
@@ -112,6 +115,7 @@ private fun PlaceContent(
     onToggleFavorite: () -> Unit,
     onOpenMaps: (String) -> Unit,
     onAddToVote: () -> Unit,
+    onReviews: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     PlacePlaceholder(
@@ -167,7 +171,8 @@ private fun PlaceContent(
                         hoursText(place.openingHours),
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
+                    color = colors.primary,
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onReviews),
                 )
             }
         }
@@ -250,6 +255,7 @@ private fun PlaceDetailScreenPreview() {
             onToggleFavorite = {},
             onOpenMaps = {},
             onAddToVote = {},
+            onReviews = {},
         )
     }
 }

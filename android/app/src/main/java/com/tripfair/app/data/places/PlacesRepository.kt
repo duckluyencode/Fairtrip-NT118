@@ -27,6 +27,9 @@ interface PlacesRepository {
 
     suspend fun detail(id: Int, sessionToken: String? = null): ApiResult<PlaceDetailDto>
 
+    /** Google reviews of a stored place (empty for a place that is not from Google). */
+    suspend fun reviews(id: Int): ApiResult<PlaceReviewsDto>
+
     suspend fun history(): ApiResult<List<HistoryEntryDto>>
 
     suspend fun deleteHistoryEntry(id: Int): ApiResult<Unit>
@@ -81,6 +84,8 @@ class RemotePlacesRepository(
 
     override suspend fun detail(id: Int, sessionToken: String?) =
         apiCall(json) { api.detail(id, sessionToken) }
+
+    override suspend fun reviews(id: Int) = apiCall(json) { api.reviews(id) }
 
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> =
         when (val result = apiCall(json) { api.history(limit = 50) }) {

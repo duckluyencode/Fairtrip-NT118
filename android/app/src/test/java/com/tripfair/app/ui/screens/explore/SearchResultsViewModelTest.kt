@@ -7,6 +7,7 @@ import com.tripfair.app.data.places.HistoryEntryDto
 import com.tripfair.app.data.places.PageCursor
 import com.tripfair.app.data.places.PlaceDetailDto
 import com.tripfair.app.data.places.PlacePage
+import com.tripfair.app.data.places.PlaceReviewsDto
 import com.tripfair.app.data.places.PlaceSummaryDto
 import com.tripfair.app.data.places.PlacesRepository
 import com.tripfair.app.data.places.SuggestionDto
@@ -45,6 +46,7 @@ private class FakePlaces : PlacesRepository {
 
     override suspend fun suggestions(text: String, sessionToken: String?): ApiResult<List<SuggestionDto>> = TODO()
     override suspend fun detail(id: Int, sessionToken: String?): ApiResult<PlaceDetailDto> = TODO()
+    override suspend fun reviews(id: Int): ApiResult<PlaceReviewsDto> = TODO()
     override suspend fun history(): ApiResult<List<HistoryEntryDto>> = TODO()
     override suspend fun deleteHistoryEntry(id: Int): ApiResult<Unit> = TODO()
     override suspend fun clearHistory(): ApiResult<Unit> = TODO()

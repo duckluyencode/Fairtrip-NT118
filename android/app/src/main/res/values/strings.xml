@@ -182,14 +182,8 @@
     <string name="reviews_title">Đánh giá địa điểm</string>
     <string name="reviews_google_count">%1$s đánh giá trên Google</string>
     <string name="reviews_section">Đánh giá</string>
-    <string name="reviews_sort_newest">Mới nhất</string>
-    <string name="reviews_filter_5">5 sao</string>
-    <string name="reviews_filter_4">4 sao</string>
-    <string name="reviews_filter_photo">Có ảnh</string>
-    <string name="reviews_source_note">Điểm trung bình lấy từ Google Maps. Danh sách bên dưới là đánh giá của người dùng TripFair (nội dung minh họa).</string>
-    <string name="reviews_helpful">Hữu ích</string>
-    <string name="reviews_report">Báo cáo</string>
-    <string name="reviews_write">Viết đánh giá</string>
+    <string name="reviews_source_note">Google chọn tối đa 5 đánh giá tiêu biểu. Nguồn: %1$s</string>
+    <string name="reviews_empty">Địa điểm này chưa có đánh giá trên Google.</string>
     <string name="cd_more_options">Thêm tùy chọn</string>
 
     <!-- Profile (Tôi) -->
