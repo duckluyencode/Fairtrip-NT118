@@ -158,7 +158,7 @@ data object CreateTrip : NavKey
 
 /** [group] decides where the optimizer goes next: the fairness result or the itinerary. */
 @Serializable
-data class LodgingChoice(val tripId: Int, val group: Boolean) : NavKey
+data class LodgingChoice(val tripId: Int, val group: Boolean, val revisit: Boolean = false) : NavKey
 
 /** Waits while the planner runs; [group] decides where it goes next. */
 @Serializable

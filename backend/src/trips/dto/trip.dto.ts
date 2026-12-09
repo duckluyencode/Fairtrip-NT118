@@ -33,6 +33,17 @@ export const MAX_TRIP_DAYS = 14;
 export const MAX_BUDGET = 1_000_000_000;
 export const MAX_GUESTS_PER_ROOM = 4;
 export const MAX_COMPANIONS_PER_MEMBER = 10;
+export const MAX_PLAN_SUGGESTIONS = 40;
+
+export class PlanTripDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @ArrayMaxSize(MAX_PLAN_SUGGESTIONS)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  extraPlaceIds?: number[];
+}
 
 const INTERESTS = Object.values(Interest);
 

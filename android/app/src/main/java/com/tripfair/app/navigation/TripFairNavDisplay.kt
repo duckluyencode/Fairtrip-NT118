@@ -445,6 +445,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     tripId = route.tripId,
                     onBack = { backStack.goBack() },
                     onConfirmed = { backStack.add(Optimizing(route.tripId, route.group)) },
+                    revisit = route.revisit,
                 )
             }
             entry<Optimizing> { route ->
@@ -475,6 +476,7 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onPlace = { backStack.add(PlaceDetail(it)) },
                     onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
                     onTravelMode = { backStack.add(TravelMode(route.tripId)) },
+                    onChangeLodging = { group -> backStack.add(LodgingChoice(route.tripId, group, revisit = true)) },
                     onDeleted = { selectTab(MainTab.Trips) },
                     onSettings = { backStack.add(TripSettings(route.tripId)) },
                 )

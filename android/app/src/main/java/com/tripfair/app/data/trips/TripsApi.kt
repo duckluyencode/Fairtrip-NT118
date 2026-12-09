@@ -300,6 +300,25 @@ data class ItineraryWarningDto(
 
 /** A planned itinerary as one member sees it (GET /trips/:id/itinerary). */
 @Serializable
+data class PlanRequest(val extraPlaceIds: List<Int>)
+
+@Serializable
+data class PlanSuggestionDto(
+    val placeId: Int,
+    val name: String,
+    val day: Int,
+    val time: String,
+    val myCost: Long? = null,
+)
+
+@Serializable
+data class PlanPreviewDto(
+    val remainingBefore: Long,
+    val remainingAfter: Long,
+    val suggestions: List<PlanSuggestionDto> = emptyList(),
+)
+
+@Serializable
 data class ItineraryDto(
     val tripId: Int,
     val status: String,
@@ -598,7 +617,10 @@ interface TripsApi {
 
     /** Owner: runs the planner and returns the new itinerary. */
     @POST("trips/{id}/plan")
-    suspend fun plan(@Path("id") id: Int): ItineraryDto
+    suspend fun plan(@Path("id") id: Int, @Body request: PlanRequest): ItineraryDto
+
+    @POST("trips/{id}/plan/preview")
+    suspend fun previewPlan(@Path("id") id: Int): PlanPreviewDto
 
     /** The planned itinerary; 409 ITINERARY_NOT_READY before planning. */
     @GET("trips/{id}/itinerary")

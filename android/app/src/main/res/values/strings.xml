@@ -861,4 +861,12 @@
     <string name="travel_visited">Đã ghé</string>
     <string name="travel_upcoming">Chưa ghé</string>
     <string name="travel_undo_visited">Hoàn tác</string>
+    <string name="plan_extras_title">Đề xuất thêm địa điểm</string>
+    <string name="plan_extras_intro">Bạn còn ngân sách hoặc thời gian cho các điểm dưới đây. Bạn muốn thêm chúng vào lộ trình không?</string>
+    <string name="plan_extras_before">Ngân sách còn lại nếu giữ nguyên: %1$s</string>
+    <string name="plan_extras_after">Dự kiến còn lại nếu thêm: %1$s</string>
+    <string name="plan_extras_visit">Ngày %1$d · %2$s · %3$s</string>
+    <string name="plan_extras_accept">Thêm các điểm gợi ý</string>
+    <string name="plan_extras_keep">Giữ nguyên các điểm đã chọn</string>
+    <string name="itinerary_change_lodging">Thay đổi chỗ ở</string>
 </resources>

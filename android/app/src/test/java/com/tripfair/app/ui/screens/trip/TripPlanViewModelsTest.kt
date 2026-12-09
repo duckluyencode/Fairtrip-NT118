@@ -9,6 +9,8 @@ import com.tripfair.app.data.trips.ItineraryDto
 import com.tripfair.app.data.trips.LodgingDto
 import com.tripfair.app.data.trips.LodgingOptionDto
 import com.tripfair.app.data.trips.MyCostsDto
+import com.tripfair.app.data.trips.PlanPreviewDto
+import com.tripfair.app.data.trips.PlanSuggestionDto
 import com.tripfair.app.data.trips.TripDetailDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,7 +49,15 @@ private class PlanningTrips : FakeTrips() {
         return ApiResult.Success(TripDetailDto(7, "SOLO", null, "Huế", "2026-12-12", "2026-12-13", 2, "DRAFT", myRole = "OWNER", lodgingMode = "HOTEL"))
     }
 
-    override suspend fun plan(tripId: Int) = planResult
+    var suggestionPreview = PlanPreviewDto(0, 0)
+    val confirmedExtras = mutableListOf<List<Int>>()
+
+    override suspend fun previewPlan(tripId: Int) = ApiResult.Success(suggestionPreview)
+
+    override suspend fun plan(tripId: Int, extraPlaceIds: List<Int>): ApiResult<ItineraryDto> {
+        confirmedExtras.add(extraPlaceIds)
+        return planResult
+    }
 
     var designed: List<DayPlacesDto> = emptyList()
 
@@ -120,6 +130,28 @@ class TripPlanViewModelsTest {
 
         assertEquals(PLANNING_STEPS, viewModel.step)
         assertTrue(viewModel.done)
+    }
+
+    @Test
+    fun `suggestions are saved only after the traveler agrees`() = runTest(dispatcher) {
+        trips.suggestionPreview = PlanPreviewDto(200_000, 150_000, listOf(
+            PlanSuggestionDto(4, "Vườn hoa", 1, "12:00", 50_000),
+        ))
+        val accepted = OptimizingViewModel(trips)
+        accepted.start(7)
+        advanceUntilIdle()
+        assertTrue(trips.confirmedExtras.isEmpty())
+
+        accepted.confirm(true)
+        advanceUntilIdle()
+        assertEquals(listOf(listOf(4)), trips.confirmedExtras)
+
+        val kept = OptimizingViewModel(trips)
+        kept.start(7)
+        advanceUntilIdle()
+        kept.confirm(false)
+        advanceUntilIdle()
+        assertEquals(listOf(listOf(4), emptyList()), trips.confirmedExtras)
     }
 
     @Test

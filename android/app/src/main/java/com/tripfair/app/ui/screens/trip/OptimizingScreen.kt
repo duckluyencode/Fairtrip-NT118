@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tripfair.app.R
+import com.tripfair.app.data.trips.PlanPreviewDto
+import com.tripfair.app.ui.components.OutlineButton
+import com.tripfair.app.ui.components.formatVnd
 import com.tripfair.app.ui.AppViewModelProvider
 import com.tripfair.app.ui.components.PrimaryButton
 import com.tripfair.app.ui.components.FillHeightScrollColumn
@@ -61,6 +64,11 @@ fun OptimizingRoute(
     LaunchedEffect(viewModel.done) {
         if (viewModel.done) currentOnDone()
     }
+    val preview = viewModel.preview
+    if (preview != null) {
+        PlanSuggestionScreen(preview, onBack, viewModel::confirm)
+        return
+    }
     val error = viewModel.error
     OptimizingScreen(
         onBack = onBack,
@@ -70,6 +78,58 @@ fun OptimizingRoute(
         onRetry = viewModel::plan,
         onChooseLodging = onChooseLodging,
     )
+}
+
+@Composable
+private fun PlanSuggestionScreen(
+    preview: PlanPreviewDto,
+    onBack: () -> Unit,
+    onConfirm: (Boolean) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Scaffold(topBar = {
+        TripFairTopBar(title = stringResource(R.string.plan_extras_title), onBack = onBack)
+    }) { insets ->
+        FillHeightScrollColumn(
+            modifier = Modifier.padding(insets).fillMaxSize(),
+            contentPadding = PaddingValues(20.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.plan_extras_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .background(colors.primaryContainer, MaterialTheme.shapes.medium)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(stringResource(R.string.plan_extras_before, formatVnd(preview.remainingBefore)))
+                    Text(stringResource(R.string.plan_extras_after, formatVnd(preview.remainingAfter)))
+                }
+                preview.suggestions.forEach { place ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(colors.surfaceContainerLow, MaterialTheme.shapes.medium)
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(place.name, style = MaterialTheme.typography.titleSmall)
+                        val cost = place.myCost?.let { formatVnd(it) }
+                            ?: stringResource(R.string.itinerary_participation_separate)
+                        Text(
+                            text = stringResource(R.string.plan_extras_visit, place.day, place.time, cost),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+                PrimaryButton(text = stringResource(R.string.plan_extras_accept), onClick = { onConfirm(true) })
+                OutlineButton(text = stringResource(R.string.plan_extras_keep), onClick = { onConfirm(false) })
+            }
+        }
+    }
 }
 
 /**
