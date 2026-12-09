@@ -124,14 +124,12 @@ export class PlanningService {
     const days = daysInclusive(trip.startDate, trip.endDate);
     const { shares, base } = await this.lodgingFor(trip);
 
-    // Places picked or voted for; without any, popular places of the city. A place
-    // nobody wants and someone rejected is left out, unless a need made it a must.
-    const options = (
-      await this.prisma.voteOption.findMany({
-        where: { tripId },
-        include: { votes: { select: { memberId: true, value: true } } },
-      })
-    ).filter(
+    const allOptions = await this.prisma.voteOption.findMany({
+      where: { tripId },
+      include: { votes: { select: { memberId: true, value: true } } },
+    });
+    // A place nobody wants and someone rejected is left out, unless it is a must.
+    const options = allOptions.filter(
       (o) =>
         o.mustVisit ||
         o.votes.some((v) => v.value > 0) ||
@@ -140,16 +138,33 @@ export class PlanningService {
     const everyone = trip.members.map((m) => m.id);
     const candidates =
       options.length > 0
-        ? [
-            ...(
-              await this.tripPlaces.resolve(
-                options.map((o) => o.placeId),
-                { strict: true },
-              )
-            ).values(),
-          ]
-        : await this.tripPlaces.discover(trip.city);
-    const located = candidates.filter(
+        ? await this.tripPlaces.resolve(
+            options.map((o) => o.placeId),
+            { strict: true },
+          )
+        : new Map<number, TripPlace>();
+    // A list containing only needs still leaves room for city recommendations.
+    // When supplementing it, keep every existing ballot decision, including rejections.
+    if (!options.some((option) => option.source !== 'NEED')) {
+      const existingIds = new Set(allOptions.map((option) => option.placeId));
+      try {
+        for (const place of await this.tripPlaces.discover(trip.city)) {
+          if (!existingIds.has(place.id)) candidates.set(place.id, place);
+        }
+      } catch (error) {
+        const hasLocatedCandidate = [...candidates.values()].some(
+          (place) => place.location !== null,
+        );
+        if (
+          !(error instanceof AppError) ||
+          error.code !== ErrorCode.GooglePlacesUnavailable ||
+          !hasLocatedCandidate
+        ) {
+          throw error;
+        }
+      }
+    }
+    const located = [...candidates.values()].filter(
       (p): p is TripPlace & { location: LatLng } => p.location !== null,
     );
     if (located.length === 0) {

@@ -474,9 +474,27 @@ private fun TripFairNavHost(container: AppContainer, startSignedIn: Boolean) {
                     onEdit = { backStack.add(ItineraryEditor(route.tripId)) },
                     onPlace = { backStack.add(PlaceDetail(it)) },
                     onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
+                    onTravelMode = { backStack.add(TravelMode(route.tripId)) },
                     onDeleted = { selectTab(MainTab.Trips) },
                     onSettings = { backStack.add(TripSettings(route.tripId)) },
                 )
+            }
+            entry<TravelMode> { route ->
+                ItineraryRoute(
+                    tripId = route.tripId,
+                    onBack = { backStack.goBack() },
+                    onEdit = { backStack.add(ItineraryEditor(route.tripId)) },
+                    onPlace = { backStack.add(PlaceDetail(it)) },
+                    onPlan = { group -> backStack.replaceTop(Optimizing(route.tripId, group)) },
+                    onDeleted = { selectTab(MainTab.Trips) },
+                    onSettings = { backStack.add(TripSettings(route.tripId)) },
+                    travelVisits = container.tripVisits,
+                )
+            }
+            entry<TripChecklist> { route ->
+                LaunchedEffect(route) {
+                    if (backStack.lastOrNull() == route) backStack.goBack()
+                }
             }
             entry<ItineraryEditor> { route ->
                 ItineraryEditorRoute(

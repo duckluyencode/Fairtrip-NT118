@@ -15,8 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 
 /**
- * "Cài đặt chuyến đi": the owner changes the trip's setup (each change removes the planned
- * itinerary); every member sets their ticket audience and the people they bring along.
+ * "Cài đặt chuyến đi": the owner changes the trip's name or planning settings;
+ * every member sets their ticket audience and the people they bring along.
  */
 class TripSettingsViewModel(private val trips: TripsRepository) : ViewModel() {
     var trip by mutableStateOf<TripDetailDto?>(null)

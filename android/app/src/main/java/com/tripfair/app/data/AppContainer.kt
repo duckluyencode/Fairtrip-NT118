@@ -29,6 +29,7 @@ import com.tripfair.app.data.session.TokenAuthenticator
 import com.tripfair.app.data.session.SessionState
 import com.tripfair.app.data.session.sessionDataStore
 import com.tripfair.app.data.trips.RemoteTripsRepository
+import com.tripfair.app.data.trips.TripVisits
 import com.tripfair.app.data.trips.TripsApi
 import com.tripfair.app.data.trips.TripsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +96,8 @@ class AppContainer(context: Context) {
     }
 
     val tripsRepository: TripsRepository by lazy { RemoteTripsRepository(retrofit.create(TripsApi::class.java)) }
+
+    val tripVisits by lazy { TripVisits(appContext) }
 
     val emergencyContactsRepository: EmergencyContactsRepository by lazy {
         RemoteEmergencyContactsRepository(

@@ -454,38 +454,18 @@ export class TripsService {
     return this.detail(userId, tripId);
   }
 
-  /** Owner only: renames the trip or changes its setup; the trip has to be planned again. */
+  /** Owner only: renames the trip or updates the settings used by the planner. */
   async update(
     userId: number,
     tripId: number,
     dto: UpdateTripDto,
   ): Promise<TripDetailResponse> {
-    const { trip } = await this.access.loadAsOwner(userId, tripId);
-    const dayStartMinute = fromHhmm(
-      dto.dayStart ?? toHhmm(trip.dayStartMinute),
-    );
-    const dayEndMinute = fromHhmm(dto.dayEnd ?? toHhmm(trip.dayEndMinute));
-    if (dayEndMinute <= dayStartMinute) {
-      throw new AppError(
-        HttpStatus.BAD_REQUEST,
-        ErrorCode.InvalidTripDates,
-        'dayEnd must be after dayStart',
-      );
-    }
-    await this.prisma.$transaction(async (tx) => {
-      await tx.trip.update({
-        where: { id: tripId },
-        data: {
-          name: dto.name,
-          ...setupData(dto),
-          dayStartMinute,
-          dayEndMinute,
-          gapMinutes: dto.gapMinutes,
-        },
-      });
-      await this.access.resetPlan(tx, tripId);
+    return this.updateSetup(userId, tripId, dto.name, {
+      ...setupData(dto),
+      dayStartMinute: dto.dayStart == null ? undefined : fromHhmm(dto.dayStart),
+      dayEndMinute: dto.dayEnd == null ? undefined : fromHhmm(dto.dayEnd),
+      gapMinutes: dto.gapMinutes,
     });
-    return this.detail(userId, tripId);
   }
 
   /** Adds someone without an account to your share of the trip. */
@@ -563,36 +543,50 @@ export class TripsService {
     }
   }
 
-  /** Owner only: updates daily start/end time window and resets the plan. */
+  /** Owner only: updates the daily start/end time window. */
   async updateTimes(
     userId: number,
     tripId: number,
     dto: UpdateTripTimesDto,
   ): Promise<TripDetailResponse> {
-    const { trip } = await this.access.loadAsOwner(userId, tripId);
-
-    const nextStart = dto.dayStartMinute ?? trip.dayStartMinute;
-    const nextEnd = dto.dayEndMinute ?? trip.dayEndMinute;
-
-    if (nextEnd <= nextStart) {
-      throw new AppError(
-        HttpStatus.BAD_REQUEST,
-        ErrorCode.InvalidTripDates,
-        'Each day must end after it starts',
-      );
-    }
-
-    await this.prisma.$transaction(async (tx) => {
-      await tx.trip.update({
-        where: { id: tripId },
-        data: {
-          dayStartMinute: nextStart,
-          dayEndMinute: nextEnd,
-        },
-      });
-      await this.access.resetPlan(tx, tripId);
+    return this.updateSetup(userId, tripId, undefined, {
+      dayStartMinute: dto.dayStartMinute ?? undefined,
+      dayEndMinute: dto.dayEndMinute ?? undefined,
     });
+  }
 
+  private async updateSetup(
+    userId: number,
+    tripId: number,
+    name: UpdateTripDto['name'],
+    data: Partial<ReturnType<typeof setupData>> & {
+      dayStartMinute?: number;
+      dayEndMinute?: number;
+      gapMinutes?: number;
+    },
+  ): Promise<TripDetailResponse> {
+    await this.access.loadAsOwner(userId, tripId);
+    await this.prisma.$transaction(
+      async (tx) => {
+        const trip = await tx.trip.findUniqueOrThrow({ where: { id: tripId } });
+        const start = data.dayStartMinute ?? trip.dayStartMinute;
+        const end = data.dayEndMinute ?? trip.dayEndMinute;
+        if (end <= start) {
+          throw new AppError(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.InvalidTripDates,
+            'Each day must end after it starts',
+          );
+        }
+        const setupChanged = (Object.keys(data) as (keyof typeof data)[]).some(
+          (key) => data[key] !== undefined && data[key] !== trip[key],
+        );
+        if (!setupChanged && (name === undefined || name === trip.name)) return;
+        await tx.trip.update({ where: { id: tripId }, data: { name, ...data } });
+        if (setupChanged) await this.access.resetPlan(tx, tripId);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
     return this.detail(userId, tripId);
   }
 
