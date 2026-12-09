@@ -1,11 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppError } from '../common/errors/app-error.js';
 import { ErrorCode } from '../common/errors/error-code.js';
-import { daysInclusive } from '../common/time.js';
+import { daysInclusive, toHhmm } from '../common/time.js';
 import type { LatLng } from '../places/geo.js';
 import { RoutesClient } from '../places/google/routes.client.js';
 import { placeNotFound } from '../places/places.service.js';
-import { planTrip } from '../planner/plan.js';
+import { planTrip, supplementPlan } from '../planner/plan.js';
 import {
   simulateDay,
   type DaySettings,
@@ -13,9 +13,17 @@ import {
 } from '../planner/schedule.js';
 import { satisfaction } from '../planner/scoring.js';
 import { travelMinutes } from '../planner/travel.js';
-import type { PlannerMember, PlannerPlace } from '../planner/types.js';
+import type {
+  PlannedStop,
+  PlannerMember,
+  PlannerPlace,
+  PlannerResult,
+} from '../planner/types.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { UpdateItineraryDto } from './dto/trip.dto.js';
+import {
+  MAX_PLAN_SUGGESTIONS,
+  type UpdateItineraryDto,
+} from './dto/trip.dto.js';
 import { arrivalDepartureBlocks } from './arrival-departure.js';
 import { roomsNeeded } from './lodging-shares.js';
 import {
@@ -119,8 +127,48 @@ export class PlanningService {
     private readonly routes: RoutesClient,
   ) {}
 
-  async plan(userId: number, tripId: number): Promise<void> {
+  async plan(
+    userId: number,
+    tripId: number,
+    extraPlaceIds?: number[],
+  ): Promise<void> {
     const { trip } = await this.access.loadAsOwner(userId, tripId);
+    const { drafts, shares, scores } = await this.buildPlan(trip, {
+      extraPlaceIds,
+    });
+    await this.save(trip, drafts, shares, scores);
+  }
+
+  async preview(userId: number, tripId: number) {
+    const { trip, me } = await this.access.loadAsOwner(userId, tripId);
+    const { baseline, drafts, shares } = await this.buildPlan(trip, {
+      preview: true,
+    });
+    const originalIds = new Set(baseline.map((stop) => stop.place.id));
+    const remaining = (stops: StopDraft[]) =>
+      me.budget -
+      (shares.get(me.id) ?? 0) -
+      stops.reduce((sum, stop) => sum + (stop.costByMember.get(me.id) ?? 0), 0);
+    return {
+      remainingBefore: remaining(baseline),
+      remainingAfter: remaining(drafts),
+      suggestions: drafts
+        .filter((stop) => !originalIds.has(stop.place.id))
+        .map((stop) => ({
+          placeId: stop.place.id,
+          name: stop.place.name,
+          day: stop.day,
+          time: toHhmm(stop.startMinute),
+          myCost: stop.costByMember.get(me.id) ?? null,
+        })),
+    };
+  }
+
+  private async buildPlan(
+    trip: LoadedTrip,
+    request: { preview?: boolean; extraPlaceIds?: number[] },
+  ) {
+    const tripId = trip.id;
     const days = daysInclusive(trip.startDate, trip.endDate);
     const { shares, base } = await this.lodgingFor(trip);
 
@@ -135,6 +183,14 @@ export class PlanningService {
         o.votes.some((v) => v.value > 0) ||
         o.votes.every((v) => v.value >= 0),
     );
+    if (request.preview && options.length === 0) {
+      return {
+        baseline: [],
+        drafts: [],
+        shares,
+        scores: new Map<number, number>(),
+      };
+    }
     const everyone = trip.members.map((m) => m.id);
     const candidates =
       options.length > 0
@@ -143,25 +199,22 @@ export class PlanningService {
             { strict: true },
           )
         : new Map<number, TripPlace>();
-    // A list containing only needs still leaves room for city recommendations.
-    // When supplementing it, keep every existing ballot decision, including rejections.
-    if (!options.some((option) => option.source !== 'NEED')) {
-      const existingIds = new Set(allOptions.map((option) => option.placeId));
-      try {
-        for (const place of await this.tripPlaces.discover(trip.city)) {
-          if (!existingIds.has(place.id)) candidates.set(place.id, place);
-        }
-      } catch (error) {
-        const hasLocatedCandidate = [...candidates.values()].some(
-          (place) => place.location !== null,
-        );
-        if (
-          !(error instanceof AppError) ||
-          error.code !== ErrorCode.GooglePlacesUnavailable ||
-          !hasLocatedCandidate
-        ) {
-          throw error;
-        }
+    const existingIds = new Set(allOptions.map((option) => option.placeId));
+    const legacy =
+      request.preview !== true && request.extraPlaceIds === undefined;
+    if (
+      options.length === 0 ||
+      (legacy && !options.some((option) => option.source !== 'NEED'))
+    ) {
+      const hasLocatedCandidate = [...candidates.values()].some(
+        (place) => place.location !== null,
+      );
+      for (const place of await this.discoverExtras(
+        trip.city,
+        existingIds,
+        hasLocatedCandidate,
+      )) {
+        candidates.set(place.id, place);
       }
     }
     const located = [...candidates.values()].filter(
@@ -184,7 +237,7 @@ export class PlanningService {
         ? everyone
         : option.votes.filter((v) => v.value > 0).map((v) => v.memberId);
     };
-    const places = located.map((p) =>
+    const originalPlaces = located.map((p) =>
       plannerPlace(p, trip, days, votesFor(p.id), true),
     );
     const rawConstraints = await this.prisma.tripConstraint.findMany({
@@ -222,40 +275,74 @@ export class PlanningService {
     };
     const members = plannerMembers(trip, shares);
 
-    const result = planTrip({
-      members,
-      places,
+    const input = { members, places: originalPlaces, days, ...settings };
+    const original = planTrip(input);
+    const baseline = await this.makeDrafts(
+      original,
+      originalPlaces,
+      candidates,
       days,
-      ...settings,
-    });
-
-    // Days in visiting order, then timed again with real driving times.
-    const byId = new Map(places.map((p) => [p.id, p]));
-    const order: PlannerPlace[][] = Array.from({ length: days }, (_, d) =>
-      result.stops
-        .filter((s) => s.day === d + 1)
-        .sort((a, b) => a.position - b.position)
-        .map((s) => byId.get(s.placeId)!),
+      settings,
     );
-    const timed = await this.fitDays(order, settings);
-    const kept = new Set(
-      timed.flatMap((day) => day.visits.map((v) => v.place.id)),
-    );
-    const drafts: StopDraft[] = timed.flatMap((day, index) =>
-      day.visits.map((visit, position) => {
-        const stop = result.stops.find((s) => s.placeId === visit.place.id)!;
-        return {
-          place: located.find((p) => p.id === visit.place.id)!,
-          day: index + 1,
-          position: position + 1,
-          startMinute: visit.startMinute,
-          travelMinutes: visit.travelMinutes,
-          costByMember: new Map(
-            stop.participants.map((id) => [id, stop.costByMember[id] ?? 0]),
-          ),
-        };
-      }),
-    );
+    let places = originalPlaces;
+    let drafts = baseline;
+    const extraIds =
+      request.extraPlaceIds?.filter((id) => !existingIds.has(id)) ?? [];
+    if (options.length > 0 && (request.preview || extraIds.length > 0)) {
+      for (const id of constraintPlaceIds) existingIds.add(id);
+      const extras = request.preview
+        ? await this.discoverExtras(trip.city, existingIds, baseline.length > 0)
+        : [
+            ...(
+              await this.tripPlaces.resolve(
+                extraIds.filter((id) => !existingIds.has(id)),
+                { strict: true },
+              )
+            ).values(),
+          ];
+      const supplemental = extras
+        .filter(
+          (p): p is TripPlace & { location: LatLng } => p.location !== null,
+        )
+        .slice(0, MAX_PLAN_SUGGESTIONS)
+        .sort((a, b) => a.id - b.id);
+      for (const place of supplemental) candidates.set(place.id, place);
+      if (supplemental.length > 0) {
+        const baselineIds = new Set(baseline.map((stop) => stop.place.id));
+        const expandedPlaces = [
+          ...originalPlaces.filter((place) => baselineIds.has(place.id)),
+          ...supplemental.map((p) => plannerPlace(p, trip, days, [], true)),
+        ];
+        const byId = new Map(
+          original.stops.map((stop) => [stop.placeId, stop]),
+        );
+        const seed: PlannedStop[] = baseline.map((stop) =>
+          byId.get(stop.place.id)!,
+        );
+        const expanded = supplementPlan(
+          { ...input, places: expandedPlaces },
+          seed,
+        );
+        const expandedDrafts = await this.makeDrafts(
+          expanded,
+          expandedPlaces,
+          candidates,
+          days,
+          settings,
+        );
+        const expandedIds = new Set(
+          expandedDrafts.map((stop) => stop.place.id),
+        );
+        if (baseline.every((stop) => expandedIds.has(stop.place.id))) {
+          drafts = expandedDrafts;
+          places = [
+            ...originalPlaces,
+            ...expandedPlaces.filter((place) => !baselineIds.has(place.id)),
+          ];
+        }
+      }
+    }
+    const kept = new Set(drafts.map((stop) => stop.place.id));
     const visited = (memberId: number) =>
       places.filter(
         (p) =>
@@ -270,7 +357,61 @@ export class PlanningService {
         satisfaction(m, visited(m.id), places, kept.size),
       ]),
     );
-    await this.save(trip, drafts, shares, scores);
+    return { baseline, drafts, shares, scores };
+  }
+
+  private async discoverExtras(
+    city: string,
+    excluded: Set<number>,
+    canUseBaseline: boolean,
+  ) {
+    try {
+      return (await this.tripPlaces.discover(city)).filter(
+        (place) => !excluded.has(place.id),
+      );
+    } catch (error) {
+      if (
+        canUseBaseline &&
+        error instanceof AppError &&
+        error.code === ErrorCode.GooglePlacesUnavailable
+      ) {
+        return [];
+      }
+      throw error;
+    }
+  }
+
+  private async makeDrafts(
+    result: PlannerResult,
+    places: PlannerPlace[],
+    locations: Map<number, TripPlace>,
+    days: number,
+    settings: DaySettings,
+  ): Promise<StopDraft[]> {
+    const byId = new Map(places.map((place) => [place.id, place]));
+    const stops = new Map(result.stops.map((stop) => [stop.placeId, stop]));
+    const order: PlannerPlace[][] = Array.from({ length: days }, (_, day) =>
+      result.stops
+        .filter((stop) => stop.day === day + 1)
+        .sort((a, b) => a.position - b.position)
+        .map((stop) => byId.get(stop.placeId)!),
+    );
+    const timed = await this.fitDays(order, settings);
+    return timed.flatMap((day, index) =>
+      day.visits.map((visit, position) => {
+        const stop = stops.get(visit.place.id)!;
+        return {
+          place: locations.get(visit.place.id)!,
+          day: index + 1,
+          position: position + 1,
+          startMinute: visit.startMinute,
+          travelMinutes: visit.travelMinutes,
+          costByMember: new Map(
+            stop.participants.map((id) => [id, stop.costByMember[id] ?? 0]),
+          ),
+        };
+      }),
+    );
   }
 
   /**

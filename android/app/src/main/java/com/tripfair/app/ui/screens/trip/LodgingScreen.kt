@@ -51,9 +51,10 @@ fun LodgingRoute(
     tripId: Int,
     onBack: () -> Unit,
     onConfirmed: () -> Unit,
+    revisit: Boolean = false,
     viewModel: LodgingViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
-    LaunchedEffect(tripId) { viewModel.start(tripId) }
+    LaunchedEffect(tripId) { viewModel.start(tripId, revisit) }
     LaunchedEffect(viewModel.done) {
         if (viewModel.done) {
             onConfirmed()

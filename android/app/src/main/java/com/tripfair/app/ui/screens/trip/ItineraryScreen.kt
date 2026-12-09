@@ -53,6 +53,7 @@ fun ItineraryRoute(
     onPlace: (placeId: String) -> Unit,
     onPlan: (group: Boolean) -> Unit,
     onTravelMode: (() -> Unit)? = null,
+    onChangeLodging: ((Boolean) -> Unit)? = null,
     travelVisits: TripVisits? = null,
     onDeleted: () -> Unit,
     onSettings: () -> Unit,
@@ -108,6 +109,8 @@ fun ItineraryRoute(
         onBack = onBack,
         onEdit = onEdit,
         onTravelMode = onTravelMode.takeIf { memberId != null },
+        onChangeLodging = onChangeLodging?.takeIf { trip.isOwner && trip.days > 1 }
+            ?.let { open -> { open(trip.isGroup) } },
         participationSaving = viewModel.saving,
         onParticipationChange = viewModel::setStopParticipation,
         onPlace = onPlace,
@@ -135,6 +138,7 @@ fun ItineraryScreen(
     onDelete: (() -> Unit)? = null,
     onSettings: () -> Unit = {},
     onTravelMode: (() -> Unit)? = null,
+    onChangeLodging: (() -> Unit)? = null,
     participationSaving: Boolean = false,
     onParticipationChange: ((Int, Boolean) -> Unit)? = null,
 ) {
@@ -161,7 +165,12 @@ fun ItineraryScreen(
     Scaffold(
         topBar = {
             TripFairTopBar(title = title, onBack = onBack) {
-                ItineraryMenu(onEdit = onEdit, onSettings = onSettings, onDelete = onDelete?.let { { confirmDelete = true } })
+                ItineraryMenu(
+                    onEdit = onEdit,
+                    onSettings = onSettings,
+                    onChangeLodging = onChangeLodging,
+                    onDelete = onDelete?.let { { confirmDelete = true } },
+                )
             }
         },
     ) { innerPadding ->
@@ -306,7 +315,12 @@ private fun WarningsCard(warnings: List<ItineraryWarningDto>, day: Int) {
 
 /** "⋮" button with "Sửa lộ trình" and, for the trip's owner, "Xóa chuyến đi". */
 @Composable
-private fun ItineraryMenu(onEdit: () -> Unit, onSettings: () -> Unit, onDelete: (() -> Unit)?) {
+private fun ItineraryMenu(
+    onEdit: () -> Unit,
+    onSettings: () -> Unit,
+    onChangeLodging: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(36.dp)) {
@@ -334,6 +348,15 @@ private fun ItineraryMenu(onEdit: () -> Unit, onSettings: () -> Unit, onDelete: 
                     onSettings()
                 },
             )
+            if (onChangeLodging != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.itinerary_change_lodging)) },
+                    onClick = {
+                        expanded = false
+                        onChangeLodging()
+                    },
+                )
+            }
             if (onDelete != null) {
                 DropdownMenuItem(
                     text = {

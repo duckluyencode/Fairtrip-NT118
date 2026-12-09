@@ -13,6 +13,7 @@ import com.tripfair.app.data.trips.CreateTripConstraintRequest
 import com.tripfair.app.data.trips.DayPlacesDto
 import com.tripfair.app.data.trips.ItineraryDto
 import com.tripfair.app.data.trips.LodgingOptionDto
+import com.tripfair.app.data.trips.PlanPreviewDto
 import com.tripfair.app.data.trips.TripDetailDto
 import com.tripfair.app.data.trips.TripsRepository
 import com.tripfair.app.data.trips.UpdateTripConstraintRequest
@@ -52,10 +53,13 @@ class LodgingViewModel(private val trips: TripsRepository) : ViewModel() {
 
     private var tripId = 0
 
+    private var revisit = false
+
     /** Loads the suggestions the first time the screen shows for [tripId]. */
-    fun start(tripId: Int) {
+    fun start(tripId: Int, revisit: Boolean = false) {
         if (this.tripId == tripId) return
         this.tripId = tripId
+        this.revisit = revisit
         load()
     }
 
@@ -74,9 +78,12 @@ class LodgingViewModel(private val trips: TripsRepository) : ViewModel() {
                     // Keep the hotel already chosen for the trip; otherwise the balanced one is
                     // the recommended one, as in the design.
                     val chosen = trip?.lodging?.placeId?.takeIf { id -> hotels.value.any { it.placeId == id } }
-                    selected = chosen
-                        ?: (hotels.value.firstOrNull { it.tag == "BALANCED" } ?: hotels.value.firstOrNull())?.placeId
-                        ?: SELF_LODGING
+                    selected = chosen ?: if (revisit) {
+                        SELF_LODGING
+                    } else {
+                        (hotels.value.firstOrNull { it.tag == "BALANCED" } ?: hotels.value.firstOrNull())?.placeId
+                            ?: SELF_LODGING
+                    }
                 }
                 // A one-day trip has no night to book: only "Tự lo chỗ ở" is offered.
                 is ApiResult.Failure -> if (hotels.error.code != "LODGING_NOT_NEEDED") error = tripErrorMessage(hotels.error)
@@ -129,17 +136,29 @@ class OptimizingViewModel(private val trips: TripsRepository) : ViewModel() {
     var done by mutableStateOf(false)
         private set
 
-    private var tripId = 0
+    var preview by mutableStateOf<PlanPreviewDto?>(null)
+        private set
 
-    /** Starts planning the first time the screen shows for [tripId]. */
+    private var tripId = 0
+    private var busy = false
+    private var selectedExtras: List<Int>? = null
+
     fun start(tripId: Int) {
         if (this.tripId == tripId) return
         this.tripId = tripId
         plan()
     }
 
-    /** Asks the backend to plan the trip while the on-screen steps advance on a timer. */
+    fun confirm(addSuggestions: Boolean) {
+        val proposal = preview ?: return
+        selectedExtras = if (addSuggestions) proposal.suggestions.map { it.placeId } else emptyList()
+        preview = null
+        plan()
+    }
+
     fun plan() {
+        if (busy) return
+        busy = true
         error = null
         step = 0
         viewModelScope.launch {
@@ -149,15 +168,35 @@ class OptimizingViewModel(private val trips: TripsRepository) : ViewModel() {
                     step++
                 }
             }
-            val result = trips.plan(tripId)
-            ticker.cancel()
-            when (result) {
-                is ApiResult.Success -> {
-                    step = PLANNING_STEPS
-                    delay(STEP_MILLIS / 2)
-                    done = true
+            try {
+                if (selectedExtras == null) {
+                    when (val result = trips.previewPlan(tripId)) {
+                        is ApiResult.Failure -> {
+                            error = result.error
+                            return@launch
+                        }
+                        is ApiResult.Success -> {
+                            if (result.value.suggestions.isNotEmpty()) {
+                                preview = result.value
+                                return@launch
+                            }
+                            selectedExtras = emptyList()
+                        }
+                    }
                 }
-                is ApiResult.Failure -> error = result.error
+                val result = trips.plan(tripId, selectedExtras.orEmpty())
+                ticker.cancel()
+                when (result) {
+                    is ApiResult.Success -> {
+                        step = PLANNING_STEPS
+                        delay(STEP_MILLIS / 2)
+                        done = true
+                    }
+                    is ApiResult.Failure -> error = result.error
+                }
+            } finally {
+                ticker.cancel()
+                busy = false
             }
         }
     }

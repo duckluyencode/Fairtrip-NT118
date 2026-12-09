@@ -80,7 +80,9 @@ interface TripsRepository {
     suspend fun sendBallot(tripId: Int): ApiResult<VoteOptionListDto>
 
     /** Runs the planner (Greedy, local search, fairness check) and saves the itinerary. */
-    suspend fun plan(tripId: Int): ApiResult<ItineraryDto>
+    suspend fun plan(tripId: Int, extraPlaceIds: List<Int> = emptyList()): ApiResult<ItineraryDto>
+
+    suspend fun previewPlan(tripId: Int): ApiResult<PlanPreviewDto>
 
     /** The saved itinerary; fails with ITINERARY_NOT_READY before planning. */
     suspend fun itinerary(tripId: Int): ApiResult<ItineraryDto>
@@ -203,7 +205,10 @@ class RemoteTripsRepository(private val api: TripsApi) : TripsRepository {
 
     override suspend fun sendBallot(tripId: Int) = apiCall(json) { api.sendBallot(tripId) }
 
-    override suspend fun plan(tripId: Int) = apiCall(json) { api.plan(tripId) }
+    override suspend fun plan(tripId: Int, extraPlaceIds: List<Int>) =
+        apiCall(json) { api.plan(tripId, PlanRequest(extraPlaceIds)) }
+
+    override suspend fun previewPlan(tripId: Int) = apiCall(json) { api.previewPlan(tripId) }
 
     override suspend fun itinerary(tripId: Int) = apiCall(json) { api.itinerary(tripId) }
 

@@ -454,3 +454,25 @@ export function planTrip(
   }
   return toResult(plan);
 }
+
+/** Adds affordable visits around an existing selection without swapping any of it out. */
+export function supplementPlan(
+  input: PlannerInput,
+  existing: PlannedStop[],
+): PlannerResult {
+  const plan = new Plan(input);
+  const byId = new Map(input.places.map((place) => [place.id, place]));
+  for (const stop of existing) {
+    const place = byId.get(stop.placeId);
+    if (place) {
+      plan.add(
+        place,
+        stop.day - 1,
+        plan.days[stop.day - 1].length,
+        input.members.filter((member) => stop.participants.includes(member.id)),
+      );
+    }
+  }
+  greedy(plan);
+  return toResult(plan);
+}

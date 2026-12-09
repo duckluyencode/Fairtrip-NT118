@@ -1081,6 +1081,39 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
   });
 
   describe('planning', () => {
+    it('previews affordable extras and adds them only when approved', async () => {
+      t.google.places = [BEACH, MUSEUM];
+      const { id } = await createTrip(owner);
+      const original = await idOf(BEACH);
+      const extra = await idOf(MUSEUM);
+      const path = `/trips/${id}`;
+      await as(owner)
+        .post(`${path}/options`, { placeId: original })
+        .expect(201);
+
+      const preview = await as(owner).post(`${path}/plan/preview`).expect(200);
+      expect(preview.body.suggestions).toMatchObject([{ placeId: extra }]);
+      expect(preview.body.remainingAfter).toBeGreaterThanOrEqual(0);
+      await as(owner).get(`${path}/itinerary`).expect(409);
+
+      const kept = await as(owner)
+        .post(`${path}/plan`, { extraPlaceIds: [] })
+        .expect(200);
+      expect(
+        stopsOf(kept.body as Itinerary).map((stop) => stop.placeId),
+      ).toEqual([original]);
+
+      const accepted = await as(owner)
+        .post(`${path}/plan`, { extraPlaceIds: [extra] })
+        .expect(200);
+      expect(
+        stopsOf(accepted.body as Itinerary)
+          .map((stop) => stop.placeId)
+          .sort(),
+      ).toEqual([original, extra].sort());
+      expectConsistent(accepted.body as Itinerary);
+    });
+
     it('plans a solo trip with prices, running totals and what is left', async () => {
       const trip = await createTrip(owner);
       await as(owner)
@@ -1234,6 +1267,25 @@ describe('Trips, groups, voting, lodging and itineraries (e2e)', () => {
         RESTAURANT,
       ];
       t.routes.enabled = true;
+    });
+
+    it('switches from self-arranged lodging to a hotel after an itinerary exists', async () => {
+      const { id } = await createTrip(owner);
+      const path = `/trips/${id}`;
+      const initial = await as(owner)
+        .post(`${path}/plan`, { extraPlaceIds: [] })
+        .expect(200);
+      expect(initial.body.lodging).toBeNull();
+      const hotels = await as(owner).get(`${path}/lodging/options`).expect(200);
+      const hotel = hotels.body[0];
+      await as(owner)
+        .put(`${path}/lodging`, { mode: 'HOTEL', placeId: hotel.placeId })
+        .expect(200);
+      const replanned = await as(owner)
+        .post(`${path}/plan`, { extraPlaceIds: [] })
+        .expect(200);
+      expect(replanned.body.lodging).toMatchObject({ placeId: hotel.placeId });
+      expect(replanned.body.me.lodgingShare).toBeGreaterThan(0);
     });
 
     it('suggests hotels everyone can afford, then plans from the chosen one', async () => {

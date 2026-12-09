@@ -25,6 +25,7 @@ import {
   NeedDto,
   OpenVotingDto,
   PickNeedPlaceDto,
+  PlanTripDto,
   TransferOwnershipDto,
   TripConstraintDto,
   UpdateCompanionDto,
@@ -445,9 +446,20 @@ export class TripsController {
   async plan(
     @CurrentUser() me: AuthUser,
     @Param('id', ParseIntPipe) id: number,
+    @Body() dto: PlanTripDto,
   ): Promise<ItineraryResponse> {
-    await this.planning.plan(me.id, id);
+    await this.planning.plan(me.id, id, dto?.extraPlaceIds);
     return this.itinerary.view(me.id, id);
+  }
+
+  @Post(':id/plan/preview')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: GOOGLE_HEAVY_PER_MINUTE, ttl: 60_000 } })
+  previewPlan(
+    @CurrentUser() me: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.planning.preview(me.id, id);
   }
 
   @Get(':id/itinerary')

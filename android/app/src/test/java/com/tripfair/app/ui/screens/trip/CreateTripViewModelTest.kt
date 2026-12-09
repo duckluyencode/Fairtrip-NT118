@@ -13,6 +13,7 @@ import com.tripfair.app.data.trips.SettlementDto
 import com.tripfair.app.data.trips.SettlementTransferDto
 import com.tripfair.app.data.trips.DayPlacesDto
 import com.tripfair.app.data.trips.ItineraryDto
+import com.tripfair.app.data.trips.PlanPreviewDto
 import com.tripfair.app.data.trips.LodgingOptionDto
 import com.tripfair.app.data.trips.NeedRequest
 import com.tripfair.app.data.trips.TripDetailDto
@@ -94,7 +95,8 @@ open class FakeTrips : TripsRepository {
     override suspend fun needSuggestions(tripId: Int, needId: Int): ApiResult<List<PlaceSummaryDto>> = TODO()
     override suspend fun pickNeedPlace(tripId: Int, needId: Int, placeId: Int, priority: String): ApiResult<VoteOptionListDto> = TODO()
     override suspend fun sendBallot(tripId: Int): ApiResult<VoteOptionListDto> = TODO()
-    override suspend fun plan(tripId: Int): ApiResult<ItineraryDto> = TODO()
+    override suspend fun plan(tripId: Int, extraPlaceIds: List<Int>): ApiResult<ItineraryDto> = TODO()
+    override suspend fun previewPlan(tripId: Int): ApiResult<PlanPreviewDto> = TODO()
     override suspend fun itinerary(tripId: Int): ApiResult<ItineraryDto> = TODO()
     override suspend fun designItinerary(tripId: Int, days: List<DayPlacesDto>): ApiResult<ItineraryDto> = TODO()
 
